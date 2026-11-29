@@ -953,7 +953,8 @@ class VsSim {
         u.ay = Math.max(0, u.ay); u.fx = tx; u.fz = tz; u.fy = fy; this.emit('hit', { i: foe.i, x: foe.x, y: foe.y + 1.5, z: foe.z, col: f.def.col }); this.freeze = Math.max(this.freeze, 4);
       }
       if (u.fx !== undefined) {                                          // el rival vuela al sitio del golpe y el atacante lo sigue
-        const k = Math.min(1, dt * 16); foe.x += (u.fx - foe.x) * k; foe.z += (u.fz - foe.z) * k; foe.y += (u.fy - foe.y) * k;
+        const ddx = u.fx - foe.x, ddy = u.fy - foe.y, ddz = u.fz - foe.z, dd = Math.hypot(ddx, ddy, ddz), k = dd > 0 ? Math.min(1, dt * 16, VS_GLIDE.max * dt / dd) : 1;   // sin pasar de la velocidad máxima: vuela, no se teletransporta
+        foe.x += ddx * k; foe.z += ddz * k; foe.y += ddy * k;
         if (!u.away) { const k2 = Math.min(1, dt * 11), bx = foe.x - u.hx * 1.8, bz = foe.z - u.hz * 1.8; f.x += (bx - f.x) * k2; f.z += (bz - f.z) * k2; f.y += (foe.y - f.y) * k2; }
         else if (u.ay !== undefined) f.y += (u.ay - f.y) * Math.min(1, dt * 12);
       }

@@ -27,6 +27,8 @@ const ZC = {
   VARS: [250, 250, 250, 250, 250, 250, 0, 700],  // valores iniciales de las variables de la caja de un luchador
   CUT: 0.9                   // lo que dura aquí un panel de cinemática del original (cutscenes_sprite): lo que espera su técnica
 };
+/** Rival desplazado por la técnica: hasta snap se coloca directamente; si no, vuela hacia allí (k: rapidez, v: velocidad mínima, max: máxima) */
+const VS_GLIDE = { snap: 1.2, k: 14, v: 26, max: 70 };
 const ZC_CMP = (a, op, b) => op === 0 ? a === b : op === 1 ? a !== b : op === 2 ? a < b : op === 3 ? a <= b : op === 4 ? a > b : a >= b;
 
 /** ¿Tiene lógica del original esta técnica? Devuelve {melee, guard} o null. melee: la técnica pega ella misma (no hace
@@ -132,10 +134,21 @@ Object.assign(VsSim.prototype, {
   zcX(z, o) { return ZC.X0 + ((o.x - z.ox) * z.nx + (o.z - z.oz) * z.nz) / ZC.PX; },
   zcY(z, o) { return ZC.Y0 - o.y / ZC.PX; },
   zcSet(z, o, X, Y, ref) {
-    const lat = ref ? (ref.x - z.ox) * -z.nz + (ref.z - z.oz) * z.nx : (o.x - z.ox) * -z.nz + (o.z - z.oz) * z.nx;
-    if (X !== null) { const a = (X - ZC.X0) * ZC.PX; o.x = z.ox + z.nx * a - z.nz * lat; o.z = z.oz + z.nz * a + z.nx * lat; }
-    if (Y !== null) o.y = Math.max(0, Math.min(VS.TOP, (ZC.Y0 - Y) * ZC.PX));
+    // El rival no se teletransporta: si el original lo pone lejos de donde está, se apunta el destino y vuela hasta él (zcGlide)
+    const glide = o !== z.f && !z.snap, T = glide ? (z.ft || { x: o.x, y: o.y, z: o.z }) : o;
+    const lat = ref ? (ref.x - z.ox) * -z.nz + (ref.z - z.oz) * z.nx : (T.x - z.ox) * -z.nz + (T.z - z.oz) * z.nx;
+    if (X !== null) { const a = (X - ZC.X0) * ZC.PX; T.x = z.ox + z.nx * a - z.nz * lat; T.z = z.oz + z.nz * a + z.nx * lat; }
+    if (Y !== null) T.y = Math.max(0, Math.min(VS.TOP, (ZC.Y0 - Y) * ZC.PX));
     o.vx = o.vy = o.vz = 0;
+    if (!glide) return;
+    if (Math.hypot(T.x - o.x, T.y - o.y, T.z - o.z) <= VS_GLIDE.snap) { o.x = T.x; o.y = T.y; o.z = T.z; z.ft = null; } else z.ft = T;
+  },
+  /** El rival va hacia el sitio que le marcó la técnica (rápido, como un golpe que lo desplaza) */
+  zcGlide(z, foe) {
+    const T = z.ft; if (!T || foe.st === 'ko') { z.ft = null; return; }
+    const dx = T.x - foe.x, dy = T.y - foe.y, dz = T.z - foe.z, d = Math.hypot(dx, dy, dz);
+    const step = Math.min(VS_GLIDE.max * VS_DT, Math.max(d * (1 - Math.exp(-VS_DT * VS_GLIDE.k)), VS_GLIDE.v * VS_DT));
+    if (d <= step) { foe.x = T.x; foe.y = T.y; foe.z = T.z; z.ft = null; } else { foe.x += dx / d * step; foe.y += dy / d * step; foe.z += dz / d * step; }
   },
   /** Punto de imagen ip del fotograma actual del atacante, en píxeles del escenario */
   zcIP(z, f, ip) {
@@ -441,6 +454,7 @@ Object.assign(VsSim.prototype, {
     else if (G) for (const t of G.ev) { z.sol = new Map(); this.zcRun(t, z, f, foe, {}); }
     this.zcLaunchRun(z, f, foe);
     this.zcEfStrike(z, f, foe);
+    this.zcGlide(z, foe);
     if (z.hold && foe.st !== 'ko') { foe.zh = 0.2; foe.vx = foe.vy = foe.vz = 0; foe.stun = Math.max(foe.stun, 0.5); }
     // Animación parada (SetAnimSpeed 0) esperando a que su poder aparte (el rayo, la esfera) termine: aquí no existe, sigue sola
     if (z.rate === 0 && !z.wait.length) {
@@ -490,6 +504,10 @@ Object.assign(VsSim.prototype, {
     for (let g = 0; g < 4 && z.wait.length; g++) for (const w of z.wait.splice(0)) this.zcResume(w, z, f, foe);
     z.over = 1;   // lo que quedaba pendiente (un «Wait» corto antes del empujón)
     this.zcLaunchRun(z, f, foe);
+    if (z.ft && foe.st !== 'ko') {                                       // iba volando a su sitio: sigue con esa inercia (lo mueve su física)
+      const T = z.ft; z.ft = null; foe.vx = (T.x - foe.x) * 6; foe.vz = (T.z - foe.z) * 6; foe.vy = (T.y - foe.y) * 6;
+      if (foe.st !== 'launched' && Math.hypot(foe.vx, foe.vy, foe.vz) > 3) { foe.zh = 0; foe.set('launched'); foe.stun = Math.max(foe.stun, 0.4); }
+    }
     if (z.drm && foe.st !== 'ko' && foe.y > 0.4) {                     // Dragon Rush: el último golpe lo estrella contra el suelo
       foe.zh = 0; foe.set('launched'); foe.stun = 0.8; foe.vx = foe.vz = 0; foe.vy = -26; foe.spk = f.i + 1;
       this.emit('spike', { i: foe.i, x: foe.x, y: foe.y + 1.5, z: foe.z }); return;

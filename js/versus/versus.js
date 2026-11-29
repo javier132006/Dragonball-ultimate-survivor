@@ -755,7 +755,7 @@ class Versus {
       }
       case 'zProj': this.zFx('proj', e); SFX.play('bigbeam'); break;          // Ultimates de Z Legends 3
       case 'zBoom': this.zFx('boom', e); cam.shake(1); this.flash = Math.max(this.flash, 0.25); SFX.play('bigboom'); break;
-      case 'zHit': { if (e.sp) { cam.shake(0.7); this.flash = Math.max(this.flash, 0.2); this.lines = 0.7; SFX.play('bigboom'); break; } const ua = this.actors[e.i]; ImpactFlash.play(ua.def.id, ua.def.ix, e.col, 'WBW', ua.flip); cam.shake(1.1); this.flash = 0.3; this.blur = 1; this.lines = 1; SFX.play('bigboom'); break; }
+      case 'zHit': { if (e.sp) { cam.shake(0.7); this.flash = Math.max(this.flash, 0.2); this.lines = 0.7; SFX.play('bigboom'); break; } /* sin el fotograma de impacto en negro: se veía como un parpadeo del sprite */ cam.shake(1.1); this.flash = 0.3; this.blur = 1; this.lines = 1; SFX.play('bigboom'); break; }
       case 'zMiss': SFX.play('tp'); break;
       case 'spec': { const sf = sim.f[e.i]; this.tag(e.name); SFX.play(e.k === 'buff' ? 'charge' : 'pulse'); fx.add(1, sf.x, sf.y + 1.6, sf.z, 2, e.col, { s1: 9, life: 0.3, a: 0.7 }); break; }   // especial de Z Legends 3
       case 'sBuff': this.burst(e.x, e.y, e.z, e.col, 22, 22, 1.3); fx.add(1, e.x, e.y, e.z, 2, e.col, { s1: 16, life: 0.5, a: 0.6 }); this.flash = Math.max(this.flash, 0.2); SFX.play('stinger'); this.tag('¡POTENCIADO!'); break;
@@ -1186,6 +1186,14 @@ class Versus {
         light(u.px + bx * k * 8, u.py, u.pz + bz * k * 8, c, 1.3);
       }
       fx.now(0, u.px, u.py, u.pz, 5, c, 0.6); fx.now(0, u.px, u.py, u.pz, 2.4, 0xffffff, 0.9); fx.now(3, u.px, u.py, u.pz, 5, 0xffffff, 0.5, T * 6);
+    } else if (u && u.type === 'zl3' && u.Z && u.Z.fx && u.Z.fx.reach && u.res === 1 && u.si >= u.Z.rel[0] && u.seq === u.Z.P) {
+      // Rayo que en Z Legends 3 es un objeto aparte (el sprite solo trae la mano): lo dibuja el rayo del Versus, de la mano al rival
+      const fa = sim.f[u.who], fo = sim.f[1 - u.who], c = this.actors[u.who].def.col, ox = fa.x + u.hx * 1.3, oy = fa.y + 1.9, oz = fa.z + u.hz * 1.3;
+      let dx = fo.x - ox, dy = fo.y + 1.5 - oy, dz = fo.z - oz; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
+      const last = u.si === u.Z.P.length - 1, pw = last ? Math.max(0, 1 - u.pt / Math.max(0.1, u.Z.P[u.si][1])) : Math.min(1, (u.si - u.Z.rel[0]) + u.pt * 6);
+      bm.mesh.visible = pw > 0; bm.u.uA.value.set(ox, oy, oz); bm.u.uDir.value.set(dx, dy, dz); bm.u.uLen.value = L + 2; bm.u.uW.value = 4.4; bm.u.uCol.value.setHex(c); bm.u.uT.value = T; bm.u.uPow.value = pw;
+      fx.now(0, ox, oy, oz, 3.6 * pw, c, 0.6); fx.now(0, ox, oy, oz, 1.8 * pw, 0xffffff, 0.9); fx.now(0, fo.x, fo.y + 1.5, fo.z, 4.5 * pw, c, 0.55);
+      light(ox + dx * 6, oy, oz + dz * 6, c, 1.4 * pw); light(fo.x, fo.y + 1.5, fo.z, c, 1.1 * pw);
     } else bm.mesh.visible = false;
     if (!(u && u.ph === 1 && u.len && ((u.type === 'spin' && u.v === 2) || (u.type === 'beam' && u.defl)))) this.beam2.mesh.visible = false;
     if (sim.clash) this.drawClash(T, light);                            // choque de Ultimates
