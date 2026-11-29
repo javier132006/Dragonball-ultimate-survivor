@@ -29,6 +29,7 @@ const VS = {
   DODGE_DMG: 1.5,                         // ...y cuánto pega de más el contraataque
   KI_REGEN: 2.5, KI_CHARGE: 32, COST_DASH: 5, COST_TP: 20, COST_ESC: 30,
   PARRY: 0.13,                            // ventana de la guardia perfecta (contraataque)
+  PARRY_STUN: 2,                          // segundos que se queda aturdido el que lanzó la Ultimate desviada
   PARRY_ULT: 0.22,                        // guardia justo al llegar una Ultimate de energía (rayo, esfera, discos, ráfaga): la desvía
   // Especial (botón ESPECIAL, técnicas de Z Legends 3): cost de ki (buff para los potenciadores), daño de cada tipo, potenciador (x pow durante buffT s)
   SPEC: { cost: 35, buff: 30, beam: 105, rush: 40, rushEnd: 70, shot: 95, buffT: 8, buffK: 1.2 },
@@ -142,7 +143,7 @@ class VsSim {
       this.time -= VS_DT;
       if (this.time <= 0) { this.time = 0; const w = this.o.survive ? (a.hp > 0 ? 0 : 1) : vsTeamHp(a) >= vsTeamHp(b) ? 0 : 1; /* historia «resiste»: si sigues en pie, ganas */ this.phase = 'ko'; this.pt = 0; this.ko = w; this.emit('timeup', { w }); }
     }
-    if (this.ult && this.ult.ph === 0) { if (this.ult.cw && this.tryClash(cmd)) return; this.stepUlt(); return; }   // presentación de la Ultimate: el mundo está parado (el rival aún puede responder)
+    if (this.ult && this.ult.ph === 0) { this.ultGuardBuf(cmd); if (this.ult.cw && this.tryClash(cmd)) return; this.stepUlt(); return; }   // presentación de la Ultimate: el mundo está parado (el rival aún puede responder)
     if (this.tag) { this.stepTag(); if (this.tag) { cmd[0] = cmd[1] = null; } }   // relevo tras caer un miembro del equipo: nadie se mueve hasta que entra el siguiente
     for (let i = 0; i < 2; i++) this.stepFighter(this.f[i], this.f[1 - i], cmd[i] || { mx: 0, mz: 0, b: 0 });
     if (this.ult) this.stepUlt();
@@ -782,6 +783,21 @@ class VsSim {
   parryUlt(att, def, x, y, z) {
     def.ki = Math.min(100, def.ki + 20); def.inv = Math.max(def.inv, 0.35); def.gm = 100; this.freeze = Math.max(this.freeze, 10);
     this.emit('ultParry', { i: def.i, by: att.i, x, y, z, col: att.def.col });
+    if (this.ult && this.ult.who === att.i) {                            // la Ultimate se corta y el que la lanzó se queda aturdido: es el momento de castigarle
+      this.endUlt(VS.PARRY_STUN); att.vx = att.vy = att.vz = 0; if (def.st === 'guard') def.set('idle');
+      if (att.sp && att.sp.z) att.sp = null;                             // técnica de Z Legends 3 en marcha: se corta
+      for (const w of this.zW || []) if (w.z && w.z.f === att) for (const i of w.I) this.zeKill(w, i);   // y sus rayos y esferas desaparecen
+    }
+  }
+  /** Mientras se presenta la Ultimate el mundo está parado, pero el rival puede ir pulsando guardia: se apunta cuándo la pulsó */
+  ultGuardBuf(cmd) {
+    const d = this.f[1 - this.ult.who], b = cmd[d.i] ? cmd[d.i].b : 0;
+    d.gpt = (b & VB.GUARD) && !(d.gpb & VB.GUARD) ? 0 : (d.gpt === undefined ? 9 : d.gpt + VS_DT); d.gpb = b;
+  }
+  /** Al soltarse la Ultimate: si el rival pulsó guardia justo antes, ya está en guardia (y cuenta para la guardia justa) */
+  ultGuardGo(d) {
+    if (d.gpt < VS.PARRY_ULT && ['idle', 'move', 'guard', 'charge'].includes(d.st)) { d.set('guard'); d.t = d.gpt; }
+    d.gpt = 9; d.gpb = 0;
   }
   /** ¿Puede este luchador responder a una Ultimate con la suya? */
   canClash(d) { return this.phase === 'fight' && !this.o.noClash && d.ki >= 100 && !['ko', 'held', 'grabd', 'launched', 'down'].includes(d.st); }
@@ -842,7 +858,7 @@ class VsSim {
     }
     this.emit('clashEnd', { w: k.w });
   }
-  endUlt(rec) { const f = this.f[this.ult.who], foe = this.f[1 - f.i]; if (foe.st === 'held') foe.set('idle'); f.inv = 0; f.set('stun'); f.stun = rec; this.ult = null; this.emit('ultEnd'); }
+  endUlt(rec) { if (!this.ult) return; const f = this.f[this.ult.who], foe = this.f[1 - f.i]; if (foe.st === 'held') foe.set('idle'); f.inv = 0; f.set('stun'); f.stun = rec; this.ult = null; this.emit('ultEnd'); }
   /** Daño directo de una Ultimate (rival agarrado). Si lo noquea, la Ultimate se acaba: devuelve true */
   ultDmg(f, foe, dmg) { if (!this.damage(f, foe, dmg)) return false; this.ult = null; f.inv = 0; f.set('idle'); this.emit('ultEnd'); return true; }
   /** Explosión retardada en el suelo, con aviso. o: {t, r, dmg, big, up, kb, stun, launch, tall, sky, pil} */
@@ -877,7 +893,7 @@ class VsSim {
           else if (u.v === 1) S({ R: 4.9, sp: 33, dm: 350 * m, AR: 13, ring: 1 });
           else for (let i = 0; i < 3; i++) S({ R: 2.3, sp: 37, dm: 135 * m, AR: 7.5, wait: i * 0.42, off: (i - 1) * 5.2 });
         }
-        this.emit('ultGo', { i: f.i, type: u.type, v: u.v, sup: u.sup, col: f.def.col });
+        this.emit('ultGo', { i: f.i, type: u.type, v: u.v, sup: u.sup, col: f.def.col }); this.ultGuardGo(foe);
       }
       return;
     }
@@ -896,7 +912,7 @@ class VsSim {
     if (u.cut > 0) { u.cut -= dt; u.t = 0; return; }                    // paneles de cinemática (la vista los dibuja)
     const SUM = (n) => Z.P.slice(0, n).reduce((a, p) => a + p[1], 0), D0 = Z.fx && Z.fx.d, dashT = D0 ? SUM(D0[0]) + D0[1] : Z.k === 'rush' && Z.lp >= 0 ? SUM(Z.lp) : 99;
     if (u.ph === 0 && (u.t >= Math.min(VS.ULT_CINE, Math.max(0.2, relT - 0.15), dashT))) {   // el mundo vuelve a moverse antes de que salga la energía o se lance: se puede esquivar
-      u.ph = 1; u.t = 0; this.emit('ultGo', { i: f.i, type: 'zl3', v: 0, sup: u.sup, col: f.def.col }); }
+      u.ph = 1; u.t = 0; this.emit('ultGo', { i: f.i, type: 'zl3', v: 0, sup: u.sup, col: f.def.col }); this.ultGuardGo(foe); }
     const dx = foe.x - f.x, dz = foe.z - f.z, dh = Math.hypot(dx, dz) || 0.001; u.hx = dx / dh; u.hz = dz / dh;
     // avanza la animación
     const P = u.seq[u.si]; u.pt += dt; u.zt += dt;
@@ -975,7 +991,7 @@ class VsSim {
   }
   /** Acierta: lo atrapa (se queda quieto hasta el final). Con la guardia justa la desvía; con guardia normal, menos daño */
   zl3Hit(u, f, foe) {
-    if (foe.st === 'guard' && foe.t < VS.PARRY_ULT && u.Z.k !== 'warp') { this.parryUlt(f, foe, foe.x, foe.y + 1.5, foe.z); this.zl3Miss(u, f, foe); return; }
+    if (foe.st === 'guard' && foe.t < VS.PARRY_ULT) { this.parryUlt(f, foe, foe.x, foe.y + 1.5, foe.z); this.zl3Miss(u, f, foe); return; }
     u.res = 1; u.g = foe.st === 'guard' ? 0.35 : 1; u.lock = true; foe.set('held'); foe.vx = foe.vy = foe.vz = 0;
     if (u.Z.k === 'rush') { u.si++; u.pt = 0; }
     this.emit('zHit', { i: f.i, x: foe.x, y: foe.y + 1.5, z: foe.z, col: f.def.col }); this.freeze = Math.max(this.freeze, 4);
@@ -998,6 +1014,7 @@ class VsSim {
   ultReach(u, f, foe, c, grab) {
     if (u.lock) return false;
     const dt = VS_DT; f.vx = c.dx / c.d * 60; f.vy = c.dy / c.d * 60; f.vz = c.dz / c.d * 60; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
+    if (c.d < 2.8 && foe.inv <= 0 && foe.st === 'guard' && foe.t < VS.PARRY_ULT && !grab) { f.vx = f.vy = f.vz = 0; this.parryUlt(f, foe, foe.x, foe.y + 1.5, foe.z); return true; }   // guardia justa: la embestida rebota
     if (c.d < 2.8 && foe.inv <= 0 && foe.st !== 'ko') { u.lock = true; u.t = 0; u.n = 0; u.g = foe.st === 'guard' && !grab ? 0.35 : 1; foe.set('held'); foe.vx = foe.vy = foe.vz = 0; f.vx = f.vy = f.vz = 0; this.emit('rushLock', { i: f.i, type: u.type }); }
     else if (u.t > 0.6) { f.vx *= 0.2; f.vy *= 0.2; f.vz *= 0.2; this.endUlt(0.75); }
     return true;
