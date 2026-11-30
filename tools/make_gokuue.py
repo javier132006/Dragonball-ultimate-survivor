@@ -178,6 +178,9 @@ anim('Pose_De_Vitoria', 6, 1, [13, 14])
 anim('Transformation_Pt1', 12, 0, [4, 5, 6])
 anim('Transformation_Pt2', 12, 0, [7, 8, 9, 10, 11, 12])
 anim('Transformation_Final', 8, 0, [13, 14, 15])
+# Vuelta a la forma base (3D): tranquila al pulsar H, agotado cuando se queda sin ki
+anim('Revert', 8, 0, [(208, 3), 209, 210, 211, (212, 2), (213, 5)])
+anim('Revert_Cansado', 7, 0, [(214, 3), 215, 216, (217, 2), (218, 5)])
 # Especial 1 · HAKAI: apunta con el dedo y lanza la esfera de destrucción (objeto aparte: viaja hasta el rival)
 anim('Special_Hakai_Pt1', 12, 0, [103, 104, 105, 104, 105])
 anim('Special_Hakai_Final', 12, 0, [106, (107, 6)])
@@ -370,7 +373,8 @@ def build_table(C):
     T['S'] = S
     ef = ['Special_EgoFist_Pt1', 'Special_EgoFist_Final']
     T['K'] = {'P': [part(n) for n in ef], 'H': [], 'E': [], 'k': 'rush', 'rel': [1, 0], 'R': reach(ef), 'n': 'PUÑO DEL EGO'}
-    T['kb'] = ['Ki_Ball', 0.4]                                      # proyectil de sus disparos de ki normales
+    T['kb'] = ['Ki_Ball', 0.4]
+    T['R'] = [part('Revert')]; T['Rc'] = [part('Revert_Cansado')]   # vuelta a la forma base en el 3D (js/game.js revertForm)                                      # proyectil de sus disparos de ki normales
     T['I'] = [part('Intro_Pt1'), part('Intro_Pt2')]
     T['V'] = [part('Vitoria'), part('Vitoria_Final'), ['Pose_De_Vitoria', adur('Pose_De_Vitoria'), 1]]
     T['C'] = C

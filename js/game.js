@@ -1784,8 +1784,16 @@ class Game {
   revertForm(msg) {
     const p = this.player;
     if (p.formIdx === 0 || (this.state !== 'play' && this.state !== 'transform')) return;
+    const cid = /^z_/.test(p.form.sheet || '') ? p.form.sheet.slice(2) : '', TZ = cid && window.ZMOVE_T && ZMOVE_T[cid];
+    const R = TZ && (msg && TZ.Rc ? TZ.Rc : TZ.R), flip = p.flip;          // su animación de volver a la forma base (Goku Ultra Ego), si la tiene
     p.setForm(0); p.recompute(); this.applyForm();
     p.tfCd = 25;
+    if (R && this.state === 'play' && ZMoves.ready(cid)) {                // se queda quieto mientras se le va la transformación
+      this.endSpec(); const dur = R.reduce((a, q) => a + q[1], 0); p.flip = flip;
+      this.zsp = { m: { k: 'rev', n: '' }, cid, seq: R, t: 0, dur, k: 1, relT: dur + 1, px: p.x, pz: p.z, tg: -1, uid: -1, tick: 0, hit: true, len: 6 };
+      if (!this.zspS) this.zspS = new ZMoveSprite(this.scene, 3.45);
+      p.iframes = Math.max(p.iframes, dur);
+    }
     this.fx.ring(this.fx.aura, p.x, 0.5, p.z, 30, 10, 0.4, 0.35, 0xffffff);
     this.ui.toast(msg || 'VUELVES A TU FORMA BASE', true); SFX.play('revert');
     this.checkTransformation();
