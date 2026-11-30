@@ -189,6 +189,7 @@ class Versus {
         return pf(f.vy > 2 ? 'SendoLancado_CIMA' : 'SendoLancado_LADO', t, true);
       case 'down': return pf(has('CaidoAposPulo') && t < dur('CaidoAposPulo') ? 'CaidoAposPulo' : 'Caido', t, false);
       case 'ko': return f.y > 0.3 ? pf('SendoLancado_LADO', t, true) : pf('Caido', t, false);
+      case 'shot': return has('Ki_Blast') ? pf(air && has('Ki_Blast_Aereo') ? 'Ki_Blast_Aereo' : 'Ki_Blast', t, false) : null;   // disparos de ki (solo quien los trae: Goku Ultra Ego)
     }
     return null;
   }
@@ -285,7 +286,7 @@ class Versus {
       let s = on.get(e); if (!s) { s = P.pop() || this.zSprite(); on.set(e, s); } seen.add(e);
       const a = this.actors[e.who], k = e.sc / 3.85, flip = a ? a.flip !== !!e.mir : false;
       s.setSheet(T); s.poseRect(F, flip, 1, 1, k); s.u.uRight.value.copy(this.actors[0].spr.u.uRight.value);
-      if (e.shot) s.mesh.position.set(e.shot.x, e.shot.y - (F.h / 2 - (F.h - F.ay)) * VS_U * k, e.shot.z); else s.mesh.position.set(e.x, e.y, e.z);
+      if (e.shot || e.mid) { const q = e.shot || e; s.mesh.position.set(q.x, q.y - (F.h / 2 - (F.h - F.ay)) * VS_U * k, q.z); } else s.mesh.position.set(e.x, e.y, e.z);
       s.mesh.visible = true;
     }
     // Instancias del motor de efectos (versus/zfx.js): su animación, tamaño, giro, reflejo y opacidad, en el plano de su técnica

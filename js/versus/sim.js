@@ -322,6 +322,7 @@ class VsSim {
             else if (pas === 'certero') { f.ki -= VS.SHOT.cost; sh.vx *= 1.4; sh.vy *= 1.4; sh.vz *= 1.4; sh.hs = Object.assign({ shot: 1 }, VS.SHOT, { stun: 0.42 }); }   // Disparo certero: más rápido y aturde más
             else f.ki -= VS.SHOT.cost * (low ? 0.5 : 1);
             this.shots.push(sh); this.emit('shot', { i: f.i, x: sh.x, y: sh.y, z: sh.z, chg: big ? 1 + k : 0 }); f.chg = 0;
+            const KB = vsZTab(f.def) && vsZTab(f.def).kb; if (KB) { sh.fx = 1; this.zShotFx(f, sh, f.def.sheet.slice(2), KB[0], KB[1] * (big ? 1.6 + k : 1)); }   // su propia esfera de ki (Goku Ultra Ego)
           }
         } else {
           if (f.t >= f.ft + 0.14) { if (f.buf === 'ki' && f.shots < 5 && f.ki >= VS.SHOT.cost && ctl) { f.buf = ''; f.chg = 0; f.set('shot'); } else if (f.t >= f.ft + 0.22) { f.buf = ''; f.set('idle'); } }
@@ -377,7 +378,8 @@ class VsSim {
        shot: lanza un proyectil grande · rush: se lanza contra él; si lo toca lo aturde hasta el remate · buff: pega más un rato
      Sin técnicas de Z Legends 3 en esa forma, el especial es un ki cargado al máximo. La animación manda: f.sp.seq / si / pt */
   startSpec(f, foe, held, cmd) {
-    const slot = held & VB.UP ? 2 : held & VB.DOWN ? 3 : cmd.mx || cmd.mz ? 1 : 0, T = vsZTab(f.def), L = T && T.S, S = L && (L[slot] || L[0] || L.find(Boolean));
+    const T = vsZTab(f.def), L = T && T.S, air = f.y > 0.6 && L && L.length > 4;   // con más de cuatro especiales (Goku Ultra Ego), las siguientes son las del aire
+    const slot = (held & VB.UP ? 2 : held & VB.DOWN ? 3 : cmd.mx || cmd.mz ? 1 : 0) + (air ? 4 : 0), S = L && (L[slot] || L[slot % 4] || L[0] || L.find(Boolean));
     if (!S) {
       if (f.ki < VS.CSHOT.cost + VS.CSHOT.costK) return false;
       f.shots = 0; f.chg = 1; f.buf = ''; f.set('shot'); f.t = VS.CSHOT.max; this.emit('kiCharge', { i: f.i }); return true;
@@ -481,7 +483,7 @@ class VsSim {
           hs: { dmg: VS.SPEC.shot, stun: 0.85, kb: 24, up: 6, launch: true, heavy: true, gbreak: 60, fz: 5, shot: 1 } };
         this.shots.push(sh); this.emit('shot', { i: f.i, x: sh.x, y: sh.y, z: sh.z, chg: 2 });
         const zid = S.fxp && f.def.sheet && f.def.sheet.slice(2);           // su proyectil tiene dibujo propio (la esfera Hakai de Goku Ultra Ego): va pegado al disparo
-        if (zid) { sh.fx = 1; (this.zef || (this.zef = [])).push({ k: '', a: S.fxp, pk: zid, x: sh.x, y: sh.y, z: sh.z, t: 0, t0: 0, sc: ZC.SPR, who: f.i, mir: 0, shot: sh, dead: 0 }); }
+        if (zid) { sh.fx = 1; if (S.fxr) sh.r = S.fxr; if (S.fxb) sh.fxb = [zid, S.fxb, S.fxs || 1]; this.zShotFx(f, sh, zid, S.fxp, S.fxs || 1); }
       } else if (S.k === 'ctr' && p.si >= p.seq.length - 1 && p.pt >= P[1] * 0.4) {            // contraataque: el golpe sale en su última parte
         p.res = 1; if (td > 3.2) { f.x = foe.x - nx * 2.2; f.z = foe.z - nz * 2.2; f.y = foe.y; }
         if (foe.st === 'stun') foe.set('idle');
@@ -506,6 +508,10 @@ class VsSim {
     }
     if (p.tt > 7) this.endSpec(f, foe, nx, nz);                         // red de seguridad
   }
+  /** Dibujo propio de un proyectil (animación `a` del paquete del luchador `pk`, a escala k): versus.js lo pinta pegado al disparo */
+  zShotFx(f, sh, pk, a, k) { (this.zef || (this.zef = [])).push({ k: '', a, pk, x: sh.x, y: sh.y, z: sh.z, t: 0, t0: 0, sc: ZC.SPR * k, who: f.i, mir: 0, shot: sh, dead: 0 }); }
+  /** El proyectil acaba: su explosión propia, si la tiene (sh.fxb = [paquete, animación, escala]) */
+  zShotBoom(s) { const B = s.fxb; if (B) { s.fxb = null; (this.zef || (this.zef = [])).push({ k: '', a: B[1], pk: B[0], x: s.x, y: Math.max(0.5, s.y), z: s.z, t: 0, t0: 0, sc: ZC.SPR * B[2], who: s.o, mir: 0, shot: null, dead: 0, mid: 1 }); } }
   endSpec(f, foe, nx, nz) {
     const p = f.sp, S = p.S; f.sp = null; this.zcEnd(f, foe, p);
     if (nx === undefined) { const h = Math.hypot(foe.x - f.x, foe.z - f.z) || 1; nx = (foe.x - f.x) / h; nz = (foe.z - f.z) / h; }
@@ -677,11 +683,11 @@ class VsSim {
           if (z.dd || (s.zk.own && live)) { this.emit('pop', { x: s.x, y: s.y, z: s.z, col: s.col }); this.shots.splice(k, 1); continue; }   // el daño lo ponen sus eventos (o ya lo han puesto)
         }
         if (this.hit(att, def, s.hs || Object.assign({ shot: 1 }, VS.SHOT), s.vx / h, s.vz / h)) {
-          this.emit('pop', { x: s.x, y: s.y, z: s.z, col: s.col });
+          this.emit('pop', { x: s.x, y: s.y, z: s.z, col: s.col }); this.zShotBoom(s);
           if (s.pierce > 1) { s.pierce--; s.cd = 0.4; } else { this.shots.splice(k, 1); continue; }                // el disco gigante atraviesa y vuelve
         }
       }
-      if (s.life <= 0 || s.y < 0 || Math.hypot(s.x, s.z) > VS.R + 6) { this.emit('pop', { x: s.x, y: Math.max(0.2, s.y), z: s.z, col: s.col }); this.shots.splice(k, 1); }
+      if (s.life <= 0 || s.y < 0 || Math.hypot(s.x, s.z) > VS.R + 6) { this.emit('pop', { x: s.x, y: Math.max(0.2, s.y), z: s.z, col: s.col }); this.zShotBoom(s); this.shots.splice(k, 1); }
     }
     // Choque de ki: los proyectiles de un bando y del otro se anulan; gana el más fuerte (pw) y sigue, debilitado
     const S = this.shots;

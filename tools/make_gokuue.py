@@ -187,6 +187,29 @@ anim('Special_EgoRush_Pt1', 14, 0, [35, 36])
 anim('Special_EgoRush_Pt2', 12, 1, [82])
 anim('Special_EgoRush_Acertou', 16, 0, [83, 84, 85, 86, 87, 88, 89, 73, (74, 2)])
 anim('Special_EgoRush_Errou', 10, 0, [74, 74])
+# Especial 5 (en el aire) · KAMEHAMEHA MORADO: concentra la energía en las manos y lanza un rayo morado
+anim('Special_PurpleKamehameha_Pt1', 10, 0, [158, 159, 160, 161, 160, 161])
+anim('Special_PurpleKamehameha_Final', 12, 0, [('c', 164, 162, 6, 0), ('c', 164, 163, 6, 0)] * 6 + [(164, 2)])
+# Especial 6 (en el aire, moviéndote) · ESFERA ESPIRAL: lanza una esfera de energía en espiral que estalla en un anillo
+anim('Special_SpiralSphere_Pt1', 12, 0, [199, (199, 2)])
+anim('Special_SpiralSphere_Final', 12, 0, [(204, 6)])
+anim('Spiral_Orb', 14, 1, [205, 206])
+anim('Spiral_Boom', 12, 0, [206, 207, (207, 2)])
+# Especial 7 (en el aire, arriba) · KAMEHAMEHA AZUL: aura azul, destello y rayo azul
+anim('Special_BlueKamehameha_Pt1', 12, 0, [165, 166, 165, 166, 167])
+anim('Special_BlueKamehameha_Final', 12, 0, [168] + [('c', 169, 170, 6, 0), ('c', 169, 171, 6, 0)] * 6 + [(168, 2)])
+# Especial 8 (en el aire, abajo) · ESFERA GIGANTE: crea una esfera oscura, la lanza y se vuelve gigante; implosiona al tocar
+anim('Special_GiantSphere_Pt1', 10, 0, [136, 137, 138, 137, 138])
+anim('Special_GiantSphere_Final', 12, 0, [139, (140, 6)])
+anim('Giant_Orb', 12, 1, [141, 142, 143])
+anim('Giant_Boom', 12, 0, [154, 155, 156, 157, (157, 2)])
+# Contraataque · PUÑO DEL EGO: espera el golpe, carga el puño y sale disparado
+anim('Special_EgoFist_Pt1', 14, 0, [193, 194, 195])
+anim('Special_EgoFist_Final', 14, 0, [196, 197, 196, (197, 2)])
+# Disparos de ki normales: desde el suelo con el dedo, en el aire lanzando la esfera; el proyectil, la esfera amarilla
+anim('Ki_Blast', 18, 0, [115, 116, (117, 2)])
+anim('Ki_Blast_Aereo', 16, 0, [98, 99, (100, 2)])
+anim('Ki_Ball', 12, 1, [101, 102])
 # Especial 3 · DOBLE KAMEHAMEHA: aparece Goku Ultra Instinto y disparan juntos
 anim('Special_DoubleKamehameha_Pt1', 10, 0, [183, 184, 185, 186])
 anim('Special_DoubleKamehameha_Pt2', 12, 0, [187, 188, 187, 188, 189])
@@ -195,7 +218,7 @@ anim('Special_DoubleKamehameha_Final', 12, 0, [('c', 191, 192, 14, 0)] * 10 + [1
 # Especial 4 · EGO DESTRUCTOR: concentra su energía y se potencia
 anim('Special_EgoDestroyer', 12, 0, list(range(144, 154)))
 # Ultimate · KAMEHAMEHA DEL EGO: carga la esfera en la mano y lanza un rayo gigante (con los paneles de la mano)
-anim('Ultimate_EgoKamehameha_Pt1', 8, 0, [158, 159, 160, 161, 160, 161])
+anim('Ultimate_EgoKamehameha_Pt1', 10, 0, [173, 174, (175, 2), (176, 4)])
 anim('Ultimate_EgoKamehameha_Pt2', 10, 0, [(176, 2)])
 anim('Ultimate_EgoKamehameha_Final', 12, 0, [('c', 176, 181, 10, 0), ('c', 176, 182, 10, 0)] * 8 + [(176, 3)])
 
@@ -209,7 +232,7 @@ CENTER3D = {94, 95, 78}                                      # en el aire o tumb
 LIFT.update({94: 8, 78: 5})
 
 
-FXC = set(range(108, 115))                                  # efectos sueltos (la esfera Hakai): ancla en su centro
+FXC = set(range(108, 115)) | {101, 102, 141, 142, 143, 154, 155, 156, 157, 205, 206, 207}                                  # efectos sueltos (la esfera Hakai): ancla en su centro
 
 
 def frame_img(fr):
@@ -332,8 +355,22 @@ def build_table(C):
         {'P': [part(n) for n in dk], 'H': [], 'E': [], 'k': 'beam', 'rel': [3, 0.03], 'R': reach(dk, 3), 'n': 'DOBLE KAMEHAMEHA'},
         {'P': [part('Special_EgoDestroyer')], 'H': [], 'E': [], 'k': 'buff', 'rel': [0, 0.25], 'R': reach(['Special_EgoDestroyer']), 'n': 'EGO DESTRUCTOR'},
     ]
+    # En el aire (versus/sim.js startSpec: con más de cuatro, las cuatro siguientes son las del aire, por el mismo orden)
+    pk = ['Special_PurpleKamehameha_Pt1', 'Special_PurpleKamehameha_Final']
+    sp = ['Special_SpiralSphere_Pt1', 'Special_SpiralSphere_Final']
+    bk = ['Special_BlueKamehameha_Pt1', 'Special_BlueKamehameha_Final']
+    gs = ['Special_GiantSphere_Pt1', 'Special_GiantSphere_Final']
+    S += [
+        {'P': [part(n) for n in pk], 'H': [], 'E': [], 'k': 'beam', 'rel': [1, 0.03], 'R': reach(pk, 1), 'n': 'KAMEHAMEHA MORADO'},
+        {'P': [part(n) for n in sp], 'H': [], 'E': [], 'k': 'shot', 'rel': [1, 0.05], 'R': reach(sp), 'n': 'ESFERA ESPIRAL', 'fxp': 'Spiral_Orb', 'fxb': 'Spiral_Boom', 'fxs': 0.7, 'fxr': 2.6},
+        {'P': [part(n) for n in bk], 'H': [], 'E': [], 'k': 'beam', 'rel': [1, 0.1], 'R': reach(bk, 1), 'n': 'KAMEHAMEHA AZUL'},
+        {'P': [part(n) for n in gs], 'H': [], 'E': [], 'k': 'shot', 'rel': [1, 0.08], 'R': reach(gs), 'n': 'ESFERA GIGANTE', 'fxp': 'Giant_Orb', 'fxb': 'Giant_Boom', 'fxs': 0.6, 'fxr': 4.2},
+    ]
     for s in S: s['d'] = round(sum(p[1] for p in s['P']), 2)
     T['S'] = S
+    ef = ['Special_EgoFist_Pt1', 'Special_EgoFist_Final']
+    T['K'] = {'P': [part(n) for n in ef], 'H': [], 'E': [], 'k': 'rush', 'rel': [1, 0], 'R': reach(ef), 'n': 'PUÑO DEL EGO'}
+    T['kb'] = ['Ki_Ball', 0.4]                                      # proyectil de sus disparos de ki normales
     T['I'] = [part('Intro_Pt1'), part('Intro_Pt2')]
     T['V'] = [part('Vitoria'), part('Vitoria_Final'), ['Pose_De_Vitoria', adur('Pose_De_Vitoria'), 1]]
     T['C'] = C

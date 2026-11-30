@@ -1694,7 +1694,10 @@ class Game {
     if (!S || !S.some(Boolean) || !ZMoves.ready(cid)) { this.ui.toast('ESTA FORMA NO TIENE ATAQUES ESPECIALES', true); SFX.play('warn'); return; }
     if (p.spCd > 0) { this.ui.toast('ESPECIAL EN ' + Math.ceil(p.spCd) + ' s', true); return; }
     const mv = !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight) || (stick.on && Math.hypot(stick.x, stick.z) > 0.3);
-    const m = (p.charging || keys.KeyC ? S[3] || S[2] : mv ? S[1] || S[2] : S[0] || S[2]) || S.find(Boolean);
+    let m = (p.charging || keys.KeyC ? S[3] || S[2] : mv ? S[1] || S[2] : S[0] || S[2]) || S.find(Boolean);
+    if (S.length > 4 && !(p.charging || keys.KeyC) && !mv) {             // con más de cuatro (Goku Ultra Ego): quieto, va alternando sus técnicas de energía
+      const L = S.filter((q) => q && (q.k === 'beam' || q.k === 'shot')); if (L.length) m = L[(p.spN = ((p.spN || 0) + 1) % L.length)];
+    }
     const kc = Math.round(p.maxKi * 0.25 * p.kiUse);
     if (p.ki < kc) { this.ui.toast('NECESITAS ' + kc + ' DE KI PARA EL ESPECIAL · CARGA CON [C]', true); SFX.play('warn'); return; }
     p.ki -= kc; p.spCd = 4; p.iframes = Math.max(p.iframes, 0.4);
