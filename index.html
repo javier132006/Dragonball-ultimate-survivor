@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '0e2e37b8';
+  window.V = '672631b7';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=0e2e37b8"></script>
+<script src="js/assetver.js?v=672631b7"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1206,6 +1206,95 @@ h1,#cardTitle,#menuNav h3,.detail h3,#loading h2,#scrTitle{font-family:var(--her
 /* =====================================================================
    PANTALLAS ESTRECHAS (tablet vertical / ventana pequeña)
    ===================================================================== */
+
+/* =====================================================================
+   ELIGE GUERRERO: el guerrero en una peana en el centro (js/charsel.js), los datos a los lados
+   unidos a su cuerpo con líneas, y la lista de guerreros en una tira abajo
+   ===================================================================== */
+.csel{--kic:#ffd84a;flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.cmain{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,300px) 1fr minmax(250px,300px);gap:18px;padding:4px 6px 0}
+#cselStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;cursor:grab;touch-action:pan-y;outline:none}
+#cselStage.grab{cursor:grabbing}
+#cselStage:focus-visible{box-shadow:inset 0 0 0 2px var(--kic)}
+.cside,.cmid{position:relative;z-index:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.cside>*,.cmid>*:not(.cstage){pointer-events:auto}
+.cside{overflow-y:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.cmid{justify-content:flex-end;align-items:center;gap:8px;padding-bottom:4px}
+.cstage{flex:1;min-height:180px;align-self:stretch;position:relative}
+.chint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);font-weight:800;font-size:13px;letter-spacing:.04em;color:#fff;
+  padding:3px 14px;border-radius:999px;background:rgba(6,10,28,.6);transition:opacity .5s;pointer-events:none}
+.chint.off{opacity:0}
+.cid{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.csel .typs{gap:6px;margin-bottom:2px}.csel .typ{font-size:15px;padding:2px 12px}
+.cnum{font-family:var(--hero);font-size:22px;color:var(--kic);line-height:1}
+.crole{font-weight:800;font-size:13px;color:var(--t2)}
+.cname{font-family:var(--hero);font-size:clamp(34px,3.6vw,54px);line-height:.92;letter-spacing:.02em;margin:2px 0 4px;color:#fff;
+  text-shadow:3px 3px 0 var(--ink),0 0 22px color-mix(in srgb,var(--kic) 55%,transparent)}
+.cbox{position:relative;padding:10px 14px 12px;border-radius:6px 16px 6px 16px;background:rgba(10,16,44,.78);border:2px solid color-mix(in srgb,var(--kic) 35%,#1c2550);
+  box-shadow:0 6px 0 rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+.cbox::before{content:'';position:absolute;top:-2px;left:12px;width:38px;height:3px;background:var(--kic)}
+.cbox .k2{margin-bottom:4px}
+.cbox .sb{margin:4px 0;font-size:15px}.cbox .sb span{width:84px}
+.cbox .kv{padding:4px 8px;font-size:14px}
+.cpas b{display:block;font-size:17px;line-height:1.15;color:#fff}
+.cpas p{margin:4px 0 0;font-size:13px;line-height:1.35;color:var(--t2)}
+.cdf .dfs{display:flex;flex-wrap:wrap;gap:6px}
+.cfbtn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 16px;border-radius:6px 16px 6px 16px;font-size:17px;text-align:left;
+  background:var(--nv3);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.cfbtn small{font-size:12px;font-weight:700;opacity:.75}
+.canim{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(6,10,28,.7)}
+.canim button{padding:5px 16px;font-size:15px;border-radius:999px;background:none;box-shadow:none;color:var(--t2);text-shadow:none}
+.canim button.on{background:var(--kic);color:#141000}
+.canim button:active{transform:none}
+.cforms{display:flex;flex-direction:column;align-items:center;max-width:100%;min-width:0;width:100%}
+.cforms .k2 em{font-style:normal;color:#fff;letter-spacing:.06em}
+.cforms .evo{margin:0;padding:6px 8px 4px;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+.cforms .evo .ev:first-child{margin-left:auto}.cforms .evo .ev:last-child{margin-right:auto}
+.cforms .ev{background:none;box-shadow:none;padding:0;cursor:pointer;color:inherit}
+.cforms .ev.on .eci{box-shadow:0 0 0 4px #fff,0 0 16px var(--ec)}
+.cforms .ev:first-child .eci{box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.cforms .ev.on:first-child .eci{box-shadow:0 0 0 4px #fff,0 0 16px var(--ec)}
+.cact{justify-self:end;display:flex;align-items:center;gap:8px;padding:0;background:none;min-width:0}
+.cact .pill{padding:7px 14px;font-size:15px}
+.cact .go{flex:none;padding:7px 26px;font-size:clamp(22px,2vw,28px)}
+.cact .go small{display:none}
+.cact .reqb{padding:4px 12px;max-width:340px}.cact .reqb b{font-size:13px}.cact .buy{flex:none;padding:8px 20px}
+.cbot{flex:none;display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 12px;padding:0 6px 2px}
+.cbot .seg .tab{padding:5px 14px;font-size:15px}
+.ccount{font-weight:800;font-size:15px;color:var(--t2)}
+.cstrip{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.cstrip .ch{flex:none;width:84px;height:90px;scroll-snap-align:center}
+.cstrip .ch b{font-size:12px}
+/* ficha completa: panel por encima de la peana */
+.cfull{position:absolute;z-index:3;inset:0 0 0 auto;width:min(620px,100%);overflow-y:auto;padding:18px 22px;border-radius:6px 20px 6px 20px;
+  background:rgba(8,12,34,.96);border:2px solid color-mix(in srgb,var(--kic) 40%,#1c2550);transform:translateX(104%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s}
+.csel.full .cfull{transform:none;visibility:visible;transition:transform .28s ease}
+.cfx{position:sticky;top:0;float:right;width:38px;height:38px;padding:0;border-radius:50%;font-size:18px}
+.cfull .cname{font-size:clamp(28px,3vw,40px)}
+@media (prefers-reduced-motion:reduce){.cfull,.csel.full .cfull{transition:none}}
+@media (max-width:1100px){.cmain{grid-template-columns:minmax(230px,260px) 1fr minmax(230px,260px);gap:12px}}
+/* estrecho: peana arriba, datos debajo en dos columnas */
+@media (max-width:900px){
+  .csel{overflow-y:auto}
+  .cmain{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"mid mid" "l r";flex:none}
+  .cmid{grid-area:mid;min-height:56vh}.cl{grid-area:l}.cr{grid-area:r}
+  .cside{overflow:visible}
+  .cbot{grid-template-columns:1fr auto}.cact{grid-column:1/-1;justify-self:stretch;flex-wrap:wrap}.cact .go{flex:1}
+}
+@media (max-width:600px){.cmain{grid-template-columns:1fr;grid-template-areas:"mid" "l" "r"}}
+/* móvil en horizontal: todo más compacto */
+@media (max-height:520px){
+  .csel{overflow:hidden}
+  .cmain{flex:1;grid-template-columns:minmax(180px,220px) 1fr minmax(180px,220px);grid-template-areas:none;gap:8px}
+  .cmid,.cl,.cr{grid-area:auto;min-height:0}.cside{overflow-y:auto}
+  .cbot{grid-template-columns:auto auto 1fr}.cact{grid-column:auto;justify-self:end;flex-wrap:nowrap}.cact .go{flex:none}
+  .cact .pill{padding:4px 10px;font-size:13px}.cact .go{padding:4px 16px;font-size:20px}.cbot .seg .tab{padding:3px 10px;font-size:13px}
+  .cid,.cbox .k2{display:none}.cbox::before{display:none}.canim button{padding:3px 10px;font-size:13px}.cfbtn{padding:5px 12px;font-size:14px}.cfbtn small{display:none}
+  .cname{font-size:28px}.cbox{padding:6px 10px 8px}.cbox .sb{font-size:13px;margin:2px 0}.cbox .kv{font-size:12px;padding:2px 6px}
+  .cpas p{display:none}.cforms{display:none}.cmid{gap:4px}
+  .cstrip .ch{width:72px;height:78px}.cact{padding:6px 10px}
+}
+
 @media (max-width:1100px){
   .hr{display:none}.hl{width:min(680px,100%)}
 }
@@ -2132,7 +2221,7 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
       x.send();
     });
   };
-  const CODE = ['js/core.js', 'js/cutfx.js', 'js/entryfx.js', 'js/vfx.js', 'js/packdata.js', 'js/zl3.js', 'js/data.js', 'js/techicons.js', 'js/story.js', 'assets/shenron.js', 'js/shenron.js', 'js/menufx.js', 'js/worldmap.js', 'js/world.js', 'js/entities.js', 'js/poi.js', 'js/gacha.js', 'js/extras.js', 'js/weapons.js', 'js/audio.js', 'js/localaudio.js', 'js/ui.js', 'js/profile.js', 'js/mastery.js', 'js/tuto.js', 'js/summon.js', 'js/impactfx.js', 'js/zmoves.js', 'assets/zl3/m/list.js', 'assets/zl3/m/gokuue_t.js', 'assets/zl3/m/snd.js', 'assets/zl3/m/ch_list.js', 'js/transform.js', 'js/intro.js', 'js/touch.js', 'js/pad.js',
+  const CODE = ['js/core.js', 'js/cutfx.js', 'js/entryfx.js', 'js/vfx.js', 'js/packdata.js', 'js/zl3.js', 'js/data.js', 'js/techicons.js', 'js/story.js', 'assets/shenron.js', 'js/shenron.js', 'js/menufx.js', 'js/worldmap.js', 'js/world.js', 'js/entities.js', 'js/poi.js', 'js/gacha.js', 'js/extras.js', 'js/weapons.js', 'js/audio.js', 'js/localaudio.js', 'js/ui.js', 'js/charsel.js', 'js/profile.js', 'js/mastery.js', 'js/tuto.js', 'js/summon.js', 'js/impactfx.js', 'js/zmoves.js', 'assets/zl3/m/list.js', 'assets/zl3/m/gokuue_t.js', 'assets/zl3/m/snd.js', 'assets/zl3/m/ch_list.js', 'js/transform.js', 'js/intro.js', 'js/touch.js', 'js/pad.js',
     'js/versus/input.js', 'js/versus/sim.js', 'js/versus/zchoreo.js', 'js/versus/zfx.js', 'js/versus/zdf.js', 'js/versus/view.js', 'js/versus/modes.js', 'js/versus/ults.js', 'js/versus/extras.js', 'js/versus/estilo.js', 'js/versus/tutorial.js', 'js/versus/story.js', 'js/versus/roster.js', 'js/versus/narrador.js', 'js/versus/versus.js', 'js/bossepic.js'];   // Modo Versus (módulo aparte)
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', SUPA_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
   const ASSETS = ['assets/zl3.js', 'assets/gokuue.js', 'assets/broly3.js', 'assets/pfx.js', 'assets/summons.js', 'assets/summons2.js'];

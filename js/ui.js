@@ -431,7 +431,7 @@ class UIManager {
     this.showHud(false);
     this.renderMenu();
   }
-  hideMenu() { this.el.menu.classList.remove('show'); if (this.map) this.map.unmount(); }
+  hideMenu() { this.el.menu.classList.remove('show'); if (typeof CharStage !== 'undefined') CharStage.unmount(); if (this.map) this.map.unmount(); }
   /** Destello de la Teletransportación al cambiar de pantalla */
   itFlash() {
     const f = document.getElementById('itfx');
@@ -472,6 +472,8 @@ class UIManager {
     this.drawFaces(e.menu);                                           // fotos de perfil (js/profile.js)
     if (s === 'account') this.profileRank();
     // El mapa del inicio tiene su propia animación (solo mientras se ve)
+    const cs = s === 'play' && e.menuBody.querySelector('.csel');    // peana de «Elige guerrero» (js/charsel.js)
+    if (cs) CharStage.mount(cs, this, charById(this.view)); else CharStage.unmount();
     const wm = s === 'home' && e.menuBody.querySelector('.wm');
     if (wm) this.map.mount(wm); else this.map.unmount();
   }
@@ -708,8 +710,8 @@ class UIManager {
     const v = charById(this.view), owned = Save.d.unlocked.includes(v.id), d = Save.d.diff;
     const real = CHARACTERS.filter((c) => !c.soon), own = real.filter((c) => Save.d.unlocked.includes(c.id)).length;
     this.hdr = { t: 'Elige guerrero', s: own + ' de ' + real.length + ' desbloqueados', c: '' };
-    const COL = { f: '#ff7a2a', k: '#3f7cf5', e: '#22b86f' }, TN = { f: 'Físico', k: 'Ki', e: 'Equilibrado' };
-    // Lista de guerreros (con filtro)
+    const COL = { f: '#ff7a2a', k: '#3f7cf5', e: '#22b86f' };
+    // Tira de guerreros (con filtro), abajo
     const ct = this.ctab || 'all';
     let grid = '';
     for (const c of CHARACTERS) {
@@ -719,47 +721,55 @@ class UIManager {
       grid += '<div class="' + cls + '" data-ch="' + c.id + '" style="--cc:' + COL[this.charType(c)] + '" title="' + nice(c.name) + '">' + (c.portrait ? this.pic(c) : '<div class="qm">?</div>') +
         (c.soon ? '<span class="lk">PRONTO</span>' : has ? '' : '<span class="lk">🔒 ' + (c.summon ? 'Altar' : c.req ? 'Reto' : c.cost) + '</span>') + '<b>' + nice(c.name) + '</b></div>';
     }
-    // Ficha
-    let det;
-    if (v.soon) det = '<div class="lsc"><div class="lin"><span class="k2">' + v.role + '</span><h3>' + nice(v.name) + '</h3><p class="dim">Este guerrero llegará en una próxima actualización.</p></div></div>';
-    else {
-      const t = this.charType(v), hex = (n) => '#' + (n || 0xffd84a).toString(16).padStart(6, '0'), best = Save.d.best[v.id], idx = real.indexOf(v) + 1;
-      const bar = (n, val, max, cls) => '<div class="sb' + (cls ? ' ' + cls : '') + '"><span>' + n + '</span><div><i style="width:' + Math.min(100, (val / max) * 100) + '%"></i></div><b>' + val + '</b></div>';
-      const chip = (id) => WEAPONS[id].cat === 'fis' ? '<span class="tcat tf">✊ FÍS</span>' : '<span class="tcat tk">✺ KI</span>';
-      const techs = v.unique.filter((id) => id !== v.start[0]).concat(Object.keys(WEAPONS).filter((id) => WEAPONS[id].shop && !WEAPONS[id].unique)).filter((id) => !WEAPONS[id].unique || WEAPONS[id].unique === v.id);
-      const evo = v.forms.map((f, i) => (i ? '<div class="ar">NV ' + f.lvl + '<i>›</i></div>' : '') + '<div class="ev" style="--ec:' + hex(f.ki) + '" title="' + nice(f.name) + '"><div class="eci"><canvas width="72" height="72" data-sheet="' + f.sheet + '" data-frame="0"></canvas></div><small>' + nice(f.name) + '</small></div>').join('');
-      const fF = Math.round(v.atkF * 100), fK = Math.round(v.atkK * 100);
-      const typs = (fF >= fK ? ['f', 'k'] : ['k', 'f']).map((x) => '<span class="typ ' + x + '">' + (x === 'f' ? 'Físico' : 'Ki') + '<small>' + (x === 'f' ? fF : fK) + '</small></span>').join('') + (t === 'e' ? '<span class="typ e">Equilibrado</span>' : '');
-      const diffs = DIFFS.map((x) => '<button class="dbtn' + (x.id === d ? ' on' : '') + '" style="--c:' + x.color + '" data-diff="' + x.id + '" title="x' + x.coins + ' monedas · +' + x.reward + ' al ganar">' + nice(x.name) + '</button>').join('');
-      const W0 = WEAPONS[v.start[0]];
-      const art = EntryFx.has(v.id) ? '<canvas class="entc" width="' + ENTRY_W + '" height="' + ENTRY_H + '" data-entry="' + v.id + '"></canvas>' : this.pic(v, 120, 120);   // animación de entrada (js/entryfx.js) o retrato fijo
-      det = '<div class="lsc"><div class="lhd"><div class="pbox ent" style="--c1:' + (t === 'k' ? '#7ab8ff' : t === 'e' ? '#7ae0a8' : '#ffb25a') + ';--c2:' + COL[t] + '">' + art + '<span class="pc2">' + (best ? 'Récord NV ' + best.level : owned ? 'Sin jugar' : '🔒 ' + (v.summon ? 'Altar' : v.req ? 'Reto' : v.cost)) + '</span></div>' +
-        '<div class="lin"><div class="lnum"><span class="k2">#' + String(idx).padStart(2, '0') + ' · ' + v.role + '</span><span class="chip ' + (Save.d.sel === v.id ? 'g' : owned ? 'd' : 'y') + '">' + (Save.d.sel === v.id ? 'Equipado' : owned ? 'Desbloqueado' : 'Bloqueado') + '</span></div>' +
-          '<h3>' + nice(v.name) + '</h3><div class="typs">' + typs + '</div>' +
-          '<span class="k2">Se transforma durante la partida</span><div class="evo">' + evo + '</div>' +
-          '<div class="dfs"><span class="k2">Dificultad</span>' + diffs + '</div></div></div>' +
-        '<div class="lcl"><div><span class="k2">Estadísticas</span>' + bar('Vida', v.hp, 160) + bar('Ki', v.ki, 160) + bar('Velocidad', Math.round(v.spd * 100), 150) + bar('Atq. físico', fF, 140, 'sf') + bar('Atq. ki', fK, 140, 'sk') + '</div>' +
-          '<div><span class="k2">En partida</span><div class="kv"><span>Pasiva</span><b>' + v.passive.name + '</b></div>' + (v.ult ? '<div class="kv"><span>Ultimate [Q]</span><b>' + nice(v.ult.name) + '</b></div>' : '') +
-          '<div class="kv"><span>Ataque básico</span><b>' + W0.name + '</b></div><div class="kv"><span>Técnicas</span><b>' + techs.length + '</b></div><div class="kv"><span>Transformaciones</span><b>' + (v.forms.length - 1) + '</b></div>' +
-          '<div class="kv"><span>Mejor partida</span><b>' + (best ? fmtTime(best.time) + ' · ' + best.kills + ' bajas' : '—') + '</b></div>' +
-          '<div class="kv"><span>Maestría</span><b>' + Mastery.pips(v.id) + '</b></div></div></div>' +
-        '<div class="lsec"><span class="k2">Pasiva · ' + v.passive.name + '</span><p>' + v.passive.desc + '</p></div>' +
-        (v.ult ? '<div class="lsec"><span class="k2">' + (v.ult.icon || '') + ' Ultimate [Q] · ' + v.ult.name + '</span><p>Se carga derrotando enemigos. ' + ULT_DESC[v.ult.type || 'rift'] + ' Cuesta un ' + Math.round(ULT_KI * 100) + '% del Ki máximo.' + (v.ult.debuff ? '<br><span class="trb">✖ Después: ' + v.ult.debuff.name.toLowerCase() + ', ' + v.ult.debuff.text + '.</span>' : '') + '</p></div>' : '') +
-        '<div class="lsec"><span class="k2">Ataque básico</span><div class="tli"><p><i>' + W0.icon + '</i><span><b>' + W0.name + '</b> ' + chip(v.start[0]) + '<br>' + W0.lv[0] + '</span></p></div></div>' +
-        '<div class="lsec"><span class="k2">Técnicas (al subir de nivel)</span><div class="tli">' + techs.map((id) => { const W = WEAPONS[id], lock = W.shop && !Save.d.techs.includes(id); return '<p class="' + (lock ? 'lockt' : '') + '"><i>' + W.icon + '</i><span><b>' + W.name + '</b> ' + chip(id) + '<br>NV ' + (W.minLv || 2) + (lock ? ' · 🔒 en la tienda' : '') + '</span></p>'; }).join('') + '</div></div>' +
-        '<div class="lsec"><span class="k2">Fusiones (las dos técnicas al nivel 5)</span><div class="tli">' + fusionsFor(v.id).map((f) => { const F = WEAPONS[f], lock = F.fusion.some((x) => !techOwned(x)); return '<p class="' + (lock ? 'lockt' : '') + '"><i>⚭</i><span><b>' + F.name + '</b><br>' + F.fusion.map((x) => WEAPONS[x].name).join(' + ') + (lock ? ' · 🔒 requiere técnica de la tienda' : '') + (F.down ? ' · <span class="trb">✖ ' + F.down.text + '</span>' : '') + '</span></p>'; }).join('') + '</div></div>' +
-        '<div class="lsec"><span class="k2">Transformaciones</span><div class="forms ftl">' + v.forms.map((f, i) => { const T = traitOf(v, i); return '<span>' + nice(f.name) + ' <em>NV ' + f.lvl + '</em>' + (T ? '<small class="trg">✚ ' + T.good + '</small><small class="trb">✖ ' + T.bad + '</small>' : '') + '</span>'; }).join('') + '</div></div>' +
-        '</div>';
+    const strip = '<div class="cbot"><div class="seg dk">' + this.segTabs([['all', 'Todos'], ['own', 'Tuyos'], ['lock', 'Por desbloquear']], ct, 'ctab') + '</div>' +
+      '<span class="ccount">' + own + ' / ' + real.length + '</span><div class="cstrip">' + (grid || '<p class="dim">No hay guerreros en esta lista.</p>') + '</div></div>';
+    const stage = '<canvas id="cselStage" tabindex="0" aria-label="Guerrero en la peana: arrastra o usa las flechas para girarlo"></canvas>';
+    if (v.soon) {
+      this.el.menuBody.innerHTML = '<div class="csel"><div class="cmain">' + stage + '<div class="cside cl"><span class="k2">' + v.role + '</span><h3 class="cname">' + nice(v.name) + '</h3><p class="dim">Este guerrero llegará en una próxima actualización.</p></div>' +
+        '<div class="cstage"></div><div class="cside cr"></div></div>' + strip + '</div>';
+      return;
     }
-    const act = v.soon ? '' : owned ? '<button class="pill" data-start="practice">' + iconHtml('power') + 'Entrenar</button><button class="pill" data-start="daily">☀ Diario</button><button class="go" data-start><span class="dball"></span>¡A luchar!<small>ENTER</small></button>'
+    const t = this.charType(v), hex = (n) => '#' + (n || 0xffd84a).toString(16).padStart(6, '0'), best = Save.d.best[v.id], idx = real.indexOf(v) + 1;
+    const bar = (n, val, max, cls, pt) => '<div class="sb' + (cls ? ' ' + cls : '') + '" data-pt="' + pt + '"><span>' + n + '</span><div><i style="width:' + Math.min(100, (val / max) * 100) + '%"></i></div><b>' + val + '</b></div>';
+    const chip = (id) => WEAPONS[id].cat === 'fis' ? '<span class="tcat tf">✊ FÍS</span>' : '<span class="tcat tk">✺ KI</span>';
+    const techs = v.unique.filter((id) => id !== v.start[0]).concat(Object.keys(WEAPONS).filter((id) => WEAPONS[id].shop && !WEAPONS[id].unique)).filter((id) => !WEAPONS[id].unique || WEAPONS[id].unique === v.id);
+    // transformaciones: cada una se puede ver en la peana
+    const evo = v.forms.map((f, i) => (i ? '<div class="ar">NV ' + f.lvl + '<i>›</i></div>' : '') + '<button class="ev" data-csform="' + i + '" style="--ec:' + hex(f.ki) + '" title="Ver ' + nice(f.name) + '"><div class="eci"><canvas width="72" height="72" data-sheet="' + f.sheet + '" data-frame="0"></canvas></div><small>' + nice(f.name) + '</small></button>').join('');
+    const fF = Math.round(v.atkF * 100), fK = Math.round(v.atkK * 100);
+    const typs = (fF >= fK ? ['f', 'k'] : ['k', 'f']).map((x) => '<span class="typ ' + x + '">' + (x === 'f' ? 'Físico' : 'Ki') + '<small>' + (x === 'f' ? fF : fK) + '</small></span>').join('') + (t === 'e' ? '<span class="typ e">Equilibrado</span>' : '');
+    const diffs = DIFFS.map((x) => '<button class="dbtn' + (x.id === d ? ' on' : '') + '" style="--c:' + x.color + '" data-diff="' + x.id + '" title="x' + x.coins + ' monedas · +' + x.reward + ' al ganar">' + nice(x.name) + '</button>').join('');
+    const W0 = WEAPONS[v.start[0]];
+    const state = '<span class="chip ' + (Save.d.sel === v.id ? 'g' : owned ? 'd' : 'y') + '">' + (Save.d.sel === v.id ? 'Equipado' : owned ? 'Desbloqueado' : 'Bloqueado') + '</span>';
+    const left = '<div class="cside cl"><div class="cid"><span class="cnum">#' + String(idx).padStart(2, '0') + '</span><span class="crole">' + v.role + '</span>' + state + '</div>' +
+      '<h3 class="cname">' + nice(v.name) + '</h3><div class="typs">' + typs + '</div>' +
+      '<div class="cbox"><span class="k2">Estadísticas</span>' + bar('Vida', v.hp, 160, '', 'chest') + bar('Ki', v.ki, 160, '', 'head') + bar('Velocidad', Math.round(v.spd * 100), 150, '', 'feet') + bar('Atq. físico', fF, 140, 'sf', 'fist') + bar('Atq. ki', fK, 140, 'sk', 'hand') + '</div>' +
+      '<div class="cbox cdf"><span class="k2">Dificultad</span><div class="dfs">' + diffs + '</div></div></div>';
+    const act = owned ? '<button class="pill" data-start="practice">' + iconHtml('power') + 'Entrenar</button><button class="pill" data-start="daily">☀ Diario</button><button class="go" data-start><span class="dball"></span>¡A luchar!<small>ENTER</small></button>'
       : v.summon ? '<div class="reqb"><span class="k2">Guerrero del Altar de Shenron</span><b>Consíguelo invocando con Cristales del Dragón (' + GRARE[gformById(v.id).r].name + ')</b></div><button class="buy c-grn" data-place="altar">Ir al altar</button>'
       : v.req ? (() => { const P = reqProgress(v), ok = P[0] >= P[1];           // personaje de reto: barra de progreso o botón de reclamar
           return '<div class="reqb"><span class="k2">Reto para desbloquearlo</span><b>' + v.req.text + '</b><div class="mb"><i style="width:' + (P[0] / P[1] * 100) + '%"></i><em>' + fmtK(P[0]) + ' / ' + fmtK(P[1]) + '</em></div></div>' +
             '<button class="buy c-grn" data-claimch="' + v.id + '"' + (ok ? '' : ' disabled') + '>' + (ok ? '¡Reclamar!' : 'Reto pendiente') + '</button>'; })()
       : '<button class="buy c-yel" data-buy="' + v.id + '"' + (Save.d.zeni < v.cost ? ' disabled' : '') + '>Desbloquear · <span class="coin"></span> ' + v.cost.toLocaleString('es-ES') + '</button>';
-    this.el.menuBody.innerHTML = '<div class="liga"><div class="pnl lp">' + det + (act ? '<div class="lact">' + act + '</div>' : '') + '</div>' +
-      '<div class="pnl lr"><div class="seg dk">' + this.segTabs([['all', 'Todos'], ['own', 'Tuyos'], ['lock', 'Por desbloquear']], ct, 'ctab') + '</div>' +
-      '<div class="lcount"><span>Guerreros</span><b>' + own + ' / ' + real.length + '</b></div><div class="roster">' + (grid || '<p class="dim">No hay guerreros en esta lista.</p>') + '</div></div></div>';
+    const ACTS = '<div class="lact cact">' + act + '</div>';
+    const kv = (k, val, pt) => '<div class="kv"' + (pt ? ' data-pt="' + pt + '"' : '') + '><span>' + k + '</span><b>' + val + '</b></div>';
+    const right = '<div class="cside cr"><div class="cbox cpas" data-pt="head"><span class="k2">Pasiva</span><b>' + v.passive.name + '</b><p>' + v.passive.desc + '</p></div>' +
+      (v.ult ? '<div class="cbox cpas" data-pt="core"><span class="k2">' + (v.ult.icon || '') + ' Ultimate [Q]</span><b>' + nice(v.ult.name) + '</b></div>' : '') +
+      '<div class="cbox">' + kv('Ataque básico', W0.name, 'fist') + kv('Técnicas', techs.length) + kv('Transformaciones', v.forms.length - 1) +
+        kv('Mejor partida', best ? fmtTime(best.time) + ' · ' + best.kills + ' bajas' : '—') + kv('Récord', best ? 'NV ' + best.level : owned ? 'Sin jugar' : '—') + kv('Maestría', Mastery.pips(v.id)) + '</div>' +
+      '<button class="cfbtn" data-csfull>Ficha completa<small>técnicas, fusiones y transformaciones</small></button></div>';
+    // centro: peana (el lienzo va detrás de todo para unir los paneles con el guerrero), animaciones y transformaciones
+    const center = '<div class="cmid"><div class="cstage"><span class="chint">⟲ Arrastra para girar</span></div>' +
+      '<div class="canim">' + CharStage.ANIMS.map(([k, n]) => '<button data-csanim="' + k + '">' + n + '</button>').join('') + '</div>' +
+      '<div class="cforms"><span class="k2">Transformaciones · <em class="cfname"></em></span><div class="evo">' + evo + '</div></div></div>';
+    // ficha completa (se abre encima)
+    const full = '<div class="cfull"><button class="cfx" data-csfull aria-label="Cerrar">✕</button><h3 class="cname">' + nice(v.name) + '</h3>' +
+      '<div class="lsec"><span class="k2">Pasiva · ' + v.passive.name + '</span><p>' + v.passive.desc + '</p></div>' +
+      (v.ult ? '<div class="lsec"><span class="k2">' + (v.ult.icon || '') + ' Ultimate [Q] · ' + v.ult.name + '</span><p>Se carga derrotando enemigos. ' + ULT_DESC[v.ult.type || 'rift'] + ' Cuesta un ' + Math.round(ULT_KI * 100) + '% del Ki máximo.' + (v.ult.debuff ? '<br><span class="trb">✖ Después: ' + v.ult.debuff.name.toLowerCase() + ', ' + v.ult.debuff.text + '.</span>' : '') + '</p></div>' : '') +
+      '<div class="lsec"><span class="k2">Ataque básico</span><div class="tli"><p><i>' + W0.icon + '</i><span><b>' + W0.name + '</b> ' + chip(v.start[0]) + '<br>' + W0.lv[0] + '</span></p></div></div>' +
+      '<div class="lsec"><span class="k2">Técnicas (al subir de nivel)</span><div class="tli">' + techs.map((id) => { const W = WEAPONS[id], lock = W.shop && !Save.d.techs.includes(id); return '<p class="' + (lock ? 'lockt' : '') + '"><i>' + W.icon + '</i><span><b>' + W.name + '</b> ' + chip(id) + '<br>NV ' + (W.minLv || 2) + (lock ? ' · 🔒 en la tienda' : '') + '</span></p>'; }).join('') + '</div></div>' +
+      '<div class="lsec"><span class="k2">Fusiones (las dos técnicas al nivel 5)</span><div class="tli">' + fusionsFor(v.id).map((f) => { const F = WEAPONS[f], lock = F.fusion.some((x) => !techOwned(x)); return '<p class="' + (lock ? 'lockt' : '') + '"><i>⚭</i><span><b>' + F.name + '</b><br>' + F.fusion.map((x) => WEAPONS[x].name).join(' + ') + (lock ? ' · 🔒 requiere técnica de la tienda' : '') + (F.down ? ' · <span class="trb">✖ ' + F.down.text + '</span>' : '') + '</span></p>'; }).join('') + '</div></div>' +
+      '<div class="lsec"><span class="k2">Transformaciones</span><div class="forms ftl">' + v.forms.map((f, i) => { const T = traitOf(v, i); return '<span>' + nice(f.name) + ' <em>NV ' + f.lvl + '</em>' + (T ? '<small class="trg">✚ ' + T.good + '</small><small class="trb">✖ ' + T.bad + '</small>' : '') + '</span>'; }).join('') + '</div></div></div>';
+    this.el.menuBody.innerHTML = '<div class="csel"><div class="cmain">' + stage + left + center + right + full + '</div>' + strip.replace('<div class="cstrip">', ACTS + '<div class="cstrip">') + '</div>';
   }
 
   /* ---------- Tienda: mejoras permanentes, objetos y técnicas ---------- */
