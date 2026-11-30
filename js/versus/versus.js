@@ -441,6 +441,7 @@ class Versus {
       const k = ch.forms.findIndex((f, i) => i > p.f && VS_FUSION_START.includes(f.sheet) && SPRITE_DATA[f.sheet]); return k > 0 ? { id: p.id, f: k } : p;
     });
     // Equipos (como en Z Legends 3): 2 o 3 por bando. Cada miembro con su cadena de formas, sus hojas y sus intros
+    if (window.LATE_P && !window.LATE_OK) await window.LATE_P;           // intros e impact frames de las formas (se descargan en segundo plano: index.html)
     const tsz = !sto && !tw && !tuto && c.team > 1 ? c.team : 1;
     const teams = picks.map((p, i) => [vsChain(vsCharById(p.id), p.f)].concat(tsz > 1 ? ((c.mates && c.mates[i]) || []).slice(0, tsz - 1).filter((id) => vsCharById(id)).map((id) => vsChain(vsCharById(id), 0)) : []));
     const tSheets = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => vsTexture(d.sheet)))))));

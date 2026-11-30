@@ -621,6 +621,7 @@ class Game {
     SFX.music('battle');
     // Vegetto y Gogeta empiezan con la intro de su fusión (el mundo espera congelado)
     FormIntros.prep(this.ui.sheets, ch);
+    if (!window.LATE_OK && window.LATE_P) window.LATE_P.then(() => { if (this.player && this.player.ch === ch) { FormIntros.prep(this.ui.sheets, ch); ImpactArt.prep(ch); } });   // intros e impact frames aún descargándose (index.html)
     ImpactArt.prep(ch); ZMoves.prep(ch);                            // técnicas de Z Legends 3 (js/zmoves.js) · impact frames de sus formas (transformación y Ultimate)                            // intros de sus formas (al transformarse se usan sin esperar)
     const back = () => { if (this.state !== 'intro') return; this.state = 'play'; this.grabMouse(); this.clock.getDelta(); this.openOracle(); };
     if (this.intro.has(ch.id)) {
