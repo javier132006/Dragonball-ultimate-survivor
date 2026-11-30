@@ -340,7 +340,7 @@ class Versus {
     this.showSelect(); SFX.play('tp');
   }
   showSelect() {
-    this.clearFight(); this.sim = null; this.paused = false; this.ui.pause.classList.remove('on'); this.ui.end.classList.remove('on'); this.el.classList.remove('cine');
+    VsSplash.hide(true); this.clearFight(); this.sim = null; this.paused = false; this.ui.pause.classList.remove('on'); this.ui.end.classList.remove('on'); this.el.classList.remove('cine');
     for (const k of ['.top', '.hint', '.cmb.l', '.cmb.r', '.tc']) for (const n of this.el.querySelectorAll(k)) n.style.display = 'none';
     this.ui.trn.classList.remove('on'); this.trn = null; this.ui.tut.classList.remove('on'); this.tuto = null; this.ui.sty.classList.remove('on'); this.story = null; this.el.classList.remove('story'); if (this.touch) this.touch.clear(); this.ui.vq.classList.remove('on'); this.ui.end.classList.remove('win');
     this.ui.sel.classList.add('on'); EntryFx.seen.vs0 = EntryFx.seen.vs1 = null; this.renderSelect(); SFX.music('select'); if (typeof LocalAudio !== 'undefined') LocalAudio.preload();   // al entrar, las entradas vuelven a reproducirse
@@ -349,23 +349,28 @@ class Versus {
     if (this.cfg.mode === 'story') { if (!this.noSel) this.toStoryMenu(); return; }   // Historia: se elige en el menú de libros (ui.renderVsLegend)
     const c = this.cfg, R = this.roster(), lad = c.mode === 'ladder', trn = c.mode === 'train', tut = c.mode === 'tuto', sto = false, L = VS_TOWER.levels[c.level] || VS_TOWER.levels.normal, tab = c.tab || 'grid';
     const seg = (k, list) => '<div class="vseg">' + list.map(([v, t]) => '<button data-v="set" data-a="' + k + ':' + v + '"' + (String(c[k]) === String(v) ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</div>';
+    this.stepL = {};                                                     // selector «‹ valor ›» de cada ajuste (cmd 'step')
+    const step = (t, k, list) => { this.stepL[k] = list.map((x) => x[0]); const cur = list.find((x) => String(x[0]) === String(c[k])) || list[0];
+      return '<div class="vstp"><span>' + t + '</span><button data-v="step" data-a="' + k + ':-1" aria-label="' + t + ': anterior">‹</button><b>' + cur[1] + '</b><button data-v="step" data-a="' + k + ':1" aria-label="' + t + ': siguiente">›</button></div>'; };
     const p2 = c.mode === 'cpu' ? 'CPU' : trn ? 'Rival de práctica' : 'Jugador 2';
     // Ficha de un luchador: retrato, formas (se elige con cuál empieza), pasiva y la Ultimate de cada forma
     const panel = (i) => {
       const ts = this.teamSize(), sl = c.side === i ? c.slot || 0 : 0;
       const ch = sl ? vsCharById(c.mates[i][sl - 1]) : vsCharById(c.pick[i].id), fi = sl ? 0 : c.pick[i].f, f = ch.forms[fi] || ch.forms[0], pas = ch.zl ? null : vsPas(ch);
       const tm = ts > 1 ? '<div class="tms">' + [c.pick[i].id].concat(c.mates[i].slice(0, ts - 1)).map((id, k) => { const m = vsCharById(id); return '<button data-v="slot" data-a="' + i + ':' + k + '"' + (c.side === i && (c.slot || 0) === k ? ' class="on"' : '') + '><canvas width="40" height="40" data-pt="' + m.forms[0].sheet + '"></canvas><span>' + (k + 1) + '</span></button>'; }).join('') + '</div>' : '';
-      return '<section class="fp p' + i + (c.side === i ? ' on' : '') + '" data-v="side" data-a="' + i + '" tabindex="0"><span class="who">' + (i ? p2 : 'Jugador 1') + '</span>' + tm + (fi === 0 && EntryFx.has(ch.id) ? '<canvas class="art ent" width="' + ENTRY_W + '" height="' + ENTRY_H + '" data-entry="' + ch.id + '" data-k="vs' + i + '"></canvas>'   // forma base: animación de entrada (js/entryfx.js)
-        : '<canvas class="art" width="168" height="168" data-full="' + f.sheet + '"></canvas>') + '<h3>' + nice(ch.name) + '</h3>' + (ch.zl ? '<div class="zfm">' + nice(f.name) + '</div>' + (ch.forms.length > 1 ? '<h4>Se transforma en</h4><div class="forms">' + ch.forms.slice(1).map((g) => '<span>' + nice(g.name) + '</span>').join('') + '</div>' : '')
-          : '<h4>Empieza en</h4><div class="forms">' + ch.forms.map((g, n) => (SPRITE_DATA[g.sheet] ? '<button data-v="form" data-a="' + i + ':' + n + '"' + (fi === n ? ' class="on"' : '') + '>' + nice(g.name) + '</button>' : '')).join('') + '</div>') +
-        (pas ? '<h4>Habilidad única</h4><div class="psv"><b>' + pas.name + '</b>' + pas.info + '</div>' : '') +
-        '<h4 class="uh">Ultimate de cada forma</h4><ol class="ults">' + vsChain(ch, fi).map((d) => { const Z = vsZUlt(d); return '<li><b>' + (Z ? nice(Z.n === 'ULTIMATE' ? 'Ultimate' : Z.n) : d.ult.name) + '</b>' + nice(d.form) + ' <small>· ' + (Z ? VS_ZULT_INFO[Z.k] || 'Técnica definitiva' : VS_ULT_INFO[d.ult.type][d.ult.v]) + '</small></li>'; }).join('') + '</ol></section>';
+      // técnicas de la forma con la que empieza (sus 4 especiales y su Ultimate) y sus transformaciones como retratos
+      const tq = '<div class="tqw">' + vsTechHtml(ch, fi) + '</div>';
+      const fms = ch.forms.length > 1 ? '<h4>Transformaciones</h4><div class="fic">' + ch.forms.map((g, n) => '<span class="' + (n === fi ? 'on' : '') + '" title="' + nice(g.name) + '"><canvas width="44" height="44" data-pt="' + g.sheet + '"></canvas></span>' + (n < ch.forms.length - 1 ? '<i>›</i>' : '')).join('') + '</div>' : '';
+      return '<section class="fp p' + i + (c.side === i ? ' on' : '') + '" data-v="side" data-a="' + i + '" tabindex="0"><span class="who">' + (i ? p2 : 'Jugador 1') + '</span>' + tm +
+        '<canvas class="ped" data-ped="' + i + '"></canvas><div class="fpn"><h3>' + nice(ch.name) + '</h3><div class="zfm">' + nice(f.name) + '</div></div>' +
+        (pas ? '<h4>Habilidad única</h4><div class="psv"><b>' + pas.name + '</b>' + pas.info + '</div>' : '') + tq + fms + '</section>';
     };
     const tower = '<section class="fp tw"><span class="who">La Torre</span><h3 style="margin-top:14px">' + VS_TOWER.n + ' rivales</h3><div class="twi">Rivales al azar, cada uno más duro que el anterior. El último es un <b>jefe</b> que ya llega transformado. Tienes una continuación.<br><br>Ganas zeni y cristales en cada victoria, y <b>' + L.cry + ' cristales</b> al superarla' +
       (VsStats.d().tower[c.level] ? '' : ' (<b>el doble</b> la primera vez)') + '.</div></section>';
     const inT = (i, id) => c.pick[i].id === id || (this.teamSize() > 1 && c.mates[i].slice(0, this.teamSize() - 1).includes(id));
     const grid = '<div class="grid">' + R.map((ch) => '<button data-v="char" data-a="' + ch.id + '" class="' + (inT(0, ch.id) ? 'p0 ' : '') + (!lad && inT(1, ch.id) ? 'p1' : '') + '" title="' + nice(ch.name) + (ch.zl ? ' · ' + nice(ch.forms[0].name) : '') + '"><canvas width="74" height="74" data-pt="' + ch.forms[0].sheet + '"></canvas><em>' +
-      (inT(0, ch.id) ? 'J1' : '') + (!lad && inT(1, ch.id) ? (inT(0, ch.id) ? '+' : '') + (c.mode === 'cpu' ? 'CPU' : trn ? 'Rival' : 'J2') : '') + '</em></button>').join('') + '</div>';
+      (inT(0, ch.id) ? 'J1' : '') + (!lad && inT(1, ch.id) ? (inT(0, ch.id) ? '+' : '') + (c.mode === 'cpu' ? 'CPU' : trn ? 'Rival' : 'J2') : '') + '</em></button>').join('') +
+      '<button data-v="rnd" class="rnd" title="Luchador al azar"><b>?</b><em>Al azar</em></button></div>';
     const tutoCard = '<section class="fp tw"><span class="who">Tutorial</span><h3 style="margin-top:14px">' + VS_TUTO.length + ' lecciones</h3><div class="twi">Aprende paso a paso todo lo del Versus: moverte y volar, combos, ganchos, disparos cargados, <b>guardia perfecta</b>, <b>esquiva perfecta</b>, agarres, la Ultimate, cómo <b>desviar</b> una Ultimate rival y el <b>choque de Ultimates</b>.<br><br>Cada lección te dice qué hacer y con qué teclas, y se supera sola. Puedes saltar o repetir las que quieras.</div></section>';
     const opt = (t, h) => '<span>' + t + '</span>' + h;
     this.ui.sel.innerHTML = '<header><button class="back" data-v="exit">◀ Salir</button><h1>¡Modo Versus!</h1><nav class="vseg modes">' + [['story', 'Historia'], ['cpu', 'Contra la CPU'], ['local', '2 jugadores'], ['ladder', 'Torre'], ['train', 'Entrenamiento'], ['tuto', 'Tutorial']].map(([v, t]) => '<button data-v="set" data-a="mode:' + v + '"' + (c.mode === v ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</nav></header>' +
@@ -373,14 +378,44 @@ class Versus {
       '<div class="mid"><div class="tabs">' + [['grid', sto ? 'Capítulos' : 'Luchadores'], ['keys', 'Controles'], ['stats', 'Historial']].map(([v, t]) => '<button data-v="tab" data-a="' + v + '"' + (tab === v ? ' class="on"' : '') + '>' + t + '</button>').join('') +
         (tab === 'grid' && !sto ? '<span>Eliges para ' + (c.side ? (c.mode === 'cpu' ? 'la CPU' : trn ? 'el rival de práctica' : 'el jugador 2') : 'el jugador 1') + '</span>' : '') + '</div>' +
         '<div class="pane">' + (tab === 'keys' ? this.keysPane() : tab === 'stats' ? VsStats.html(c.pick[0].id) : grid) + '</div>' +
-        '<div class="opts">' + (this.teamOk() ? opt('Combate', seg('team', [[1, '1 contra 1'], [2, '2 contra 2'], [3, '3 contra 3']])) : '') + (sto ? '' : c.mode === 'cpu' || lad ? opt('Dificultad', seg('level', [['easy', 'Fácil'], ['normal', 'Normal'], ['hard', 'Difícil']])) : '') +
-          (trn ? opt('El rival', seg('dummy', Object.keys(VS_DUMMY).map((k) => [k, VS_DUMMY[k]]))) + opt('Ayudas', '<div class="vseg">' + seg('tki', [['1', 'Ki infinito'], ['0', 'Ki normal']]).slice(18, -6) + seg('ttm', [['1', 'Barra de transformación llena'], ['0', 'Barra normal']]).slice(18, -6) + '</div>') : '') +
-          (lad || tut || sto ? '' : opt('Arena', seg('arena', Object.keys(VS_ARENAS).map((k) => [k, VS_ARENAS[k].name]).concat([['azar', 'Al azar']])))) + (trn || tut || sto || this.teamSize() > 1 ? '' : opt('Rondas para ganar', seg('rounds', [[1, '1'], [2, '2'], [3, '3']]))) + '</div>' +
+        '<div class="opts">' + (this.teamOk() ? step('Combate', 'team', [[1, '1 contra 1'], [2, '2 contra 2'], [3, '3 contra 3']]) : '') + (sto ? '' : c.mode === 'cpu' || lad ? step('Dificultad', 'level', [['easy', 'Fácil'], ['normal', 'Normal'], ['hard', 'Difícil']]) : '') +
+          (trn ? step('El rival', 'dummy', Object.keys(VS_DUMMY).map((k) => [k, VS_DUMMY[k]])) + step('Ki', 'tki', [['1', 'Infinito'], ['0', 'Normal']]) + step('Barra de transformación', 'ttm', [['1', 'Llena'], ['0', 'Normal']]) : '') +
+          (trn || tut || sto || this.teamSize() > 1 ? '' : step('Rondas para ganar', 'rounds', [[1, '1'], [2, '2'], [3, '3']])) +
+          (lad || tut || sto ? '' : (() => { const k = c.arena, A = VS_ARENAS[k], url = A ? vsArenaShot(this.g, k) : null;   // la arena: tarjeta con su foto
+            this.stepL.arena = Object.keys(VS_ARENAS).concat(['azar']);
+            return '<div class="vac">' + (url ? '<img alt="" src="' + url + '">' : '<i>?</i>') + '<button data-v="step" data-a="arena:-1" aria-label="Arena anterior">‹</button><div><span>Arena</span><b>' + (A ? A.name : 'Al azar') + '</b></div><button data-v="step" data-a="arena:1" aria-label="Arena siguiente">›</button></div>'; })()) + '</div>' +
         '<button class="fight" data-v="fight">' + (lad ? '¡Subir a la Torre!' : trn ? '¡A entrenar!' : tut ? '¡Empezar el tutorial!' : sto ? '¡Jugar capítulo!' : '¡A luchar!') + '</button></div>' +
       (lad ? tower : tut ? tutoCard : panel(1));
     for (const cv of this.ui.sel.querySelectorAll('canvas[data-pt]')) this.portrait(cv, cv.dataset.pt);
     for (const cv of this.ui.sel.querySelectorAll('canvas[data-full]')) this.portrait(cv, cv.dataset.full, true);
-    for (const cv of this.ui.sel.querySelectorAll('canvas[data-entry]')) EntryFx.play(cv, cv.dataset.entry, cv.dataset.k);
+    this.selMount();
+  }
+  /** Peanas de los dos lados (versus/vsel.js) y vista previa al pasar por la rejilla */
+  selMount() {
+    const c = this.cfg, el = this.ui.sel, P = this.peds || (this.peds = [new VsPed(0), new VsPed(1)]), first = !this.pedOn;
+    for (const cv of el.querySelectorAll('canvas[data-ped]')) {
+      const i = +cv.dataset.ped, ts = this.teamSize(), sl = c.side === i ? c.slot || 0 : 0, id = sl ? c.mates[i][sl - 1] : c.pick[i].id;
+      P[i].cv = cv; P[i].hov = null; P[i].pick(id, !first);
+    }
+    this.pedOn = true;
+    for (const b of el.querySelectorAll('.grid button[data-v="char"]')) {
+      const sec = () => el.querySelector('.fp.p' + (c.side || 0)), h3 = () => sec() && sec().querySelector('.fpn h3'), zf = () => sec() && sec().querySelector('.fpn .zfm');
+      const on = () => { P[c.side || 0].hover(b.dataset.a); const ch = vsCharById(b.dataset.a), H = h3(), Z = zf();   // el nombre del panel también cambia
+        const Q = sec() && sec().querySelector('.tqw');
+        if (H && ch) { if (H.dataset.k === undefined) { H.dataset.k = H.textContent; Z.dataset.k = Z.textContent; if (Q) Q.dataset.k = Q.innerHTML; } H.textContent = nice(ch.name); Z.textContent = nice(ch.forms[0].name); if (Q) Q.innerHTML = vsTechHtml(ch, 0); } };
+      const off = () => { P[c.side || 0].hover(null); const H = h3(), Z = zf(), Q = sec() && sec().querySelector('.tqw');
+        if (H && H.dataset.k !== undefined) { H.textContent = H.dataset.k; Z.textContent = Z.dataset.k; if (Q && Q.dataset.k !== undefined) Q.innerHTML = Q.dataset.k; delete H.dataset.k; delete Z.dataset.k; if (Q) delete Q.dataset.k; } };
+      b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('mouseleave', off); b.addEventListener('blur', off);
+    }
+    if (this.pedRaf) return;
+    let last = performance.now();
+    const loop = () => {
+      if (!this.active || !this.ui.sel.classList.contains('on')) { this.pedRaf = 0; this.pedOn = false; return; }
+      const now = performance.now(), dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+      for (const p of P) { p.step(dt); p.draw(); }
+      this.pedRaf = requestAnimationFrame(loop);
+    };
+    this.pedRaf = requestAnimationFrame(loop);
   }
   /** Retrato: el busto del primer fotograma de la hoja, ampliado sin suavizar */
   portrait(cv, sheet, full) {
@@ -393,6 +428,8 @@ class Versus {
     const c = this.cfg;
     if (v === 'set') { const [k, val] = a.split(':'); c[k] = k === 'rounds' || k === 'team' ? +val : val; if (k === 'team') { c.slot = 0; this.fillMates(); } if (c.mode === 'ladder' || c.mode === 'tuto' || c.mode === 'story') c.side = 0; if (k === 'mode' && val === 'story') c.tab = 'grid'; this.renderSelect(); }
     else if (v === 'side') { c.side = +a; this.renderSelect(); }
+    else if (v === 'step') { const [k, d] = a.split(':'), L = this.stepL && this.stepL[k]; if (!L) return; const n = L.length, at = Math.max(0, L.findIndex((x) => String(x) === String(c[k]))); this.cmd('set', k + ':' + L[(at + +d + n) % n]); }
+    else if (v === 'rnd') { const R = this.roster(); this.cmd('char', R[(Math.random() * R.length) | 0].id); }
     else if (v === 'slot') { const [i, k] = a.split(':'); c.side = +i; c.slot = +k; SFX.play('ki'); this.renderSelect(); }
     else if (v === 'char') { if (this.teamSize() > 1 && c.slot > 0) c.mates[c.side][c.slot - 1] = a; else c.pick[c.side] = { id: a, f: 0 };
       if (this.teamSize() > 1) c.slot = Math.min(this.teamSize() - 1, (c.slot || 0) + 1);   /* pasa al siguiente hueco del equipo */ SFX.play('ki'); const pane = this.ui.sel.querySelector('.pane'), top = pane ? pane.scrollTop : 0; this.renderSelect(); const p2 = this.ui.sel.querySelector('.pane'); if (p2) p2.scrollTop = top; }   // sin perder el punto de la lista
@@ -401,9 +438,9 @@ class Versus {
     else if (v === 'bind') this.startBind(+a[0], a.slice(2));
     else if (v === 'bindreset') { VsBinds.reset(); Save.write(); this.refreshHint(); this.renderSelect(); }
     else if (v === 'fight' && c.mode === 'story' && !this.sim && !VsStoryData.open(...this.storySel())) return;   // capítulo bloqueado
-    else if (v === 'fight') { if (c.mode === 'ladder') { this.tw = VS_TOWER.build(this.roster(), c.pick[0].id, VS_TOWER.levels[c.level] ? c.level : 'normal'); VsStats.d().towerRuns++; } this.start(); }
+    else if (v === 'fight') { if (c.mode === 'ladder') { this.tw = VS_TOWER.build(this.roster(), c.pick[0].id, VS_TOWER.levels[c.level] ? c.level : 'normal'); VsStats.d().towerRuns++; } this.splash(); this.start(); }
     else if (v === 'rematch') this.start();
-    else if (v === 'next' && this.tw) { this.tw.i++; this.start(); }                    // Torre: siguiente rival
+    else if (v === 'next' && this.tw) { this.tw.i++; this.splash(); this.start(); }                    // Torre: siguiente rival
     else if (v === 'retry' && this.tw && this.tw.cont > 0) { this.tw.cont--; this.start(); }
     else if (v === 'trn' && this.trn && this.sim) {                                       // ajustes del entrenamiento, en caliente
       const s = this.sim, K = Object.keys(VS_DUMMY);
@@ -422,6 +459,13 @@ class Versus {
     else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
     else if (v === 'resume') { this.paused = false; this.ui.pause.classList.remove('on'); }
     else if (v === 'exit') this.close();
+  }
+  /** Pantalla «VS» antes de empezar (contra la CPU, a dos jugadores y en la Torre) */
+  splash() {
+    const c = this.cfg; if (this.loading || !['cpu', 'local', 'ladder'].includes(c.mode)) return;
+    const p2id = c.mode === 'ladder' ? this.tw && this.tw.foes[this.tw.i] && this.tw.foes[this.tw.i].id : c.pick[1].id; if (!p2id) return;
+    const A = c.mode === 'ladder' ? 'La Torre · rival ' + (this.tw.i + 1) + ' de ' + this.tw.foes.length : c.arena === 'azar' ? 'Arena al azar' : VS_ARENAS[c.arena] ? VS_ARENAS[c.arena].name : '';
+    VsSplash.show(this.el, [c.pick[0].id, p2id], c.mode === 'cpu' || c.mode === 'ladder' ? 'CPU' : 'Jugador 2', A);
   }
   close() {
     if (this.bindOff) this.bindOff();
@@ -447,7 +491,8 @@ class Versus {
     const tSheets = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => vsTexture(d.sheet)))))));
     const tIntros = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => FormIntros.has(d.id, d.ix) ? vsTexture(FormIntros.name(d.id, d.ix)) : null))))));   // intro de cada forma (entrada y transformación)
     const chains = teams.map((T) => T[0]), sheets = tSheets.map((t) => t[0]), intros = tIntros.map((t) => t[0]);
-    this.loading = false; if (!this.active || sheets.some((s) => !s[0])) return;
+    if (VsSplash.el) await VsSplash.wait(1600);                        // pantalla «VS»: se ve entera aunque todo esté ya cargado
+    this.loading = false; if (!this.active || sheets.some((s) => !s[0])) { VsSplash.hide(true); return; }
     chains.forEach((ch, i) => { const n = sheets[i].findIndex((s) => !s); if (n > 0) { ch.length = n; sheets[i].length = n; } });   // si una hoja no carga, la cadena acaba antes
     if (sto && (SC.hp || SC.pow)) chains[1] = chains[1].map((d) => Object.assign({}, d, { hp: d.hp * (SC.hp || 1), pow: d.pow * (SC.pow || 1) }));   // historia: rival reforzado (también tras transformarse)
     const defs = chains.map((ch) => ch[0]);
@@ -494,6 +539,7 @@ class Versus {
     this.cam.update(0.016, this.sim, true); VsNarr.begin(this);
     SFX.music('vs', { ids: defs.map((d) => /^z_/.test(d.sheet || '') ? d.sheet.slice(2) : d.id), torre: c.mode === 'ladder', key: defs.map((d) => d.sheet).join() + (c.mode === 'ladder' && this.tw ? this.tw.i : '') });   // música del combate (la del luchador si tiene tema propio, localaudio.js)
     if (this.story) this.story.begin();                                 // diálogo de antes del combate
+    VsSplash.hide();
   }
   /** Capítulo elegido en el menú de la historia ([saga, capítulo]) */
   /** Va al menú de libros de la historia (menú principal), con la saga del capítulo elegido abierta */
