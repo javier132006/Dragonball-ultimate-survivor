@@ -480,6 +480,8 @@ class VsSim {
         const sh = { o: f.i, x: f.x + nx * 1.2, y: f.y + oy, z: f.z + nz * 1.2, vx: tx / ad * sp, vy: ay / ad * sp, vz: tz / ad * sp, life: 1.9, r: 3.2, t: 0, col: f.def.col, chg: 1, pw: 4,
           hs: { dmg: VS.SPEC.shot, stun: 0.85, kb: 24, up: 6, launch: true, heavy: true, gbreak: 60, fz: 5, shot: 1 } };
         this.shots.push(sh); this.emit('shot', { i: f.i, x: sh.x, y: sh.y, z: sh.z, chg: 2 });
+        const zid = S.fxp && f.def.sheet && f.def.sheet.slice(2);           // su proyectil tiene dibujo propio (la esfera Hakai de Goku Ultra Ego): va pegado al disparo
+        if (zid) { sh.fx = 1; (this.zef || (this.zef = [])).push({ k: '', a: S.fxp, pk: zid, x: sh.x, y: sh.y, z: sh.z, t: 0, t0: 0, sc: ZC.SPR, who: f.i, mir: 0, shot: sh, dead: 0 }); }
       } else if (S.k === 'ctr' && p.si >= p.seq.length - 1 && p.pt >= P[1] * 0.4) {            // contraataque: el golpe sale en su última parte
         p.res = 1; if (td > 3.2) { f.x = foe.x - nx * 2.2; f.z = foe.z - nz * 2.2; f.y = foe.y; }
         if (foe.st === 'stun') foe.set('idle');

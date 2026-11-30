@@ -1,5 +1,5 @@
 /* =====================================================================
-   versus/roster.js · Plantel del Versus: los 37 luchadores de Z Legends 3
+   versus/roster.js · Plantel del Versus: los luchadores de Z Legends 3 (y Goku Ultra Ego, del pack de Andrés Gamen)
    Igual que en la selección del original: cada luchador es una entrada (Goku base, Goku SSJ, Goku Blue y Goku UI son
    cuatro). Solo se transforman en combate los que lo hacen en el original (grupo «Sistema de Transformacao»):
      Goku base → Goku SSJ → Goku Blue · Goku SSJ → Goku Blue · Bardock → Bardock SSJ
@@ -11,6 +11,7 @@ const VS_ZL3 = [
   ['gokussj', 'Son Goku', 'Super Saiyan', ['gokublue'], 'goku'],
   ['gokublue', 'Son Goku', 'Super Saiyan Blue', [], 'goku'],
   ['gokuui', 'Son Goku', 'Ultra Instinto', [], 'goku'],
+  ['gokuue', 'Son Goku', 'Ultra Ego', [], 'goku'],
   ['vegeta', 'Vegeta', 'Saga Saiyan', [], 'vegeta'],
   ['vegetassj', 'Vegeta', 'Super Saiyan', [], 'vegeta'],
   ['vegetaego', 'Vegeta', 'Ultra Ego', [], 'vegeta'],

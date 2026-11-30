@@ -274,13 +274,14 @@ class Versus {
   zEfStep(dt) {
     const sim = this.sim, L = sim && sim.zef, D = ZMoves.D.fxe, P = this.zePool || (this.zePool = []), on = this.zeOn || (this.zeOn = new Map());
     const seen = new Set();
-    if (L && D) for (let n = L.length - 1; n >= 0; n--) {
+    if (L && (D || L.some((e) => e.pk))) for (let n = L.length - 1; n >= 0; n--) {
       const e = L[n]; e.t += dt;
-      const name = e.k + ':' + (e.a && D.a[e.k + ':' + e.a] ? e.a : D.sc[e.k + '/0']), A = D.a[name];
+      const pk = e.pk || 'fxe', DD = e.pk ? ZMoves.D[e.pk] : D;                // pk: efecto del paquete del propio luchador (Goku Ultra Ego)
+      const name = e.pk ? e.a : D ? e.k + ':' + (e.a && D.a[e.k + ':' + e.a] ? e.a : D.sc[e.k + '/0']) : '', A = DD && DD.a[name];
       const gone = e.shot ? !sim.shots.includes(e.shot) : false;
       let dur = 0; if (A) for (const g of A.f) dur += (g[7] || 1) / (A.fps || 12);
       if (e.dead || gone || !A || e.t > 6 || (!e.shot && !A.l && e.t > dur + 0.05)) { L.splice(n, 1); continue; }
-      const F = ZMoves.partFrame('fxe', name, e.t, !!A.l || !!e.shot), T = F && ZMoves.tex('fxe', F.pg, 'v'); if (!T) continue;
+      const F = ZMoves.partFrame(pk, name, e.t, !!A.l || !!e.shot), T = F && ZMoves.tex(pk, F.pg, 'v'); if (!T) continue;
       let s = on.get(e); if (!s) { s = P.pop() || this.zSprite(); on.set(e, s); } seen.add(e);
       const a = this.actors[e.who], k = e.sc / 3.85, flip = a ? a.flip !== !!e.mir : false;
       s.setSheet(T); s.poseRect(F, flip, 1, 1, k); s.u.uRight.value.copy(this.actors[0].spr.u.uRight.value);
@@ -1156,6 +1157,7 @@ class Versus {
     // --- Proyectiles ---
     for (const s of sim.shots) {
       const x = s.x + s.vx * VS_DT * k, y = s.y + s.vy * VS_DT * k, z = s.z + s.vz * VS_DT * k;
+      if (s.fx) { light(x, y, z, s.col, 1.2); continue; }               // lleva su propio dibujo (sim.zef)
       if (s.big) { const r = s.r, p = 1 + Math.sin(T * 30) * 0.05; fx.now(0, x, y, z, r * 3.1 * p, s.col, 0.7); fx.now(0, x, y, z, r * 1.7, 0xffffff, 0.8); fx.now(3, x, y, z, r * 2.3, 0xffffff, 0.4, T * 2);
         for (let i = 0; i < 4; i++) { const a = T * 5 + i * 1.57; fx.now(0, x + Math.cos(a) * r * 1.3, y + Math.sin(a * 1.3) * r * 0.7, z + Math.sin(a) * r * 1.3, r * 0.5, 0xffffff, 0.7); } light(x, y, z, s.col, 1.3 + r * 0.25); }
       else if (s.chg) { const r = s.r, p = 1 + Math.sin(T * 40) * 0.08; fx.now(0, x, y, z, r * 2.4 * p, s.col, 0.8); fx.now(0, x, y, z, r * 1.2, 0xffffff, 1); fx.now(3, x, y, z, r * 2, 0xffffff, 0.5, T * 9); fx.now(1, x, y, z, r * 1.7, s.col, 0.8); light(x, y, z, s.col, 1.2); }   // ki cargado

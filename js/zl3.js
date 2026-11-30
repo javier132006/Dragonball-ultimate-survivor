@@ -60,6 +60,9 @@ function zl3Install() {
   // Gogeta SSJ4 solo existe en Z Legends 3: es una forma más (la última), NO sustituye a su estado base
   const gg = CHARACTERS.find((c) => c.id === 'gogeta'), z4 = 'z_gogetassj4';
   if (gg && SPRITE_DATA[z4] && !gg.forms.some((f) => f.sheet === z4)) { gg.forms.push(form('SUPER SAIYAN 4', 38, z4, packAnim(z4), 3.7, 1.36, 0xff6a5a, 0xff3a2a, 0xffffff)); used.add(z4); }
+  // Goku Ultra Ego (pack de Andrés Gamen, assets/gokuue.js): forma nueva de Goku, después de Ultra Instinto
+  const gk = CHARACTERS.find((c) => c.id === 'goku'), zue = 'z_gokuue';
+  if (gk && SPRITE_DATA[zue] && !gk.forms.some((f) => f.sheet === zue)) { gk.forms.push(form('ULTRA EGO', 44, zue, packAnim(zue), 4.7, 1.5, 0xff8ae8, 0xc040ff, 0xffffff)); used.add(zue); }
   zl3Bosses();
   for (const n of Object.keys(SPRITE_DATA)) if (/^(z_|zfx|zaura|pfx)/.test(n) && !SHEET_NAMES.includes(n)) SHEET_NAMES.push(n);
 }
