@@ -476,7 +476,15 @@ class Versus {
 
   /* ---------------- Combate ---------------- */
   async start() {
-    if (this.loading) return; this.loading = true;
+    if (this.loading && performance.now() - this.loadT < 20000) return;   // (una carga colgada más de 20 s no bloquea el botón para siempre)
+    this.loading = true; this.loadT = performance.now();
+    const tok = this.stTok = {};                                         // solo sigue el último intento
+    try { await this.start2(tok); } catch (e) {
+      console.error('Versus: no se pudo empezar el combate', e); this.loading = false; VsSplash.hide(true);
+      if (this.active && !this.sim) this.showSelect();
+    }
+  }
+  async start2(tok) {
     const c = this.cfg, tw = c.mode === 'ladder' ? this.tw : null, tuto = c.mode === 'tuto', train = c.mode === 'train' || tuto, AK = Object.keys(VS_ARENAS);
     const sto = c.mode === 'story', SC = sto ? (() => { const [si, ci] = this.storySel(); return VS_STORY[si].ch[ci]; })() : null;
     let picks = sto ? [{ id: SC.p[0], f: SC.p[1] }, { id: SC.r[0], f: SC.r[1] }] : [c.pick[0], tw ? tw.foes[tw.i] : tuto ? { id: this.roster().some((x) => x.id === 'zl_goku') ? 'zl_goku' : c.pick[1].id, f: 0 } : c.pick[1]];   // tutorial: el rival es Goku (su Kamehameha se puede desviar)
@@ -485,13 +493,14 @@ class Versus {
       const k = ch.forms.findIndex((f, i) => i > p.f && VS_FUSION_START.includes(f.sheet) && SPRITE_DATA[f.sheet]); return k > 0 ? { id: p.id, f: k } : p;
     });
     // Equipos (como en Z Legends 3): 2 o 3 por bando. Cada miembro con su cadena de formas, sus hojas y sus intros
-    if (window.LATE_P && !window.LATE_OK) await window.LATE_P;           // intros e impact frames de las formas (se descargan en segundo plano: index.html)
+    if (window.LATE_P && !window.LATE_OK) await Promise.race([window.LATE_P, new Promise((r) => setTimeout(r, 2500))]);   // intros e impact frames (segundo plano, index.html): son opcionales, no se esperan más de 2,5 s
     const tsz = !sto && !tw && !tuto && c.team > 1 ? c.team : 1;
     const teams = picks.map((p, i) => [vsChain(vsCharById(p.id), p.f)].concat(tsz > 1 ? ((c.mates && c.mates[i]) || []).slice(0, tsz - 1).filter((id) => vsCharById(id)).map((id) => vsChain(vsCharById(id), 0)) : []));
     const tSheets = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => vsTexture(d.sheet)))))));
     const tIntros = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => FormIntros.has(d.id, d.ix) ? vsTexture(FormIntros.name(d.id, d.ix)) : null))))));   // intro de cada forma (entrada y transformación)
     const chains = teams.map((T) => T[0]), sheets = tSheets.map((t) => t[0]), intros = tIntros.map((t) => t[0]);
     if (VsSplash.el) await VsSplash.wait(1600);                        // pantalla «VS»: se ve entera aunque todo esté ya cargado
+    if (tok !== this.stTok) return;                                    // otro intento lo ha sustituido
     this.loading = false; if (!this.active || sheets.some((s) => !s[0])) { VsSplash.hide(true); return; }
     chains.forEach((ch, i) => { const n = sheets[i].findIndex((s) => !s); if (n > 0) { ch.length = n; sheets[i].length = n; } });   // si una hoja no carga, la cadena acaba antes
     if (sto && (SC.hp || SC.pow)) chains[1] = chains[1].map((d) => Object.assign({}, d, { hp: d.hp * (SC.hp || 1), pow: d.pow * (SC.pow || 1) }));   // historia: rival reforzado (también tras transformarse)
@@ -514,6 +523,7 @@ class Versus {
       { const z0 = this.actors[0].zid, z1 = this.actors[1].zid; if (z0.some((a) => z1.some((b) => a && b && ZDFL.pair(a, b)))) ZDFL.load().then(() => { for (const n in window.ZDF || {}) if (z0.includes(ZDF[n].w) && z1.includes(ZDF[n].l) || z1.includes(ZDF[n].w) && z0.includes(ZDF[n].l)) ZDFL.sounds(n); }); }   // Dramatic Finish posible: su guion y sus voces
       this.actors.forEach((a) => { a.team[0].zid = a.zid; for (const M of a.team.slice(1)) for (const cz of M.zid) if (cz) { L.push(ZMoves.load(cz)); ZSnd.load(cz); } });   // los compañeros, también
       await Promise.race([Promise.all(L), new Promise((r) => setTimeout(r, 4000))]);
+      if (tok !== this.stTok) return;
     }
     teams.forEach((T) => T.forEach((ch) => ch.forEach((d) => ImpactArt.load(d.id, d.ix))));          // impact frames (transformación y Ultimate)
     this.ghosts = []; for (let i = 0; i < 14; i++) { const s = new VsSprite(scene, false); s.mesh.visible = false; s.life = 0; s.mesh.renderOrder = 2; this.ghosts.push(s); }
