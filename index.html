@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'fc3969ad';
+  window.V = '8472b908';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=fc3969ad"></script>
+<script src="js/assetver.js?v=8472b908"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2120,6 +2120,42 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 .card.cf>*:not(i){animation:cfront .5s var(--d) both}@keyframes cfront{0%,60%{opacity:0}100%{opacity:1}}
 @media (max-height:520px){.card.cf{--fs:.6;width:auto;min-height:190px;padding:0 10px 14px}.card.cf .csel{inset:-9px}}
 @media (prefers-reduced-motion:reduce){.card.cf::after{display:none}.card.cf>*:not(i){animation:none}.card.cf .caura,.card.cf .csel{animation:none}.card.cf .cbeam{display:none}}
+
+/* ---------- HUD de la partida con sprites (assets/ui/h_*) ----------
+   Las barras son el hueco interior: el marco (::before) sale por fuera en proporción a la altura (--bh)
+   y el relleno (<i>) es una textura que se encoge con scaleX igual que antes. */
+#pl .bar.hp,#pl .bar.ki,#pl .bar.xp,#bossBox .bar{--bh:16px;height:var(--bh);background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible}
+#pl .bar.xp{--bh:12px}
+#pl .bar::before,#bossBox .bar::before{content:'';position:absolute;z-index:0;background:center/100% 100% no-repeat;pointer-events:none}
+#pl .bar.hp::before,#bossBox .bar::before{inset:calc(var(--bh)*-9/22) calc(var(--bh)*-28/22) calc(var(--bh)*-15/22) calc(var(--bh)*-22/22);background-image:url(assets/ui/h_bhp.png?v=db7f1bc6)}
+#pl .bar.ki::before{inset:calc(var(--bh)*-28/24) calc(var(--bh)*-28/24) calc(var(--bh)*-13/24) calc(var(--bh)*-21/24);background-image:url(assets/ui/h_bki.png?v=d36e0e23)}
+#pl .bar.xp::before{inset:calc(var(--bh)*-8/14) calc(var(--bh)*-24/14) calc(var(--bh)*-14/14) calc(var(--bh)*-19/14);background-image:url(assets/ui/h_bxp.png?v=1ac40332)}
+#pl .bar i,#bossBox .bar i{z-index:1;border-radius:0!important;clip-path:polygon(calc(var(--bh)*.55) 0,100% 0,calc(100% - var(--bh)*.55) 100%,0 100%);background:url(assets/ui/h_thp.png?v=1e7f3379) 0 0/100% 100% no-repeat!important}
+#pl .bar.hp.low i,#bossBox .bar i{background-image:url(assets/ui/h_tlow.png?v=a23a0872)!important}
+#pl .bar.ki i{background-image:url(assets/ui/h_tki.png?v=aa95aa47)!important}#pl .bar.xp i{background-image:url(assets/ui/h_txp.png?v=cf813d3f)!important}
+#pl .bar em,#bossBox .bar .btk{z-index:2}
+#pl .row{margin-top:11px;padding:0 18px 0 6px}#pl .row:first-of-type{margin-top:8px}
+#pl .bar.hp.low::before{animation:hpLow .5s steps(2) infinite}@keyframes hpLow{50%{filter:brightness(1.6) hue-rotate(-90deg)}}
+html.noblink #pl .bar.hp.low::before{animation:none}
+/* Retrato: el marco dorado con alas va por encima y el hueco de dentro es transparente */
+#pl .pframe{position:relative;width:85px;height:61px;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;transform:none!important;overflow:visible;margin:4px 32px 4px 8px}
+#pl .pframe #portrait{transform:scale(1.3)!important;clip-path:polygon(28% 0,100% 0,100% 45%,74% 100%,0 100%,0 55%);background:radial-gradient(circle at 40% 35%,#3a4470,#151a2c)}
+#pl .pframe::after{content:'';position:absolute;z-index:2;left:-19px;top:-13px;right:-34px;bottom:-13px;background:url(assets/ui/h_portf.png?v=ced525de) center/100% 100% no-repeat;pointer-events:none}
+/* Nivel: placa inclinada */
+#pl .lvl{width:56px;height:22px;font-size:0;background:url(assets/ui/h_lvl.png?v=243b09bf) center/100% 100% no-repeat}#pl .lvl .dball{display:none}
+#pl .lvl b{font-size:15px}#pl .lvl small{bottom:-12px}
+/* Combo: placa de cómic detrás del número; la grande desde 50 golpes */
+#combo b{position:relative;padding:10px 34px 16px 46px;background:url(assets/ui/h_cmb.png?v=e64c8b7e) center/100% 100% no-repeat}
+#combo.big b{padding:22px 54px 28px 70px;background-image:url(assets/ui/h_cmb2.png?v=7ab04552)}
+/* Botón de transformación: anillo dorado con llamas (gris mientras no se puede) */
+#tfBtn .key{width:54px;height:52px;margin:-8px 0;background:url(assets/ui/h_rgold.png?v=1f665897) center/contain no-repeat!important;border:0!important;color:#fff!important;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
+#tfBtn.wait .key{background-image:url(assets/ui/h_rgrey.png?v=725fd14f)!important}
+/* Jefe: placa roja con calavera para el nombre */
+#bossName{display:inline-block;height:37px;line-height:37px;padding:0 6px 0 0;border-style:solid;border-width:0 20px 0 48px;border-image:url(assets/ui/h_pboss.png?v=60ab7a4f) 0 40 0 95 fill;font-size:20px!important;margin-bottom:12px}
+#bossBox .bar{--bh:20px}#pl{width:min(380px,48vw)}#pl .who{flex:1 1 auto}#pl .nm{font-size:18px}#pl .head{gap:6px}
+@media (max-height:520px){#pl .bar.hp,#pl .bar.ki{--bh:12px}#pl .bar.xp{--bh:9px}#pl .row{margin-top:8px;padding:0 13px 0 4px}#pl .pframe{width:56px;height:40px;margin:2px 22px 2px 8px}
+  #pl .pframe::after{left:-13px;top:-9px;right:-22px;bottom:-9px}#pl .lvl{width:58px;height:21px}#pl .lvl b{font-size:13px}
+  #bossName{height:26px;line-height:26px;border-width:0 14px 0 34px;font-size:14px!important}#bossBox .bar{--bh:13px}}
 </style>
 </head>
 <body>

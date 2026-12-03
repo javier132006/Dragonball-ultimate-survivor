@@ -147,6 +147,7 @@ class UIManager {
     this.updateFloat(game, dt);
     const sc = (el, v) => { const k = clamp(v, 0, 1).toFixed(3); if (el._s !== k) { el._s = k; el.style.transform = 'scaleX(' + k + ')'; } };
     sc(e.hpBar, p.hp / p.maxHp); sc(e.kiBar, p.ki / p.maxKi); sc(e.xpBar, p.xp / p.xpNext);
+    { const hb = e.hpBar.parentNode, lo = p.hp < p.maxHp * 0.3; if (hb._lo !== lo) { hb._lo = lo; hb.classList.toggle('low', lo); } }   // vida baja: relleno rojo
     T(e.hpTxt, Math.max(0, Math.ceil(p.hp)) + ' / ' + Math.ceil(p.maxHp));
     T(e.kiTxt, p.exhaustT > 0 ? 'AGOTADO · ' + Math.ceil(p.exhaustT) + ' s' : Math.floor(p.ki) + ' / ' + Math.round(p.maxKi));
     { const kb = e.kiBar.parentNode, lo = p.formIdx > 0 && p.ki < p.maxKi * 0.25, ex = p.exhaustT > 0;   // Ki bajo transformado: parpadea · agotado: gris
@@ -204,6 +205,7 @@ class UIManager {
       if (e.comboN.textContent !== String(game.combo)) { e.comboN.textContent = game.combo; e.combo.classList.remove('bump'); void e.combo.offsetWidth; e.combo.classList.add('bump'); }
       sc(e.comboBar, game.comboT / 3);
       this.setV(e.combo, '--cc', game.combo >= 100 ? '#ff4a3a' : game.combo >= 50 ? '#ff9a00' : '#ffe14a');
+      { const big = game.combo >= 50; if (e.combo._big !== big) { e.combo._big = big; e.combo.classList.toggle('big', big); } }   // placa grande del combo
     } else D(e.combo, 'none');
     // Barra de la Habitación del Tiempo
     const z = game.zoneBusy;
@@ -415,7 +417,7 @@ class UIManager {
     cards.forEach((c, i) => {
       let pips = '';
       if (c.max) for (let k = 1; k <= c.max; k++) pips += '<u class="' + (k <= c.lv ? 'on' : '') + '"></u>';
-      const fr = c.tier || (c.type === 'fusion' ? 5 : c.type === 'form' ? 4 : /curse/.test(c.type) ? 3 : c.type === 'wish' ? 2 : 0);   // marco de la carta (assets/ui/card0-5)
+      const fr = c.tier || (c.tag === 'PACTO' ? 3 : c.tag === 'RECHAZAR' ? 0 : c.type === 'fusion' ? 5 : c.type === 'form' ? 4 : /curse/.test(c.type) ? 3 : c.type === 'wish' ? 2 : 0);   // marco de la carta (assets/ui/card0-5)
       h += '<button class="card cf f' + fr + ' ' + c.type + (c.tier ? ' r' + c.tier : '') + '" data-i="' + i + '" style="--d:' + (i * 0.12).toFixed(2) + 's' + (c.tier ? ';--rc:' + CARD_TIERS[c.tier].col : '') + '">' +
         (fr >= 4 ? '<i class="caura"></i><i class="cbeam"></i>' : fr === 3 ? '<i class="cbeam"></i>' : '') + '<i class="csel"></i><i class="cgem" style="background-image:url(assets/ui/gem' + fr + '.png)"></i><em>' + (i + 1) + '</em><span class="ci">' + c.icon + '</span><small>' + c.tag + '</small><b>' + c.title + '</b><p>' + c.text + '</p><div class="pips">' + pips + '</div></button>';
     });
