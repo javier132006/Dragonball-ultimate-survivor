@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'e6a3397e';
+  window.V = 'fc3969ad';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=e6a3397e"></script>
+<script src="js/assetver.js?v=fc3969ad"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2090,6 +2090,36 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 #scrBox .crew::before{background-image:url(assets/ui/i_crystal.png?v=beee2483)}
 @media (max-height:520px),(max-width:700px){#scrBox.win,#scrBox.lose{border-width:20px 28px 18px}#scrBox.win #scrTitle,#scrBox.lose #scrTitle{height:60px;border-width:30px 64px;margin:-6px -10px 0}#scrBox.win .uib,#scrBox.lose .uib{min-width:0}
   #scrBox .score::before,#scrBox .score.rec::before,#scrBox .score.rec::after{width:40px;height:38px}#scrBox.win .uib,#scrBox.lose .uib{font-size:13px;height:46px;padding-left:58px!important;padding-right:30px!important}#scrBox.win .uib::before,#scrBox.lose .uib::before{border-width:23px 32px}#scrBox .score.rec{background-position:left 52px center,right 52px center,0 0,0 0}}
+
+/* ---------- Cartas de mejora con marco de rareza (assets/ui/card0-5) ----------
+   El marco va en ::before con border-image: se estira en vertical sin deformar el círculo del icono ni la placa de abajo.
+   --fs escala el marco en pantallas pequeñas. Al aparecer, cada carta se da la vuelta (reverso) y las mejores sueltan un rayo de luz. */
+.card.cf{--fs:1;overflow:visible;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0 6px 24px;width:218px;min-height:303px;animation:none}
+.card.cf::before{content:'';position:absolute;z-index:0;height:auto;background:none!important;border-style:solid;border-bottom-style:solid}
+.card.cf.f0::before{inset:calc(-2px*var(--fs)) calc(-13px*var(--fs)) calc(-14px*var(--fs)) calc(-2px*var(--fs));border-width:calc(102px*var(--fs)) calc(55px*var(--fs)) calc(80px*var(--fs)) calc(44px*var(--fs));border-image:url(assets/ui/card0.png?v=8318d204) 102 55 80 44 fill}
+.card.cf.f1::before{inset:calc(-2px*var(--fs)) calc(-13px*var(--fs)) calc(-16px*var(--fs)) calc(-4px*var(--fs));border-width:calc(102px*var(--fs)) calc(55px*var(--fs)) calc(82px*var(--fs)) calc(46px*var(--fs));border-image:url(assets/ui/card1.png?v=acfab4c3) 102 55 82 46 fill}
+.card.cf.f2::before{inset:calc(-3px*var(--fs)) calc(-14px*var(--fs)) calc(-16px*var(--fs)) calc(-4px*var(--fs));border-width:calc(103px*var(--fs)) calc(56px*var(--fs)) calc(82px*var(--fs)) calc(46px*var(--fs));border-image:url(assets/ui/card2.png?v=a041bce3) 103 56 82 46 fill}
+.card.cf.f3::before{inset:calc(-3px*var(--fs)) calc(-14px*var(--fs)) calc(-16px*var(--fs)) calc(-6px*var(--fs));border-width:calc(103px*var(--fs)) calc(56px*var(--fs)) calc(82px*var(--fs)) calc(48px*var(--fs));border-image:url(assets/ui/card3.png?v=d6a4caa0) 103 56 82 48 fill}
+.card.cf.f4::before{inset:calc(-15px*var(--fs)) calc(-14px*var(--fs)) calc(-16px*var(--fs)) calc(-7px*var(--fs));border-width:calc(115px*var(--fs)) calc(56px*var(--fs)) calc(82px*var(--fs)) calc(49px*var(--fs));border-image:url(assets/ui/card4.png?v=3bf78c26) 115 56 82 49 fill}
+.card.cf.f5::before{inset:calc(-24px*var(--fs)) calc(-33px*var(--fs)) calc(-23px*var(--fs)) calc(-22px*var(--fs));border-width:calc(124px*var(--fs)) calc(75px*var(--fs)) calc(89px*var(--fs)) calc(64px*var(--fs));border-image:url(assets/ui/card5.png?v=583997e4) 124 75 89 64 fill}
+.card.cf .ci{margin-top:calc(10px*var(--fs));width:calc(68px*var(--fs));height:calc(68px*var(--fs));font-size:calc(30px*var(--fs));background:radial-gradient(circle at 35% 30%,#2c3352,#141829);box-shadow:none;border:0}
+.card.cf em{top:calc(14px*var(--fs));left:calc(16px*var(--fs));background:rgba(0,0,0,.45)}
+.card.cf .cgem{position:absolute;z-index:2;right:calc(12px*var(--fs));top:calc(14px*var(--fs));width:calc(30px*var(--fs));height:calc(26px*var(--fs));background:center/contain no-repeat}
+.card.cf .pips{margin-top:auto;min-height:12px}
+.card.cf .csel{position:absolute;z-index:3;inset:-18px -16px -16px -18px;background:url(assets/ui/card_sel.png?v=6c7a2cd6) center/100% 100% no-repeat;opacity:0;transition:opacity .12s;pointer-events:none}
+.card.cf:hover,.card.cf.focus{outline:0!important;box-shadow:none!important}.card.cf:hover .csel,.card.cf.focus .csel{opacity:1;animation:csel .8s ease-in-out infinite alternate}
+@keyframes csel{to{filter:brightness(1.35) drop-shadow(0 0 8px #ffd43b)}}
+.card.cf .caura{position:absolute;z-index:-1;left:-22%;right:-22%;bottom:-14%;height:62%;background:url(assets/ui/fx_aura.png?v=202a8bcd) center bottom/100% 100% no-repeat;pointer-events:none;transform-origin:50% 100%;animation:caura .9s ease-in-out infinite alternate}
+.card.cf.f5 .caura{background-image:url(assets/ui/fx_aura2.png?v=d71fea9b)}
+@keyframes caura{from{transform:scaleY(.86);opacity:.75}to{transform:scaleY(1.05);opacity:1}}
+.card.cf .cbeam{position:absolute;z-index:4;left:-10%;right:-10%;top:-40%;bottom:0;background:url(assets/ui/fx_beam.png?v=d6b57bf9) center bottom/100% 100% no-repeat;pointer-events:none;opacity:0;animation:cbeam .7s calc(var(--d) + .35s) ease-out}
+@keyframes cbeam{0%{opacity:0;transform:scaleX(.3)}25%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.3)}}
+/* Reverso: tapa la carta al aparecer y se da la vuelta */
+.card.cf::after{content:'';position:absolute;z-index:6;inset:-4px -2px -2px -4px;background:url(assets/ui/card_back.png?v=623df5b5) center/100% 100% no-repeat;pointer-events:none;transform-origin:50% 50%;animation:cback .5s var(--d) ease-in forwards}
+@keyframes cback{0%{transform:scaleX(1)}60%{transform:scaleX(0);opacity:1}100%{transform:scaleX(0);opacity:0}}
+.card.cf>*:not(i){animation:cfront .5s var(--d) both}@keyframes cfront{0%,60%{opacity:0}100%{opacity:1}}
+@media (max-height:520px){.card.cf{--fs:.6;width:auto;min-height:190px;padding:0 10px 14px}.card.cf .csel{inset:-9px}}
+@media (prefers-reduced-motion:reduce){.card.cf::after{display:none}.card.cf>*:not(i){animation:none}.card.cf .caura,.card.cf .csel{animation:none}.card.cf .cbeam{display:none}}
 </style>
 </head>
 <body>

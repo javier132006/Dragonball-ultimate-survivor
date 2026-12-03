@@ -415,7 +415,9 @@ class UIManager {
     cards.forEach((c, i) => {
       let pips = '';
       if (c.max) for (let k = 1; k <= c.max; k++) pips += '<u class="' + (k <= c.lv ? 'on' : '') + '"></u>';
-      h += '<button class="card ' + c.type + (c.tier ? ' r' + c.tier : '') + '" data-i="' + i + '"' + (c.tier ? ' style="--rc:' + CARD_TIERS[c.tier].col + '"' : '') + '><em>' + (i + 1) + '</em><span class="ci">' + c.icon + '</span><small>' + c.tag + '</small><b>' + c.title + '</b><p>' + c.text + '</p><div class="pips">' + pips + '</div></button>';
+      const fr = c.tier || (c.type === 'fusion' ? 5 : c.type === 'form' ? 4 : /curse/.test(c.type) ? 3 : c.type === 'wish' ? 2 : 0);   // marco de la carta (assets/ui/card0-5)
+      h += '<button class="card cf f' + fr + ' ' + c.type + (c.tier ? ' r' + c.tier : '') + '" data-i="' + i + '" style="--d:' + (i * 0.12).toFixed(2) + 's' + (c.tier ? ';--rc:' + CARD_TIERS[c.tier].col : '') + '">' +
+        (fr >= 4 ? '<i class="caura"></i><i class="cbeam"></i>' : fr === 3 ? '<i class="cbeam"></i>' : '') + '<i class="csel"></i><i class="cgem" style="background-image:url(assets/ui/gem' + fr + '.png)"></i><em>' + (i + 1) + '</em><span class="ci">' + c.icon + '</span><small>' + c.tag + '</small><b>' + c.title + '</b><p>' + c.text + '</p><div class="pips">' + pips + '</div></button>';
     });
     e.cardRow.innerHTML = h;
     this.cardHandlers = cards.map((c, i) => () => onPick(c, i));
