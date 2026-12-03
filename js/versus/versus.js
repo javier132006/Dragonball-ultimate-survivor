@@ -117,7 +117,7 @@ class Versus {
       '<div class="clh"><div class="cht">¡CHOQUE DE ULTIMATES!</div><div class="chb"><i class="a"></i><i class="b"></i><b></b></div><div class="chn l"><span></span><em></em></div><div class="chn r"><span></span><em></em></div><div class="chk"></div></div>' +
       '<div class="clw"><b>¡RESPONDE!</b><span></span><i></i></div><div class="hint">' + vsHint() + '</div><div class="trn"></div><div class="tut"></div>' +
       '<div class="sty" data-v="stnext"><canvas class="sdp" width="110" height="110"></canvas><div class="sdb"><div class="sdn"></div><div class="sdt"></div><div class="sdf"><span class="sdk"></span><span>Clic, Intro o Espacio para seguir</span><button data-v="stskip">Saltar ▶▶</button></div></div></div>' +
-      '<div class="pnl pause"><div class="box"><h2>PAUSA</h2><p>Modo Versus</p><button class="go" data-v="resume">Seguir</button><button data-v="reselect">Cambiar luchadores</button><button data-v="exit">Salir al menú</button></div></div>' +
+      '<div class="pnl pause"><div class="box pz"><div class="pzb"><h2>PAUSA</h2><p>Modo Versus</p><button class="go" data-v="resume">Seguir</button><button data-v="reselect">Cambiar luchadores</button><button data-v="exit">Salir al menú</button></div><div class="pzm"></div></div></div>' +
       '<div class="pnl end"><div class="box"></div></div>' +
       '<div class="sel"></div>';
     document.body.appendChild(el);
@@ -456,7 +456,8 @@ class Versus {
     else if (v === 'stskip' && this.story) this.story.skipTalk();
     else if (v === 'stgo' && this.story) { const n = this.story.next(); if (n) { VsStoryData.d().sel = n; this.start(); } else this.showSelect(); }
     else if (v === 'reselect') this.showSelect();
-    else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
+    else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; this.mlP = 0; this.renderMoves(); this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
+    else if (v === 'mlp') { this.mlP = +a; this.renderMoves(); }
     else if (v === 'resume') { this.paused = false; this.ui.pause.classList.remove('on'); }
     else if (v === 'exit') this.close();
   }
@@ -1055,6 +1056,13 @@ class Versus {
     if (onlyNums && el.firstChild) { el.firstChild.innerHTML = this.trnNums(); return; }
     const b = (k, key, txt) => '<button data-v="trn" data-a="' + k + '"><kbd>' + key + '</kbd>' + txt + '</button>';
     el.innerHTML = '<div>' + this.trnNums() + '</div><div class="vseg">' + b('dummy', '1', 'Rival: ' + VS_DUMMY[c.dummy]) + b('ki', '2', 'Ki ' + (c.tki === '1' ? 'infinito' : 'normal')) + b('tm', '3', 'Barra ' + (c.ttm === '1' ? 'llena' : 'normal')) + b('pos', 'R', 'Recolocar') + b('base', '4', 'Volver a base') + '</div>';
+  }
+  /** Lista de movimientos de la pausa (vsMoveList, versus/vsel.js); con 2 jugadores, una pestaña para cada uno */
+  renderMoves() {
+    const el = this.ui.pause.querySelector('.pzm'), sim = this.sim; if (!el || !sim) return;
+    const two = this.cfg.mode === 'local', p = two ? this.mlP || 0 : 0, f = sim.f[p], d = f.def;
+    el.innerHTML = (two ? '<nav class="vseg">' + ['Jugador 1', 'Jugador 2'].map((t, i) => '<button data-v="mlp" data-a="' + i + '"' + (i === p ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</nav>' : '') +
+      '<h3>' + nice(d.name || '') + (d.form ? ' <small>' + nice(d.form) + '</small>' : '') + '</h3>' + vsMoveList(f, p);
   }
   trnNums() { const t = this.trn; return 'Último combo: <b>' + t.cmb + ' golpes</b> · <b>' + Math.round(t.dmg) + '</b> de daño · Récord: <b>' + Math.round(t.max) + '</b>'; }
 

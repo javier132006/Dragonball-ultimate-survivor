@@ -31,6 +31,25 @@ function vsTechHtml(ch, fi) {
     ((T.S || []).length > 4 ? '<li class="air"><kbd>En el aire</kbd><b>+' + (T.S.length - 4) + ' técnicas</b></li>' : '') +
     (T.U ? '<li class="ul"><kbd>Ultimate</kbd><b>' + nice(T.U.n === 'ULTIMATE' ? 'Ultimate' : T.U.n) + '</b></li>' : '') + '</ul>';
 }
+/** Lista de movimientos de la pausa: las técnicas de la forma que lleva el jugador p en este momento, con sus teclas */
+function vsMoveList(f, p) {
+  const T = vsZTab(f.def), K = VS_KEYS[p], k = (a) => '<b>' + vsKeyName(K[a]) + '</b>', S = (T && T.S) || [], cK = VS.SPEC.cost;
+  const DIR = [k('SPEC'), 'mover + ' + k('SPEC'), k('UP') + ' + ' + k('SPEC'), k('DOWN') + ' + ' + k('SPEC')];
+  const row = (keys, name, note, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><kbd>' + keys + '</kbd><span>' + name + (note ? '<small>' + note + '</small>' : '') + '</span></li>';
+  const spec = (m) => row(DIR[S.indexOf(m) % 4], nice(m.n), (m.k === 'buff' ? VS.SPEC.buff : cK) + ' de ki');
+  let h = '<h4>Técnicas</h4><ul class="ml">' + S.slice(0, 4).filter(Boolean).map(spec).join('');
+  if (S.length > 4) h += '</ul><h4>En el aire</h4><ul class="ml">' + S.slice(4).filter(Boolean).map(spec).join('');
+  if (!S.length) h += row(k('SPEC'), 'Disparo cargado', (VS.CSHOT.cost + VS.CSHOT.costK) + ' de ki');
+  h += '</ul>' + (T && T.U ? '<h4>Ultimate</h4><ul class="ml">' + row(k('ULT'), nice(T.U.n === 'ULTIMATE' ? 'Ultimate' : T.U.n), 'con la barra de ki llena', 'ul') + '</ul>' : '');
+  h += '<h4>Básicos</h4><ul class="ml two">' + [
+    [k('ATK'), 'Combo de golpes'], [k('HEAVY'), 'Golpe fuerte'], [k('KI'), 'Ráfaga de ki', 'mantén para cargarla'],
+    [k('GUARD'), 'Guardia'], [k('DASH'), 'Dash'], [k('TP'), 'Teletransporte'], [k('CHARGE'), 'Cargar ki', 'mantener'],
+    [k('CTR'), 'Contraataque', VS.CTR.cost + ' de ki'], [k('DR'), 'Dragon Rush', VS.DR.cost + ' de ki'],
+  ].concat(f.fi < f.chain.length - 1 ? [[k('TRANS'), 'Transformarse', 'barra de transformación llena']] : [])
+   .concat(f.team && f.team.length > 1 ? [[k('SWAP'), 'Cambiar de luchador']] : [])
+   .map(([a, b, c]) => row(a, b, c)).join('') + '</ul>';
+  return h;
+}
 class VsPed {
   constructor(i) { this.i = i; this.id = null; this.hov = null; this.win = -1; this.t = 0; this.cv = null; }
   /** Luchador elegido en este lado (si cambia, celebra) */
