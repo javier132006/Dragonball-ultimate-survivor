@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '062ec485';
+  window.V = '3c9aa995';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=062ec485"></script>
+<script src="js/assetver.js?v=3c9aa995"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2060,8 +2060,8 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 .ic-save{--ic:url(assets/ui/i_save.png?v=e7ca5084)}.ic-exit{--ic:url(assets/ui/i_exit.png?v=f8b46979)}.ic-play{--ic:url(assets/ui/i_play.png?v=3743f258)}.ic-retry{--ic:url(assets/ui/i_retry.png?v=f9478be6)}
 .uidiv{display:block;height:26px;margin:6px auto;width:min(100%,260px);background:url(assets/ui/div.png?v=0b3ac741) center/contain no-repeat}
 /* Interruptores de Opciones: el sprite a la izquierda y el texto al lado */
-.tgl{min-width:0!important;padding:8px 6px 8px 92px!important;background:url(assets/ui/tgl.png?v=5819bddd) left center/78px 44px no-repeat!important;border:0!important;box-shadow:none!important;transform:none!important;color:var(--t2)!important;text-shadow:none!important}
-.tgl.on{background-image:url(assets/ui/tgl_on.png?v=b20b6436)!important;color:var(--gold,#ffd43b)!important}
+.tgl{min-width:0!important;min-height:46px;display:inline-flex!important;align-items:center;overflow:visible!important;border-radius:0!important;filter:none!important;padding:4px 6px 4px 88px!important;background:url(assets/ui/tgl.png?v=5fd7592f) 2px center/76px 42px no-repeat!important;border:0!important;box-shadow:none!important;transform:none!important;color:var(--t2)!important;text-shadow:none!important}
+.tgl.on{background-image:url(assets/ui/tgl_on.png?v=0cd69796)!important;color:var(--gold,#ffd43b)!important}
 /* Barras deslizantes: el marco es el sprite y el relleno naranja sigue al valor (--p, de 0 a 1) */
 .item.opt input[type=range]{-webkit-appearance:none;appearance:none;height:34px;background:none;--p:.5}
 .item.opt input[type=range]::-webkit-slider-runnable-track{height:34px;background:repeating-linear-gradient(110deg,#ff8a14 0 12px,#ffc531 12px 20px) 10px 50%/calc((100% - 22px) * var(--p)) 12px no-repeat,url(assets/ui/sl.png?v=90c8dfb5) 0 0/100% 100% no-repeat}
