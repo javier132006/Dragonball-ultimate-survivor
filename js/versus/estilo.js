@@ -59,7 +59,7 @@ const VS_CSS = `
 #vs .cmb{position:absolute;top:30%;opacity:0;transition:opacity .2s;transform:rotate(-7deg);--pc:var(--p1)}#vs .cmb.on{opacity:1}#vs .cmb.l{left:30px}#vs .cmb.r{right:30px;text-align:right;transform:rotate(7deg);--pc:var(--p2)}
 #vs .cmb b{display:block;font:400 clamp(44px,7vw,84px)/.9 var(--mg);letter-spacing:.03em;color:#fff;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:.05em .07em 0 var(--pc)}
 #vs .cmb small{display:inline-block;margin-top:8px;padding:1px 12px;font:800 14px/1.4 var(--body);color:var(--ink);background:var(--gold);transform:skewX(-12deg);box-shadow:3px 3px 0 var(--ink)}
-#vs .cmb.pop b{animation:vsc .16s}@keyframes vsc{0%{transform:scale(1.45)}}
+#vs .cmb.pop b{animation:vsc .16s}#vs .cmb b{--dh:clamp(48px,7.5vw,90px);text-shadow:none;-webkit-text-stroke:0}#vs .cmb .gl{display:block;margin-top:-4px;font:400 clamp(20px,2.6vw,30px)/1 var(--mg);letter-spacing:.06em;color:#fff;-webkit-text-stroke:.14em var(--ink);paint-order:stroke fill;text-shadow:.07em .09em 0 var(--pc)}@keyframes vsc{0%{transform:scale(1.45)}}
 #vs .big{position:absolute;left:0;right:0;top:32%;text-align:center;font:400 clamp(58px,12.5vw,160px)/.92 var(--mg);letter-spacing:.03em;color:#fff6c8;-webkit-text-stroke:.085em var(--ink);paint-order:stroke fill;text-shadow:.045em .06em 0 var(--gi),0 0 .5em rgba(255,150,30,.55);opacity:0;pointer-events:none}
 #vs .big.go{animation:vsb var(--d,1.2s) cubic-bezier(.2,.9,.2,1) both}
 @keyframes vsb{0%{opacity:0;transform:scale(2.6) rotate(-9deg)}14%{opacity:1;transform:scale(.96) rotate(-4deg)}22%{transform:scale(1.03) rotate(-4deg)}80%{opacity:1;transform:scale(1.06) rotate(-4deg)}100%{opacity:0;transform:scale(1.25) rotate(-4deg)}}

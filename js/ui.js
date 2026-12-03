@@ -27,6 +27,10 @@ function accessMatrix(S, E) {
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let v = r === c ? 1 : 0; for (let k = 0; k < 3; k++) v += E[r * 3 + k] * D[k * 3 + c]; M.push(v); }
   return M;
 }
+/** Número con la fuente de sprites (assets/ui/digits.png: 0-9 amarillos, 0-9 rojos, x, +). red = cifras rojas */
+function digHtml(n, red) {
+  return '<span class="dgs">' + String(n).split('').map((c) => '<i class="dg" style="--g:' + (c === 'x' ? 20 : c === '+' ? 21 : (+c) + (red ? 10 : 0)) + '"></i>').join('') + '</span>';
+}
 /** Icono (assets/ui) de cada dato del resumen de fin de partida */
 const SUM_IC = { 'ENEMIGOS DERROTADOS': 'swords', 'ENEMIGOS': 'swords', 'NIVEL ALCANZADO': 'star', 'NIVEL': 'star', 'TIEMPO': 'clock', 'CÁPSULAS ABIERTAS': 'chest_open',
   'MAPA ALCANZADO': 'crown', 'DAÑO TOTAL': 'bolt', 'GOLPE MÁS FUERTE': 'trophy', 'DAÑO RECIBIDO': 'shield', 'DASHES': 'bolt', 'DIFICULTAD': 'skull' };
@@ -202,7 +206,7 @@ class UIManager {
     // Racha de combo
     if (game.combo >= 5) {
       D(e.combo, 'block');
-      if (e.comboN.textContent !== String(game.combo)) { e.comboN.textContent = game.combo; e.combo.classList.remove('bump'); void e.combo.offsetWidth; e.combo.classList.add('bump'); }
+      if (e.comboN._n !== game.combo) { e.comboN._n = game.combo; e.comboN.innerHTML = digHtml(game.combo, game.combo >= 100); e.combo.classList.remove('bump'); void e.combo.offsetWidth; e.combo.classList.add('bump'); }
       sc(e.comboBar, game.comboT / 3);
       this.setV(e.combo, '--cc', game.combo >= 100 ? '#ff4a3a' : game.combo >= 50 ? '#ff9a00' : '#ffe14a');
       { const big = game.combo >= 50; if (e.combo._big !== big) { e.combo._big = big; e.combo.classList.toggle('big', big); } }   // placa grande del combo

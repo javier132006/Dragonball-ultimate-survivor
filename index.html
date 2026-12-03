@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '8472b908';
+  window.V = '062ec485';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=8472b908"></script>
+<script src="js/assetver.js?v=062ec485"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2145,7 +2145,7 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #pl .lvl{width:56px;height:22px;font-size:0;background:url(assets/ui/h_lvl.png?v=243b09bf) center/100% 100% no-repeat}#pl .lvl .dball{display:none}
 #pl .lvl b{font-size:15px}#pl .lvl small{bottom:-12px}
 /* Combo: placa de cómic detrás del número; la grande desde 50 golpes */
-#combo b{position:relative;padding:10px 34px 16px 46px;background:url(assets/ui/h_cmb.png?v=e64c8b7e) center/100% 100% no-repeat}
+#combo b{position:relative;padding:12px 46px 18px 52px;background:url(assets/ui/h_cmb.png?v=e64c8b7e) center/100% 100% no-repeat}
 #combo.big b{padding:22px 54px 28px 70px;background-image:url(assets/ui/h_cmb2.png?v=7ab04552)}
 /* Botón de transformación: anillo dorado con llamas (gris mientras no se puede) */
 #tfBtn .key{width:54px;height:52px;margin:-8px 0;background:url(assets/ui/h_rgold.png?v=1f665897) center/contain no-repeat!important;border:0!important;color:#fff!important;-webkit-text-stroke:1.5px #000;paint-order:stroke fill}
@@ -2156,6 +2156,18 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 @media (max-height:520px){#pl .bar.hp,#pl .bar.ki{--bh:12px}#pl .bar.xp{--bh:9px}#pl .row{margin-top:8px;padding:0 13px 0 4px}#pl .pframe{width:56px;height:40px;margin:2px 22px 2px 8px}
   #pl .pframe::after{left:-13px;top:-9px;right:-22px;bottom:-9px}#pl .lvl{width:58px;height:21px}#pl .lvl b{font-size:13px}
   #bossName{height:26px;line-height:26px;border-width:0 14px 0 34px;font-size:14px!important}#bossBox .bar{--bh:13px}}
+
+/* ---------- Números con sprites (assets/ui/digits.png, 22 casillas iguales) y estallido del combo ---------- */
+.dgs{display:inline-flex;align-items:flex-end;vertical-align:bottom}
+.dg{display:inline-block;width:calc(var(--dh,58px)*116/94);height:var(--dh,58px);margin-right:calc(var(--dh,58px)*-.3);background:url(assets/ui/digits.png?v=a738d441) calc(var(--g)*100%/21) 0/2200% 100% no-repeat}
+.dg:last-child{margin-right:0}
+#combo b{--dh:56px;-webkit-text-stroke:0!important;text-shadow:none!important;line-height:0}
+#combo.big b{--dh:72px}
+#combo b::after{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:130%;height:150%;transform:translate(-50%,-50%) scale(0);background:url(assets/ui/burst1.png?v=806f599b) center/contain no-repeat;opacity:0;pointer-events:none}
+#combo.bump b::after{animation:cburst .35s ease-out}@keyframes cburst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+#combo b{z-index:0;isolation:isolate}
+@media (max-height:520px){#combo b{--dh:34px}#combo.big b{--dh:44px}}
+@media (prefers-reduced-motion:reduce){#combo.bump b::after{animation:none}}
 </style>
 </head>
 <body>
