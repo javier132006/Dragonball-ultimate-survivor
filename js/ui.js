@@ -392,7 +392,9 @@ class UIManager {
     const e = this.el;
     e.scrBox.className = 'box ' + (kind || '');
     e.scrTitle.textContent = title; e.scrSub.textContent = sub; e.scrStats.innerHTML = html;
-    e.scrA.textContent = aText; e.scrB.textContent = bText || ''; e.scrB.style.display = bText ? 'inline-block' : 'none';
+    e.scrA.textContent = aText; e.scrB.textContent = bText || ''; e.scrB.style.display = bText ? '' : 'none';
+    const pz = /\bpause\b/.test(kind || '');                           // en la pausa, botones con los sprites de interfaz (assets/ui)
+    e.scrA.className = pz ? 'uib go ic-play' : ''; e.scrB.className = pz ? 'uib ic-exit' : '';
     e.screen.classList.add('show');
   }
   hideScreen() { this.el.screen.classList.remove('show'); }
@@ -851,6 +853,11 @@ class UIManager {
       'MANDO: stick izq. mover · stick der. cámara · A dash · B Transmisión Instantánea · X interactuar · Y transformarse · RB/RT cargar Ki · cruceta ↓ forma base · START pausa · SELECT mapa. En las cartas: cruceta o stick para elegir, A para confirmar y X para cambiar las cartas.</p></div></div>' +
       '<div class="item"><div><b>Sonido sintetizado</b><p>Toda la música y los efectos se generan en el momento con Web Audio (sin archivos). En el móvil, el sonido se activa al tocar la pantalla por primera vez.</p></div></div></div>';
     this.optMsg = '';
+    const IC = { 'Música': 'mus', 'Efectos de sonido': 'sfx', 'Calidad gráfica': 'gfx', 'Teclas': 'kbd', 'Tamaño del texto': 'full', 'Copia de seguridad': 'save', 'Controles': 'pad', 'Sonido sintetizado': 'vol' };
+    for (const it of this.el.menuBody.querySelectorAll('.item')) {       // icono de cada opción (sprites de assets/ui)
+      const k = IC[(it.querySelector('b') || {}).textContent]; if (k) it.insertAdjacentHTML('afterbegin', '<i class="uii ic-' + k + '"></i>');
+    }
+    for (const r of this.el.menuBody.querySelectorAll('input[type=range]')) r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min));
   }
 
   /* ---------- Accesibilidad: teclas configurables, filtro de daltonismo y contraste alto ---------- */

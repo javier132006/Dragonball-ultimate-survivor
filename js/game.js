@@ -373,6 +373,7 @@ class Game {
     ui.el.exit.addEventListener('click', () => ui.showExit(false));
     // Volumen (pantalla de opciones)
     ui.el.menu.addEventListener('input', (e) => {
+      if (e.target.type === 'range') e.target.style.setProperty('--p', (e.target.value - e.target.min) / (e.target.max - e.target.min));   // relleno de la barra
       if (e.target.dataset && e.target.dataset.cams !== undefined) {    // sensibilidad de la cámara
         Save.d.opt.cam = +e.target.value / 100; Save.write();
         const lab = e.target.closest('.item').lastElementChild; if (lab) lab.textContent = e.target.value + '%';

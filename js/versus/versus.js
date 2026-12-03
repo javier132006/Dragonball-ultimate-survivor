@@ -117,7 +117,7 @@ class Versus {
       '<div class="clh"><div class="cht">¡CHOQUE DE ULTIMATES!</div><div class="chb"><i class="a"></i><i class="b"></i><b></b></div><div class="chn l"><span></span><em></em></div><div class="chn r"><span></span><em></em></div><div class="chk"></div></div>' +
       '<div class="clw"><b>¡RESPONDE!</b><span></span><i></i></div><div class="hint">' + vsHint() + '</div><div class="trn"></div><div class="tut"></div>' +
       '<div class="sty" data-v="stnext"><canvas class="sdp" width="110" height="110"></canvas><div class="sdb"><div class="sdn"></div><div class="sdt"></div><div class="sdf"><span class="sdk"></span><span>Clic, Intro o Espacio para seguir</span><button data-v="stskip">Saltar ▶▶</button></div></div></div>' +
-      '<div class="pnl pause"><div class="box pz"><div class="pzb"><h2>PAUSA</h2><p>Modo Versus</p><button class="go" data-v="resume">Seguir</button><button data-v="reselect">Cambiar luchadores</button><button data-v="exit">Salir al menú</button></div><div class="pzm"></div></div></div>' +
+      '<div class="pnl pause"><div class="box pz uipanel"><div class="pzb"><h2>PAUSA</h2><p>Modo Versus</p><i class="uidiv"></i><button class="go uib ic-play" data-v="resume">Seguir</button><button class="uib ic-retry" data-v="reselect">Cambiar luchadores</button><button class="uib ic-exit" data-v="exit">Salir al menú</button></div><div class="pzm"></div></div></div>' +
       '<div class="pnl end"><div class="box"></div></div>' +
       '<div class="sel"></div>';
     document.body.appendChild(el);

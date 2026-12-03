@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '72c1f6f0';
+  window.V = 'ae4fb06d';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=72c1f6f0"></script>
+<script src="js/assetver.js?v=ae4fb06d"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2040,6 +2040,36 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
   .ptrack{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:minmax(128px,auto)}
 }
 @media (max-height:520px){.pass{gap:8px}.phead{padding:6px 12px}.pfin em,.pxp p+p{display:none}.pid{padding:6px 12px;flex-wrap:nowrap}.pid>.pfa{--s:48px!important;margin:4px 8px}.pid .ptl{white-space:nowrap}.pid .dim{white-space:nowrap}.phow{text-align:left}}
+
+/* =====================================================================
+   SPRITES DE INTERFAZ (assets/ui): botones, panel, iconos, interruptores y barras
+   El marco se dibuja con border-image (9 cortes) para que se estire sin deformar las puntas
+   ===================================================================== */
+.uib{position:relative;isolation:isolate;white-space:nowrap;display:flex!important;align-items:center;justify-content:center;gap:10px;height:54px;padding:2px 42px 0 70px!important;
+  background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;filter:none!important;color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,0,.6)!important}
+.uib::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:27px 38px;border-image:url(assets/ui/btn.png?v=c10dd896) 31 44 fill}
+.uib:hover::before,.uib:focus-visible::before,.uib.go::before{border-image:url(assets/ui/btn_on.png?v=7f1f0f4a) 34 44 fill}
+.uib:hover,.uib:focus-visible,.uib.go{color:#2a1800!important;text-shadow:none!important}
+.uib:active::before{border-image:url(assets/ui/btn_dn.png?v=fc523a4c) 32 46 fill}.uib:active{color:#fff!important;text-shadow:2px 2px 0 rgba(0,0,0,.6)!important;padding-top:6px!important}
+.uib:focus-visible{outline:none!important}
+.uib[class*=" ic-"]::after{content:'';position:absolute;left:22px;top:50%;width:36px;height:32px;transform:translateY(-55%);background:var(--ic) center/contain no-repeat}
+.uipanel{border-style:solid!important;border-width:46px 64px!important;border-image:url(assets/ui/panel.png?v=eb598bd8) 46 80 46 90 fill!important;background:none!important;box-shadow:none!important}
+.uii{flex:none;display:inline-block;width:48px;height:43px;background:var(--ic) center/contain no-repeat}
+.ic-vol{--ic:url(assets/ui/i_vol.png?v=651977c2)}.ic-mus{--ic:url(assets/ui/i_mus.png?v=bf5294c4)}.ic-sfx{--ic:url(assets/ui/i_sfx.png?v=6000653c)}.ic-pad{--ic:url(assets/ui/i_pad.png?v=fc344d8f)}
+.ic-kbd{--ic:url(assets/ui/i_kbd.png?v=281809bf)}.ic-gfx{--ic:url(assets/ui/i_gfx.png?v=d120752f)}.ic-full{--ic:url(assets/ui/i_full.png?v=ba1146c9)}.ic-lang{--ic:url(assets/ui/i_lang.png?v=46cc2687)}
+.ic-save{--ic:url(assets/ui/i_save.png?v=e7ca5084)}.ic-exit{--ic:url(assets/ui/i_exit.png?v=f8b46979)}.ic-play{--ic:url(assets/ui/i_play.png?v=3743f258)}.ic-retry{--ic:url(assets/ui/i_retry.png?v=f9478be6)}
+.uidiv{display:block;height:26px;margin:6px auto;width:min(100%,260px);background:url(assets/ui/div.png?v=0b3ac741) center/contain no-repeat}
+/* Interruptores de Opciones: el sprite a la izquierda y el texto al lado */
+.tgl{min-width:0!important;padding:8px 6px 8px 92px!important;background:url(assets/ui/tgl.png?v=5819bddd) left center/78px 44px no-repeat!important;border:0!important;box-shadow:none!important;transform:none!important;color:var(--t2)!important;text-shadow:none!important}
+.tgl.on{background-image:url(assets/ui/tgl_on.png?v=b20b6436)!important;color:var(--gold,#ffd43b)!important}
+/* Barras deslizantes: el marco es el sprite y el relleno naranja sigue al valor (--p, de 0 a 1) */
+.item.opt input[type=range]{-webkit-appearance:none;appearance:none;height:34px;background:none;--p:.5}
+.item.opt input[type=range]::-webkit-slider-runnable-track{height:34px;background:repeating-linear-gradient(110deg,#ff8a14 0 12px,#ffc531 12px 20px) 10px 50%/calc((100% - 22px) * var(--p)) 12px no-repeat,url(assets/ui/sl.png?v=90c8dfb5) 0 0/100% 100% no-repeat}
+.item.opt input[type=range]::-moz-range-track{height:34px;background:repeating-linear-gradient(110deg,#ff8a14 0 12px,#ffc531 12px 20px) 10px 50%/calc((100% - 22px) * var(--p)) 12px no-repeat,url(assets/ui/sl.png?v=90c8dfb5) 0 0/100% 100% no-repeat}
+.item.opt input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:30px;margin-top:2px;border:0;background:url(assets/ui/knob.png?v=2bc64708) center/contain no-repeat;cursor:pointer}
+.item.opt input[type=range]::-moz-range-thumb{width:26px;height:30px;border:0;border-radius:0;background:url(assets/ui/knob.png?v=2bc64708) center/contain no-repeat;cursor:pointer}
+.item.opt .uii{align-self:flex-start;margin-top:2px}
+#scrBox.pause .sbtns{gap:18px}#scrBox.pause .uib{min-width:300px;font-size:19px}
 </style>
 </head>
 <body>
