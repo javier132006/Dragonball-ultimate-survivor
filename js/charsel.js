@@ -36,7 +36,7 @@ const CharStage = {
     // botones propios (animación, forma, ficha completa): no pasan por el manejador general de game.js
     root.addEventListener('click', this.onClick = (e) => {
       const b = e.target.closest('[data-csanim],[data-csform],[data-csfull]'); if (!b) return;
-      if (b.dataset.csanim) { S.anim = b.dataset.csanim; S.t = 0; }
+      if (b.dataset.csanim) { S.anim = b.dataset.csanim; S.t = 0; this.needSheet(); }
       else if (b.dataset.csform !== undefined) { S.fi = +b.dataset.csform; S.t = 0; S.va += this.reduce() ? 0 : 7; this.needSheet(); }
       else { root.classList.toggle('full'); const F = root.querySelector('.cfull'); if (F) F.scrollTop = 0; }
       this.sync(); if (typeof SFX !== 'undefined') SFX.play('click');
@@ -67,9 +67,21 @@ const CharStage = {
   form() { const c = this.ch; return c && c.forms ? c.forms[Math.min(this.st.fi, c.forms.length - 1)] : null; },
   /** La hoja de la forma vista (si aún no está cargada, se carga) */
   needSheet() {
-    const f = this.form(), U = this.ui; if (!f || !U || !U.sheets || U.sheets[f.sheet] || this.loading === f.sheet) return;
-    if (typeof loadSheet !== 'function') return;
-    this.loading = f.sheet; loadSheet(f.sheet).then((s) => { if (s) U.sheets[f.sheet] = s; this.loading = null; });
+    const f = this.form(), U = this.ui; if (!f || !U || !U.sheets || typeof loadSheet !== 'function') return;
+    const c = this.st.anim === 'chg' ? this.chgSrc(f) : null;            // al cargar ki también hace falta su hoja de carga
+    for (const n of [f.sheet, c && c.sheet]) {
+      if (!n || U.sheets[n] || this.loading === n) continue;
+      this.loading = n; loadSheet(n).then((s) => { if (s) U.sheets[n] = s; this.loading = null; }); return;
+    }
+  },
+  /** De dónde sale la pose de cargar ki cuando la hoja de la forma no la trae (chgSeq): la hoja de carga con aura
+      de la forma (altar o personaje); si no hay, null y se queda quieto (antes caía en el golpe fuerte y el rayo) */
+  chgSrc(f) {
+    const m = window.SPRITE_DATA && SPRITE_DATA[f.sheet], an = (m && m.anim) || A_HD; if (an.chgSeq) return null;
+    if (f.chgS && SPRITE_DATA[f.chgS]) return { sheet: f.chgS, list: Array.from({ length: f.chgN || 1 }, (_, i) => i) };
+    const ch = this.ch, cs = ch.chgSheet || ch.id + '_chg', cf = typeof formChg === 'function' ? formChg(ch, this.st.fi) : null;
+    if (cf && SPRITE_DATA[cs]) return { sheet: cs, list: Array.from({ length: cf[1] }, (_, i) => cf[0] + i) };
+    return null;
   },
 
   /* ---------- Entrada: arrastrar para girar ---------- */
@@ -113,7 +125,7 @@ const CharStage = {
     const ok = (L) => (L || []).filter((x) => x !== undefined && x !== null && x < n);
     const idle = ok(an.idleSeq || [an.idle || 0]), walk = ok([].concat(an.walk || []));
     const atk = ok(an.atkSeq ? an.atkSeq.concat([an.crit]) : [an.atk, an.atk2, an.crit]);
-    const chg = ok(an.chgSeq || [an.crit, an.atk2]);
+    const chg = ok(an.chgSeq || []);                                 // sin pose de carga en la hoja: chgSrc() o quieto
     return { idle: idle.length ? idle : [0], walk: walk.length ? walk : idle, atk: atk.length ? atk : idle, chg: chg.length ? chg : idle };
   },
 
@@ -179,16 +191,19 @@ const CharStage = {
 
   /** Dibuja el sprite de la forma (girado como una carta) con su sombra y su reflejo en la peana. Devuelve su caja y sus puntos */
   figure(g, f, cx, floorY, SH, cosA) {
-    const U = this.ui, S = this.st, s = f && U && U.sheets && U.sheets[f.sheet];
+    const U = this.ui, S = this.st; let s = f && U && U.sheets && U.sheets[f.sheet];
     if (!s) {                                                         // sin hoja (próximamente) o cargándose
       g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 ' + Math.round(SH * 0.22) + 'px ' + getComputedStyle(document.body).getPropertyValue('--hero');
       g.textAlign = 'center'; g.fillText('?', cx, floorY - SH * 0.18); g.textAlign = 'start';
       return null;
     }
-    const img = s.tex.image, F = this.frames(f.sheet), L = F[S.anim] || F.idle, fps = this.FPS[S.anim] || 8;
+    const s0 = s, F = this.frames(f.sheet), ib = U.frameBox(s.tex.image, s, F.idle[0] % s.cols, (F.idle[0] / s.cols) | 0);   // la escala sale de la pose quieta: no cambia de tamaño al animar
+    let k = (SH * 0.6) / ib.h, L = F[S.anim] || F.idle;
+    const cs = S.anim === 'chg' ? this.chgSrc(f) : null, s2 = cs && U.sheets[cs.sheet];
+    if (s2) { k *= ((s2.hs || 1) / s2.h) / ((s.hs || 1) / s.h); s = s2; L = cs.list; }   // hoja de carga con aura: misma escala de mundo que la forma
+    const img = s.tex.image, fps = this.FPS[S.anim] || 8;
     const fr = L[((Math.floor(S.t * fps) % L.length) + L.length) % L.length] || 0, c = fr % s.cols, r = (fr / s.cols) | 0;
-    const ib = U.frameBox(img, s, F.idle[0] % s.cols, (F.idle[0] / s.cols) | 0);   // la escala sale de la pose quieta: no cambia de tamaño al animar
-    const k = (SH * 0.6) / ib.h, anc = s.anc !== undefined ? s.anc : 0.04;
+    const anc = s.anc !== undefined ? s.anc : 0.04;
     const cw = s.w * k, ch = s.h * k, top = floorY + ch * anc - ch;     // la casilla con los pies en el suelo
     const sx = Math.sign(cosA || 1) * Math.max(0.05, Math.abs(cosA)), back = cosA < 0;
     // sombra
@@ -203,9 +218,9 @@ const CharStage = {
     const edge = 1 - Math.abs(cosA);
     if (edge > 0.25) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(8,10,30,' + (edge * 0.45).toFixed(3) + ')'; g.fillRect(-cw / 2, top, cw, ch); g.globalCompositeOperation = 'source-over'; }
     g.restore();
-    const fx = cx - (s.w / 2 - ib.x - ib.w / 2) * k * sx * (back ? 1 : 1), fy0 = top + ib.y * k, fh = ib.h * k, fw = ib.w * k * Math.abs(sx);
+    const k0 = (SH * 0.6) / ib.h, fx = cx - (s0.w / 2 - ib.x - ib.w / 2) * k0 * sx * (back ? 1 : 1), a0 = s0.anc !== undefined ? s0.anc : 0.04, fy0 = floorY + s0.h * k0 * a0 - s0.h * k0 + ib.y * k0, fh = ib.h * k0, fw = ib.w * k0 * Math.abs(sx);
     // puntos del cuerpo para las líneas (cabeza, pecho, puño delantero, mano de atrás, pies)
     const P = { head: [0, 0.12], chest: [0, 0.38], fist: [0.42, 0.45], hand: [-0.38, 0.5], feet: [0.12, 0.94], core: [0, 0.58] };
-    return { w: fw, pt: (n) => { const q = P[n] || P.core; return [fx + q[0] * ib.w * k * sx, fy0 + q[1] * fh]; } };
+    return { w: fw, pt: (n) => { const q = P[n] || P.core; return [fx + q[0] * ib.w * k0 * sx, fy0 + q[1] * fh]; } };
   }
 };
