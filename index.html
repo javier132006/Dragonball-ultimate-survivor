@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'ae4fb06d';
+  window.V = 'e6a3397e';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=ae4fb06d"></script>
+<script src="js/assetver.js?v=e6a3397e"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2070,6 +2070,26 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 .item.opt input[type=range]::-moz-range-thumb{width:26px;height:30px;border:0;border-radius:0;background:url(assets/ui/knob.png?v=2bc64708) center/contain no-repeat;cursor:pointer}
 .item.opt .uii{align-self:flex-start;margin-top:2px}
 #scrBox.pause .sbtns{gap:18px}#scrBox.pause .uib{min-width:300px;font-size:19px}
+
+/* ---------- Pantallas de victoria y derrota (sprites de assets/ui) ---------- */
+.ic-trophy{--ic:url(assets/ui/i_trophy.png?v=9e3072d2)}.ic-skull{--ic:url(assets/ui/i_skull.png?v=27a5c78e)}.ic-clock{--ic:url(assets/ui/i_clock.png?v=f08c7497)}.ic-swords{--ic:url(assets/ui/i_swords.png?v=0714164b)}
+.ic-crown{--ic:url(assets/ui/i_crown.png?v=33e1345e)}.ic-crystal{--ic:url(assets/ui/i_crystal.png?v=beee2483)}.ic-coin{--ic:url(assets/ui/i_coin.png?v=4ee6d556)}.ic-chest{--ic:url(assets/ui/i_chest.png?v=e658b893)}
+.ic-chest_open{--ic:url(assets/ui/i_chest_open.png?v=0f0591c1)}.ic-star{--ic:url(assets/ui/i_star.png?v=a911607b)}.ic-bolt{--ic:url(assets/ui/i_bolt.png?v=2b3c13f0)}.ic-shield{--ic:url(assets/ui/i_shield.png?v=63f32b22)}
+#scrBox.win,#scrBox.lose{border-style:solid;border-width:38px 52px 36px;border-image:url(assets/ui/panel2.png?v=fa9ed340) 40 80 38 90;padding:0 4px 4px;box-shadow:none!important;border-radius:0!important;
+  background:url(assets/ui/confetti.png?v=91d5275a) left -30px top 78px/120px auto no-repeat,url(assets/ui/confetti.png?v=91d5275a) right -30px top 78px/120px auto no-repeat,#1e2442!important;background-clip:padding-box!important}
+#scrBox.lose{background:url(assets/ui/cracks.png?v=17c32e8b) right 0 top 70px/190px auto no-repeat,url(assets/ui/smoke.png?v=9ca30d6c) left -10px bottom 0/170px auto no-repeat,url(assets/ui/smoke.png?v=9ca30d6c) right -10px bottom 0/150px auto no-repeat,#1e2442!important;background-clip:padding-box!important}
+#scrBox.win #scrTitle,#scrBox.lose #scrTitle{margin:-14px -20px 0;padding:0 70px;height:92px;line-height:92px;background:none!important;border:0;border-style:solid;border-width:46px 100px;padding:0;
+  border-image:url(assets/ui/ban_win.png?v=68ef9bf4) 41 110 fill;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#scrBox.lose #scrTitle{border-image:url(assets/ui/ban_lose.png?v=f6c501d3) 37 110 fill;color:#e8d8ff}
+#scrBox.win .sbtns,#scrBox.lose .sbtns{gap:18px}#scrBox.win .uib,#scrBox.lose .uib{flex:1 1 0;min-width:0;max-width:270px;font-size:16px}
+.sic{display:inline-block;width:26px;height:22px;margin:0 8px -5px 0;background:var(--ic) center/contain no-repeat}
+#scrBox .score{position:relative}#scrBox .score::before{content:'';position:absolute;left:14px;top:50%;width:62px;height:54px;transform:translateY(-50%);background:url(assets/ui/i_trophy.png?v=9e3072d2) center/contain no-repeat}
+#scrBox .score.rec{background:url(assets/ui/laurel_l.png?v=1f11067c) left 80px center/auto 78% no-repeat,url(assets/ui/laurel_r.png?v=edf312b8) right 80px center/auto 78% no-repeat,var(--stripe),var(--yel)}
+#scrBox .score.rec::before{width:70px;height:66px;background-image:url(assets/ui/m_gold.png?v=2375ec97)}#scrBox .score.rec::after{content:'';position:absolute;right:12px;top:50%;width:70px;height:66px;transform:translateY(-50%);background:url(assets/ui/m_gold.png?v=2375ec97) center/contain no-repeat}
+#scrBox .reward::before,#scrBox .crew::before{content:'';display:inline-block;width:46px;height:40px;margin:0 8px -8px 0;background:url(assets/ui/i_coin.png?v=4ee6d556) center/contain no-repeat}
+#scrBox .crew::before{background-image:url(assets/ui/i_crystal.png?v=beee2483)}
+@media (max-height:520px),(max-width:700px){#scrBox.win,#scrBox.lose{border-width:20px 28px 18px}#scrBox.win #scrTitle,#scrBox.lose #scrTitle{height:60px;border-width:30px 64px;margin:-6px -10px 0}#scrBox.win .uib,#scrBox.lose .uib{min-width:0}
+  #scrBox .score::before,#scrBox .score.rec::before,#scrBox .score.rec::after{width:40px;height:38px}#scrBox.win .uib,#scrBox.lose .uib{font-size:13px;height:46px;padding-left:58px!important;padding-right:30px!important}#scrBox.win .uib::before,#scrBox.lose .uib::before{border-width:23px 32px}#scrBox .score.rec{background-position:left 52px center,right 52px center,0 0,0 0}}
 </style>
 </head>
 <body>

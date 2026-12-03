@@ -27,6 +27,9 @@ function accessMatrix(S, E) {
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { let v = r === c ? 1 : 0; for (let k = 0; k < 3; k++) v += E[r * 3 + k] * D[k * 3 + c]; M.push(v); }
   return M;
 }
+/** Icono (assets/ui) de cada dato del resumen de fin de partida */
+const SUM_IC = { 'ENEMIGOS DERROTADOS': 'swords', 'ENEMIGOS': 'swords', 'NIVEL ALCANZADO': 'star', 'NIVEL': 'star', 'TIEMPO': 'clock', 'CÁPSULAS ABIERTAS': 'chest_open',
+  'MAPA ALCANZADO': 'crown', 'DAÑO TOTAL': 'bolt', 'GOLPE MÁS FUERTE': 'trophy', 'DAÑO RECIBIDO': 'shield', 'DASHES': 'bolt', 'DIFICULTAD': 'skull' };
 class UIManager {
   constructor() {
     const ids = ['hpBar', 'hpTxt', 'kiBar', 'kiTxt', 'xpBar', 'xpTxt', 'lvl', 'formName', 'chName', 'kills', 'time', 'horde', 'fps', 'zeniHud', 'balls', 'goal', 'diffName',
@@ -394,7 +397,11 @@ class UIManager {
     e.scrTitle.textContent = title; e.scrSub.textContent = sub; e.scrStats.innerHTML = html;
     e.scrA.textContent = aText; e.scrB.textContent = bText || ''; e.scrB.style.display = bText ? '' : 'none';
     const pz = /\bpause\b/.test(kind || '');                           // en la pausa, botones con los sprites de interfaz (assets/ui)
-    e.scrA.className = pz ? 'uib go ic-play' : ''; e.scrB.className = pz ? 'uib ic-exit' : '';
+    const end = /\b(win|lose)\b/.test(kind || ''), st = /\bstory\b/.test(kind || '');   // victoria/derrota: mismos botones con su icono
+    e.scrA.className = pz ? 'uib go ic-play' : end ? 'uib go ' + (st ? 'ic-play' : 'ic-retry') : ''; e.scrB.className = pz || end ? 'uib ic-exit' : '';
+    if (end) for (const sp of e.scrStats.querySelectorAll('.sum span')) {    // icono de cada dato del resumen
+      const k = SUM_IC[sp.textContent]; if (k) sp.insertAdjacentHTML('afterbegin', '<i class="sic ic-' + k + '"></i>');
+    }
     e.screen.classList.add('show');
   }
   hideScreen() { this.el.screen.classList.remove('show'); }
