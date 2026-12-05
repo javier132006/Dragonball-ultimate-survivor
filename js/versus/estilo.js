@@ -271,6 +271,12 @@ html.hc #vs .keys,html.hc #vs .box p{color:#fff;font-size:14px}
 #vs .rplL i{width:14px;height:14px;border-radius:50%;background:#ff3a4a;box-shadow:0 0 0 3px #000;animation:rplRec 1s steps(2) infinite}
 #vs .rplL small{font:700 12px var(--body);letter-spacing:.04em;color:#fff;-webkit-text-stroke:0;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:4px}
 #vs.rpl .rplL{display:flex}@keyframes rplRec{50%{opacity:.2}}
+/* En línea: sala, código y aviso de espera */
+#vs .onc{margin:14px 0 6px;font:400 64px/1 var(--mg);letter-spacing:.18em;color:var(--gold);text-align:center;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+#vs .onj{display:flex;gap:8px;margin-top:10px}#vs .onj input{flex:1;min-width:0;padding:8px 12px;font:400 26px var(--mg);letter-spacing:.2em;text-transform:uppercase;text-align:center;color:#fff;background:rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.3);border-radius:6px}
+#vs .onm{margin:8px 0 0;font:700 13px var(--body);color:#ff9a9a}#vs .onh{margin:0;font:700 12px var(--body);color:var(--t2)}
+#vs .onb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:6px;background:rgba(62,224,138,.14);font:700 13px var(--body);color:#fff}#vs .onb button{padding:4px 12px}
+#vs.netw::after{content:'Esperando al rival…';position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:40;padding:6px 18px;font:400 22px var(--mg);letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.65);border-radius:6px}
 @media (prefers-reduced-motion:reduce){#vs .big.go,#vs .tag.go{animation-timing-function:linear}#vs .pips b.w,#vs .cmb.pop b,#vs .hp.low .v,#vs .ki.full i,#vs .tr.full{animation:none}#vs .vq{transition:opacity .15s}}
 /* Choque de Ultimates: aviso para responder y marcador del pulso */
 #vs .clw{position:absolute;left:50%;top:22%;transform:translateX(-50%) skewX(-12deg);padding:6px 26px 8px;background:var(--ink);border:3px solid var(--gold);box-shadow:6px 6px 0 rgba(0,0,0,.45);text-align:center;opacity:0;pointer-events:none;z-index:3}

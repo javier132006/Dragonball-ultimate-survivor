@@ -352,7 +352,10 @@ class Versus {
     this.stepL = {};                                                     // selector «‹ valor ›» de cada ajuste (cmd 'step')
     const step = (t, k, list) => { this.stepL[k] = list.map((x) => x[0]); const cur = list.find((x) => String(x[0]) === String(c[k])) || list[0];
       return '<div class="vstp"><span>' + t + '</span><button data-v="step" data-a="' + k + ':-1" aria-label="' + t + ': anterior">‹</button><b>' + cur[1] + '</b><button data-v="step" data-a="' + k + ':1" aria-label="' + t + ': siguiente">›</button></div>'; };
-    const p2 = c.mode === 'cpu' ? 'CPU' : trn ? 'Rival de práctica' : 'Jugador 2';
+    const onl = c.mode === 'online', net = this.net || (this.net = new VsNet(this));
+    if (onl) { c.side = 0; c.slot = 0; if (net.myPick && !net.live) { c.pick[0] = net.myPick; net.myPick = null; } if (net.peer) c.pick[1] = net.peer.pick; }
+    else if (net.tr) net.close();                                        // al cambiar de modo se sale de la sala
+    const p2 = c.mode === 'cpu' ? 'CPU' : trn ? 'Rival de práctica' : onl ? (net.peer ? escHtml(net.peer.name) : 'Rival en línea') : 'Jugador 2';
     // Ficha de un luchador: retrato, formas (se elige con cuál empieza), pasiva y la Ultimate de cada forma
     const panel = (i) => {
       const ts = this.teamSize(), sl = c.side === i ? c.slot || 0 : 0;
@@ -373,19 +376,19 @@ class Versus {
       '<button data-v="rnd" class="rnd" title="Luchador al azar"><b>?</b><em>Al azar</em></button></div>';
     const tutoCard = '<section class="fp tw"><span class="who">Tutorial</span><h3 style="margin-top:14px">' + VS_TUTO.length + ' lecciones</h3><div class="twi">Aprende paso a paso todo lo del Versus: moverte y volar, combos, ganchos, disparos cargados, <b>guardia perfecta</b>, <b>esquiva perfecta</b>, agarres, la Ultimate, cómo <b>desviar</b> una Ultimate rival y el <b>choque de Ultimates</b>.<br><br>Cada lección te dice qué hacer y con qué teclas, y se supera sola. Puedes saltar o repetir las que quieras.</div></section>';
     const opt = (t, h) => '<span>' + t + '</span>' + h;
-    this.ui.sel.innerHTML = '<header><button class="back" data-v="exit">◀ Salir</button><h1>¡Modo Versus!</h1><nav class="vseg modes">' + [['story', 'Historia'], ['cpu', 'Contra la CPU'], ['local', '2 jugadores'], ['ladder', 'Torre'], ['train', 'Entrenamiento'], ['tuto', 'Tutorial']].map(([v, t]) => '<button data-v="set" data-a="mode:' + v + '"' + (c.mode === v ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</nav></header>' +
+    this.ui.sel.innerHTML = '<header><button class="back" data-v="exit">◀ Salir</button><h1>¡Modo Versus!</h1><nav class="vseg modes">' + [['story', 'Historia'], ['cpu', 'Contra la CPU'], ['local', '2 jugadores'], ['online', 'En línea'], ['ladder', 'Torre'], ['train', 'Entrenamiento'], ['tuto', 'Tutorial']].map(([v, t]) => '<button data-v="set" data-a="mode:' + v + '"' + (c.mode === v ? ' class="on"' : '') + '>' + t + '</button>').join('') + '</nav></header>' +
       panel(0) +
       '<div class="mid"><div class="tabs">' + [['grid', sto ? 'Capítulos' : 'Luchadores'], ['keys', 'Controles'], ['stats', 'Historial']].map(([v, t]) => '<button data-v="tab" data-a="' + v + '"' + (tab === v ? ' class="on"' : '') + '>' + t + '</button>').join('') +
         (tab === 'grid' && !sto ? '<span>Eliges para ' + (c.side ? (c.mode === 'cpu' ? 'la CPU' : trn ? 'el rival de práctica' : 'el jugador 2') : 'el jugador 1') + '</span>' : '') + '</div>' +
         '<div class="pane">' + (tab === 'keys' ? this.keysPane() : tab === 'stats' ? VsStats.html(c.pick[0].id) : grid) + '</div>' +
-        '<div class="opts">' + (this.teamOk() ? step('Combate', 'team', [[1, '1 contra 1'], [2, '2 contra 2'], [3, '3 contra 3']]) : '') + (sto ? '' : c.mode === 'cpu' || lad ? step('Dificultad', 'level', [['easy', 'Fácil'], ['normal', 'Normal'], ['hard', 'Difícil']]) : '') +
+        '<div class="opts">' + (onl ? this.lobbyBar() : '') + (onl && net.role === 1 ? '<p class="onh">El anfitrión elige las rondas y la arena.</p>' : '') + (this.teamOk() ? step('Combate', 'team', [[1, '1 contra 1'], [2, '2 contra 2'], [3, '3 contra 3']]) : '') + (sto ? '' : c.mode === 'cpu' || lad ? step('Dificultad', 'level', [['easy', 'Fácil'], ['normal', 'Normal'], ['hard', 'Difícil']]) : '') +
           (trn ? step('El rival', 'dummy', Object.keys(VS_DUMMY).map((k) => [k, VS_DUMMY[k]])) + step('Ki', 'tki', [['1', 'Infinito'], ['0', 'Normal']]) + step('Barra de transformación', 'ttm', [['1', 'Llena'], ['0', 'Normal']]) : '') +
-          (trn || tut || sto || this.teamSize() > 1 ? '' : step('Rondas para ganar', 'rounds', [[1, '1'], [2, '2'], [3, '3']])) +
-          (lad || tut || sto ? '' : (() => { const k = c.arena, A = VS_ARENAS[k], url = A ? vsArenaShot(this.g, k) : null;   // la arena: tarjeta con su foto
+          (trn || tut || sto || this.teamSize() > 1 || (onl && net.role === 1) ? '' : step('Rondas para ganar', 'rounds', [[1, '1'], [2, '2'], [3, '3']])) +
+          (lad || tut || sto || (onl && net.role === 1) ? '' : (() => { const k = c.arena, A = VS_ARENAS[k], url = A ? vsArenaShot(this.g, k) : null;   // la arena: tarjeta con su foto
             this.stepL.arena = Object.keys(VS_ARENAS).concat(['azar']);
             return '<div class="vac">' + (url ? '<img alt="" src="' + url + '">' : '<i>?</i>') + '<button data-v="step" data-a="arena:-1" aria-label="Arena anterior">‹</button><div><span>Arena</span><b>' + (A ? A.name : 'Al azar') + '</b></div><button data-v="step" data-a="arena:1" aria-label="Arena siguiente">›</button></div>'; })()) + '</div>' +
-        '<button class="fight" data-v="fight">' + (lad ? '¡Subir a la Torre!' : trn ? '¡A entrenar!' : tut ? '¡Empezar el tutorial!' : sto ? '¡Jugar capítulo!' : '¡A luchar!') + '</button></div>' +
-      (lad ? tower : tut ? tutoCard : panel(1));
+        '<button class="fight" data-v="fight"' + (onl && !(net.peer && net.role === 0) ? ' disabled' : '') + '>' + (onl ? (!net.peer ? 'Esperando a un rival…' : net.role ? 'Esperando al anfitrión…' : '¡A luchar en línea!') : lad ? '¡Subir a la Torre!' : trn ? '¡A entrenar!' : tut ? '¡Empezar el tutorial!' : sto ? '¡Jugar capítulo!' : '¡A luchar!') + '</button></div>' +
+      (lad ? tower : tut ? tutoCard : onl && !net.peer ? this.lobbyCard() : panel(1));
     for (const cv of this.ui.sel.querySelectorAll('canvas[data-pt]')) this.portrait(cv, cv.dataset.pt);
     for (const cv of this.ui.sel.querySelectorAll('canvas[data-full]')) this.portrait(cv, cv.dataset.full, true);
     this.selMount();
@@ -432,12 +435,18 @@ class Versus {
     else if (v === 'rnd') { const R = this.roster(); this.cmd('char', R[(Math.random() * R.length) | 0].id); }
     else if (v === 'slot') { const [i, k] = a.split(':'); c.side = +i; c.slot = +k; SFX.play('ki'); this.renderSelect(); }
     else if (v === 'char') { if (this.teamSize() > 1 && c.slot > 0) c.mates[c.side][c.slot - 1] = a; else c.pick[c.side] = { id: a, f: 0 };
+      if (c.mode === 'online' && this.net) this.net.pickChanged();
       if (this.teamSize() > 1) c.slot = Math.min(this.teamSize() - 1, (c.slot || 0) + 1);   /* pasa al siguiente hueco del equipo */ SFX.play('ki'); const pane = this.ui.sel.querySelector('.pane'), top = pane ? pane.scrollTop : 0; this.renderSelect(); const p2 = this.ui.sel.querySelector('.pane'); if (p2) p2.scrollTop = top; }   // sin perder el punto de la lista
     else if (v === 'form') { const [i, n] = a.split(':'); c.side = +i; c.pick[c.side].f = +n; this.renderSelect(); }
     else if (v === 'tab') { c.tab = a; this.renderSelect(); }
     else if (v === 'bind') this.startBind(+a[0], a.slice(2));
     else if (v === 'bindreset') { VsBinds.reset(); Save.write(); this.refreshHint(); this.renderSelect(); }
     else if (v === 'fight' && c.mode === 'story' && !this.sim && !VsStoryData.open(...this.storySel())) return;   // capítulo bloqueado
+    else if (v === 'fight' && c.mode === 'online') {                    // en línea: el anfitrión fija semilla, arena y rondas y avisa al rival
+      const N = this.net; if (!N || !N.peer || N.role !== 0 || this.loading) return; const AK = Object.keys(VS_ARENAS);
+      const m = { k: 'start', seed: (Math.random() * 1e9) | 0, arena: c.arena === 'azar' || !VS_ARENAS[c.arena] ? AK[(Math.random() * AK.length) | 0] : c.arena, rounds: c.rounds, p: [c.pick[0], N.peer.pick] };
+      N.send(m); this.netStart(m);
+    }
     else if (v === 'fight') { if (c.mode === 'ladder') { this.tw = VS_TOWER.build(this.roster(), c.pick[0].id, VS_TOWER.levels[c.level] ? c.level : 'normal'); VsStats.d().towerRuns++; } this.splash(); this.start(); }
     else if (v === 'rematch') this.start();
     else if (v === 'next' && this.tw) { this.tw.i++; this.splash(); this.start(); }                    // Torre: siguiente rival
@@ -455,22 +464,55 @@ class Versus {
     else if (v === 'stnext' && this.story) this.story.nextLine();
     else if (v === 'stskip' && this.story) this.story.skipTalk();
     else if (v === 'stgo' && this.story) { const n = this.story.next(); if (n) { VsStoryData.d().sel = n; this.start(); } else this.showSelect(); }
-    else if (v === 'reselect') this.showSelect();
+    else if (v === 'reselect' || v === 'lobby') { if (this.net) this.net.live = false; this.showSelect(); }
+    else if (v === 'nethost') this.net.host();
+    else if (v === 'netjoin') { const i = this.ui.sel.querySelector('#netCode'); this.net.join(i ? i.value : ''); }
+    else if (v === 'netleave') { this.net.close(); this.renderSelect(); }
     else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; SFX.play('pause', true); this.mlP = 0; this.renderMoves(); this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
     else if (v === 'mlp') { this.mlP = +a; this.renderMoves(); }
     else if (v === 'resume') { this.paused = false; SFX.play('pause', false); this.ui.pause.classList.remove('on'); }
     else if (v === 'exit') this.close();
   }
+  /* ---------------- En línea (versus/net.js) ---------------- */
+  /** Tarjeta de la sala (lado derecho) mientras no hay rival */
+  lobbyCard() {
+    const N = this.net;
+    if (!N.ready) return '<section class="fp tw onl"><span class="who">En línea</span><h3 style="margin-top:14px">Sin conexión</h3><div class="twi">El modo en línea necesita internet y el servidor del juego. Revisa tu conexión y vuelve a entrar.</div></section>';
+    if (N.st === 'wait') return '<section class="fp tw onl"><span class="who">' + (N.role ? 'Uniéndote…' : 'Tu sala') + '</span><div class="onc">' + N.room + '</div><div class="twi">' + (N.role ? 'Buscando la sala…' : 'Pásale este código a tu amigo. Cuando entre, aparecerá aquí su luchador.') + '</div><div class="vseg"><button data-v="netleave">Salir de la sala</button></div></section>';
+    return '<section class="fp tw onl"><span class="who">En línea</span><h3 style="margin-top:14px">Lucha contra un amigo</h3><div class="twi">Uno crea la sala y le pasa el código al otro. El que la crea elige la arena y las rondas.</div>' +
+      '<div class="vseg"><button data-v="nethost">Crear sala</button></div><div class="onj"><input id="netCode" maxlength="4" placeholder="CÓDIGO" autocomplete="off" aria-label="Código de la sala"><button data-v="netjoin">Unirme</button></div>' +
+      (N.msg ? '<p class="onm" role="status">' + N.msg + '</p>' : '') + '</section>';
+  }
+  /** Franja de estado de la sala (encima de las opciones) */
+  lobbyBar() {
+    const N = this.net; if (!N.peer) return '';
+    return '<div class="onb"><span>Sala <b>' + N.room + '</b> · ' + (N.role ? 'te has unido a la sala de ' : 'conectado con ') + '<b>' + escHtml(N.peer.name) + '</b></span><button data-v="netleave">Salir</button></div>';
+  }
+  /** Empieza un combate en línea con lo que ha fijado el anfitrión (m: semilla, arena, rondas y luchadores; índice 0 = anfitrión) */
+  netStart(m) {
+    const c = this.cfg, N = this.net; if (this.loading) return;
+    N.myPick = c.pick[0]; N.peerReady = false; this.netM = m;
+    c.pick = [m.p[0], m.p[1]]; c.arena = m.arena; c.rounds = m.rounds; c.team = 1;
+    this.splash(); this.start();
+  }
+  /** El rival se ha desconectado en mitad del combate */
+  netLost() { this.netStop('El rival se ha desconectado'); }
+  netDesync() { this.netStop('La partida se ha desincronizado', 'Los dos juegos han dejado de ver lo mismo (suele pasar con navegadores distintos). Volved a la sala y empezad otra.'); }
+  netStop(h2, p) {
+    if (!this.sim) return; this.paused = true; if (this.net) this.net.live = false;
+    this.ui.end.firstChild.innerHTML = '<h2>' + h2 + '</h2><p>' + (p || 'El combate se ha cortado.') + '</p><div class="bt"><button class="go" data-v="lobby">Volver a la sala</button><button data-v="exit">Salir al menú</button></div>';
+    this.ui.end.classList.add('on');
+  }
   /** Pantalla «VS» antes de empezar (contra la CPU, a dos jugadores y en la Torre) */
   splash() {
-    const c = this.cfg; if (this.loading || !['cpu', 'local', 'ladder'].includes(c.mode)) return;
+    const c = this.cfg; if (this.loading || !['cpu', 'local', 'ladder', 'online'].includes(c.mode)) return;
     const p2id = c.mode === 'ladder' ? this.tw && this.tw.foes[this.tw.i] && this.tw.foes[this.tw.i].id : c.pick[1].id; if (!p2id) return;
     const A = c.mode === 'ladder' ? 'La Torre · rival ' + (this.tw.i + 1) + ' de ' + this.tw.foes.length : c.arena === 'azar' ? 'Arena al azar' : VS_ARENAS[c.arena] ? VS_ARENAS[c.arena].name : '';
-    VsSplash.show(this.el, [c.pick[0].id, p2id], c.mode === 'cpu' || c.mode === 'ladder' ? 'CPU' : 'Jugador 2', A);
+    VsSplash.show(this.el, [c.pick[0].id, p2id], c.mode === 'cpu' || c.mode === 'ladder' ? 'CPU' : c.mode === 'online' && this.net && this.net.peer ? escHtml(this.net.peer.name) : 'Jugador 2', A);
   }
   close() {
     if (this.bindOff) this.bindOff();
-    const g = this.g; this.clearFight(); this.sim = null; this.active = false; this.el.classList.remove('on', 'cine'); this.ui.sel.classList.remove('on');
+    if (this.net) this.net.close(); const g = this.g; this.clearFight(); this.sim = null; this.active = false; this.el.classList.remove('on', 'cine'); this.ui.sel.classList.remove('on');
     if (this.cfg.mode === 'story') this.cfg.mode = 'cpu';             // la historia se elige en el menú de libros: al volver al Versus, contra la CPU
     g.ui.el.menu.style.display = ''; g.ui.el.hud.style.display = ''; g.toMenu();
   }
@@ -495,7 +537,7 @@ class Versus {
     });
     // Equipos (como en Z Legends 3): 2 o 3 por bando. Cada miembro con su cadena de formas, sus hojas y sus intros
     if (window.LATE_P && !window.LATE_OK) await Promise.race([window.LATE_P, new Promise((r) => setTimeout(r, 2500))]);   // intros e impact frames (segundo plano, index.html): son opcionales, no se esperan más de 2,5 s
-    const tsz = !sto && !tw && !tuto && c.team > 1 ? c.team : 1;
+    const onl = c.mode === 'online' && this.netM, tsz = !sto && !tw && !tuto && !onl && c.team > 1 ? c.team : 1;
     const teams = picks.map((p, i) => [vsChain(vsCharById(p.id), p.f)].concat(tsz > 1 ? ((c.mates && c.mates[i]) || []).slice(0, tsz - 1).filter((id) => vsCharById(id)).map((id) => vsChain(vsCharById(id), 0)) : []));
     const tSheets = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => vsTexture(d.sheet)))))));
     const tIntros = await Promise.all(teams.map((T) => Promise.all(T.map((ch) => Promise.all(ch.map((d) => FormIntros.has(d.id, d.ix) ? vsTexture(FormIntros.name(d.id, d.ix)) : null))))));   // intro de cada forma (entrada y transformación)
@@ -523,14 +565,14 @@ class Versus {
       const L = []; this.actors.forEach((a, i) => { a.zid = a.chain.map((d) => (/^z_/.test(d.sheet) ? d.sheet.slice(2) : null)); a.zid.forEach((c) => { if (c) { L.push(ZMoves.load(c)); ZSnd.load(c); } }); a.chain.forEach((d) => { const X = window.ZMOVE_X && ZMOVE_X[d.id + '/' + d.form]; if (X) { L.push(ZMoves.load(X[0])); ZSnd.load(X[0]); } }); }); L.push(ZMoves.load('fx')); L.push(ZMoves.load('fxe')); L.push(zeLoad());   // fxe: efectos que crean las técnicas (bola de Hakai, portales...)
       { const z0 = this.actors[0].zid, z1 = this.actors[1].zid; if (z0.some((a) => z1.some((b) => a && b && ZDFL.pair(a, b)))) ZDFL.load().then(() => { for (const n in window.ZDF || {}) if (z0.includes(ZDF[n].w) && z1.includes(ZDF[n].l) || z1.includes(ZDF[n].w) && z0.includes(ZDF[n].l)) ZDFL.sounds(n); }); }   // Dramatic Finish posible: su guion y sus voces
       this.actors.forEach((a) => { a.team[0].zid = a.zid; for (const M of a.team.slice(1)) for (const cz of M.zid) if (cz) { L.push(ZMoves.load(cz)); ZSnd.load(cz); } });   // los compañeros, también
-      await Promise.race([Promise.all(L), new Promise((r) => setTimeout(r, 4000))]);
+      await Promise.race([Promise.all(L), new Promise((r) => setTimeout(r, onl ? 15000 : 4000))]);   // en línea, los dos tienen que tener las mismas técnicas cargadas
       if (tok !== this.stTok) return;
     }
     teams.forEach((T) => T.forEach((ch) => ch.forEach((d) => ImpactArt.load(d.id, d.ix))));          // impact frames (transformación y Ultimate)
     this.ghosts = []; for (let i = 0; i < 14; i++) { const s = new VsSprite(scene, false); s.mesh.visible = false; s.life = 0; s.mesh.renderOrder = 2; this.ghosts.push(s); }
     this.iS = chains.map((ch) => { const z = vsZIntro(ch[0].sheet); return z ? z.len : VS_INTRO_SLOT; }); this.iEnd = this.iS[0] + this.iS[1];   // segundos de entrada de cada uno
     this.el.classList.toggle('team', tsz > 1);
-    this.sim = new VsSim(tsz > 1 ? teams[0] : chains[0], tsz > 1 ? teams[1] : chains[1], { seed: (Math.random() * 1e9) | 0, rounds: train || sto || tsz > 1 ? 1 : c.rounds, noKO: train, noTime: train, intro: train ? 0 : this.iEnd + 2.3, time: sto && SC.goal === 'survive' ? SC.sec : undefined, survive: sto && SC.goal === 'survive' });
+    this.sim = new VsSim(tsz > 1 ? teams[0] : chains[0], tsz > 1 ? teams[1] : chains[1], { seed: onl ? this.netM.seed : (Math.random() * 1e9) | 0, rounds: train || sto || tsz > 1 ? 1 : c.rounds, noKO: train, noTime: train, intro: train ? 0 : this.iEnd + 2.3, time: sto && SC.goal === 'survive' ? SC.sec : undefined, survive: sto && SC.goal === 'survive' });
     this.intro = train ? null : { s: [{}, {}], q: -1 }; this.fin = null; if (this.dfx) { this.dfx.finish(); this.dfx = null; } this.vic = null; this.ui.vq.classList.remove('on'); this.ui.end.classList.remove('win'); this.ids = picks.map((p) => p.id);
     if (this.intro) { this.el.classList.add('cine'); this.ui.ultBox.classList.add('off'); }
     const p1 = new VsMulti([new VsKeyboard(VS_KEYS[0]), new VsGamepad(0)].concat(this.touch ? [this.touch] : []));
@@ -539,6 +581,8 @@ class Versus {
     this.rp = null; this.realSim = null;
     this.rec = !sto && !tuto && !train ? { A: tsz > 1 ? teams[0] : chains[0], B: tsz > 1 ? teams[1] : chains[1], opt: Object.assign({}, this.sim.o), cmds: [], px: [], ko: -1 } : null;
     this.sim.rng = vsRng(this.sim.o.seed);
+    this.localIn = p1;
+    if (onl) { const N = this.net; N.begin(); this.inputs = [{ read: () => N.cmd(0) }, { read: () => N.cmd(1) }]; } else
     this.inputs = [p1, sto ? new VsAI(vsAiMix(SC.lvl)) : tw ? VS_TOWER.ai(tw) : tuto ? new VsTutorDummy() : train ? new VsDummy(c.dummy) : c.mode === 'cpu' ? new VsAI(c.level) : new VsMulti([new VsKeyboard(VS_KEYS[1]), new VsGamepad(1)])];
     this.run = { tr: 0, ult: 0, sup: 0, parry: 0, maxCombo: 0, maxDmg: 0 };       // lo que hace el jugador 1 en este combate (estadísticas)
     this.trn = train && !tuto ? { cmb: 0, dmg: 0, max: 0 } : null; this.sfx2 = c.mode === 'local' ? '' : sto ? ' · HISTORIA' : tuto ? ' · TUTORIAL' : train ? ' · PRÁCTICA' : ' · CPU'; this.shownT = null;
@@ -556,6 +600,7 @@ class Versus {
     SFX.music('vs', { ids: defs.map((d) => /^z_/.test(d.sheet || '') ? d.sheet.slice(2) : d.id), torre: c.mode === 'ladder', key: defs.map((d) => d.sheet).join() + (c.mode === 'ladder' && this.tw ? this.tw.i : '') });   // música del combate (la del luchador si tiene tema propio, localaudio.js)
     if (this.story) this.story.begin();                                 // diálogo de antes del combate
     VsSplash.hide();
+    if (onl) this.net.loaded();                                          // en línea: listo; empieza cuando el rival también lo esté
   }
   /** Capítulo elegido en el menú de la historia ([saga, capítulo]) */
   /** Va al menú de libros de la historia (menú principal), con la saga del capítulo elegido abierta */
@@ -596,16 +641,22 @@ class Versus {
       while (this.acc >= VS_DT) {                                         // paso fijo: la lógica no depende de los FPS
         this.acc -= VS_DT; for (let i = 0; i < 2; i++) { const f = sim.f[i], p = this.prev[i]; p.x = f.x; p.y = f.y; p.z = f.z; }
         if (this.rp) {                                                     // repetición: órdenes grabadas; cualquier botón del jugador 1 la salta
-          const q = this.rp.rec.cmds[this.rp.i++] || [VS_NOCMD, VS_NOCMD, 0], k = this.inputs[0].read(this.realSim, 0);
+          const q = this.rp.rec.cmds[this.rp.i++] || [VS_NOCMD, VS_NOCMD, 0], k = (this.localIn || this.inputs[0]).read(this.realSim, 0);
           if (q[2]) sim.pt = this.iEnd; vsStep(sim, q[0], q[1]);
           for (const e of sim.ev) this.onEvent(e); sim.ev.length = 0; this.simFx();
           if (this.rp.i >= this.rp.end || (k && (k.b & (VB.ATK | VB.DASH)) && this.rp.i > this.rp.i0 + 20)) { this.endReplay(); break; }
           continue;
         }
+        const N = this.net && this.net.live ? this.net : null;
+        if (N) {                                                           // en línea: solo se avanza con los botones de los dos
+          if (!N.go || !N.can()) { N.flush(); N.wait += VS_DT; this.acc = Math.min(this.acc, VS_DT); if (N.wait > (N.go ? 10 : 30)) N.lost(); break; }   // 10 s sin noticias del rival: se da por perdida la conexión
+          N.wait = 0; N.push(this.localIn.read(sim, N.side));
+        }
         const c0 = this.inputs[0].read(sim, 0); let skip = 0;
         if (this.intro && sim.phase === 'intro' && sim.pt > 0.4 && sim.pt < this.iEnd && c0 && (c0.b & (VB.ATK | VB.HEAVY | VB.KI | VB.DASH))) { sim.pt = this.iEnd; skip = 1; }   // cualquier botón de ataque salta las entradas
         const c1 = this.inputs[1].read(sim, 1);
         vsStep(sim, c0, c1);
+        if (N) N.after(sim);
         if (this.rec) { this.rec.cmds.push([vsCmdCopy(c0), vsCmdCopy(c1), skip]); this.rec.px.push(sim.f[0].x, sim.f[1].x, sim.f[0].hp, sim.f[1].hp); }
         for (const e of sim.ev) this.onEvent(e); sim.ev.length = 0;
         if (this.tuto) this.tuto.step();                                   // tutorial: ayudas y comprobación de la lección
@@ -619,6 +670,7 @@ class Versus {
       }
       this.draw(dt, rawDt);
     }
+    if (this.net) { const w = this.net.live && this.net.wait > 0.5; if (w !== this.netW) { this.netW = w; this.el.classList.toggle('netw', w); } }   // en línea: «esperando al rival»
     const cam = this.cam.cam, cv = r.domElement, asp = cv.width / Math.max(1, cv.height);
     if (Math.abs(cam.aspect - asp) > 0.001) { cam.aspect = asp; cam.updateProjectionMatrix(); }
     if (this.post) { const u = this.post.uC; u.uBlur.value = this.blur; u.uChroma.value = this.chroma; u.uFlash.value = this.flash; u.uSat.value = this.slow > 0 ? 0.55 : 1; u.uLines.value = this.lines; u.uLT.value = performance.now() / 55; u.uBloom.value = sim.tr ? 0.32 : sim.clash ? 0.26 : 0.5 + this.arena.dim * 0.2; this.post.render(this.scene, cam); }
@@ -1032,7 +1084,7 @@ class Versus {
     this.scale = 1; this.slow = 0; this.el.classList.remove('rpl'); this.finish(w);
   }
   finish(w) {
-    const d = this.actors[w].def, c = this.cfg, sim = this.sim, tw = c.mode === 'ladder' ? this.tw : null, win = w === 0, S = VsStats.d(), N = VS_TOWER.n;
+    const d = this.actors[w].def, c = this.cfg, sim = this.sim, tw = c.mode === 'ladder' ? this.tw : null, win = c.mode === 'online' && this.net ? w === this.net.side : w === 0, S = VsStats.d(), N = VS_TOWER.n;
     VsStats.fight(this.ids[0], win, win && sim.f[1].wins === 0, Math.round(sim.tick / 60), this.run, c.mode === 'local');
     let h2 = '¡GANA ' + d.name + '!', p = (win ? 'Jugador 1' : c.mode === 'local' ? 'Jugador 2' : 'CPU') + ' · ' + sim.f[0].wins + ' - ' + sim.f[1].wins, btn = [['rematch', 'Revancha'], ['reselect', 'Cambiar luchadores'], ['exit', 'Salir al menú']];
     if (tw) {                                                           // Torre: premio por victoria, siguiente rival o fin
@@ -1050,6 +1102,10 @@ class Versus {
       const R = this.story.result(w), nx = this.story.next(); h2 = R.h2; p = R.p;
       btn = R.win ? (nx ? [['stgo', 'Siguiente capítulo'], ['rematch', 'Repetir'], ['reselect', 'Volver a la historia']] : [['reselect', 'Volver a la historia'], ['exit', 'Salir al menú']]) : [['rematch', 'Reintentar'], ['reselect', 'Volver a la historia']];
       const post = R.win && this.story.C.post; if (post && post.length) quote = post.map(([who, t]) => (who === 'n' ? '' : this.actors[who].def.name + ': ') + t).join(' ');
+    }
+    if (c.mode === 'online' && this.net) {                                // en línea: el ganador por su nombre y vuelta a la sala
+      const N = this.net, mine = w === N.side; N.live = false;
+      h2 = mine ? '¡HAS GANADO!' : '¡GANA ' + escHtml(N.peer ? N.peer.name : 'EL RIVAL') + '!'; p = d.name + ' · ' + sim.f[N.side].wins + ' - ' + sim.f[1 - N.side].wins; btn = [['lobby', 'Volver a la sala'], ['exit', 'Salir al menú']];
     }
     if (VsStats.newMast && VsStats.newMast.length) p += '<br>' + VsStats.newMast.map((m) => m.icon + ' Maestría: <b>' + m.name + '</b>').join(' · ') + ' (cóbrala en el Rastreador)';
     // Pantalla de victoria: la cámara rodea al ganador, que suelta su frase (distinta según a quién haya vencido)
