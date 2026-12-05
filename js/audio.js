@@ -8,6 +8,7 @@
 
 /* Tiempo mínimo entre dos sonidos iguales (evita saturar con cientos de impactos) */
 const SFX_GAP = { hit: 0.045, ki: 0.06, xp: 0.05, zap: 0.07, crit: 0.12, boom: 0.08, hurt: 0.15, heal: 0.1, slash: 0.1, pulse: 0.1, coin: 0.06, block: 0.08, warn: 0.25, tp: 0.1, hover: 0.045, click: 0.06, flip: 0.05, banner: 0.3, pause: 0.15 };
+const SFX_MINOR = new Set(['hit', 'xp', 'ki', 'zap', 'coin', 'hover', 'slash', 'block', 'heal']);
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);         // número MIDI -> Hz
 
 class SoundEngine {
@@ -58,6 +59,7 @@ class SoundEngine {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(out || this.sfxG);
     o.start(t); o.stop(t + dur + 0.02);
+    if (!out) { this.voices = (this.voices || 0) + 1; o.onended = () => { this.voices--; }; }   // solo cuentan los efectos (la música va por otra salida)
     return o;
   }
   /** Ruido filtrado (golpes, explosiones, viento) */
@@ -71,6 +73,7 @@ class SoundEngine {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f); f.connect(g); g.connect(out || this.sfxG);
     s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+    if (!out) { this.voices = (this.voices || 0) + 1; s.onended = () => { this.voices--; }; }
   }
 
   /* ---------- Efectos ---------- */
@@ -78,6 +81,9 @@ class SoundEngine {
     if (!this.ok()) return;
     const t = this.ctx.currentTime, gap = SFX_GAP[name] || 0.02;
     if (t - (this.last[name] || 0) < gap) return;
+    // Con la horda llena pueden sonar decenas de golpes a la vez: por encima de 40 voces se saltan los sonidos menores
+    // (cada voz son 2-3 nodos de audio; crearlos de más satura el móvil y no se distinguen unos de otros)
+    if ((this.voices || 0) > 40 && SFX_MINOR.has(name)) return;
     this.last[name] = t;
     const fn = this['s_' + name];
     // Cada repetición suena un poco distinta (±6% de tono): cien impactos seguidos ya no suenan a «ametralladora»
