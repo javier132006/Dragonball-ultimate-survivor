@@ -2220,15 +2220,11 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 @media (max-height:520px){#menuNav .back{height:38px;padding:2px 20px 0 24px!important}#menuNav .back::before{border-width:19px 24px}#menuNav .seg.nav .tab{padding:6px 20px 8px!important}#menuNav .seg.nav .tab{min-height:32px}#menuNav .seg.nav .tab::before{border-width:16px 32px}
   #menu .item:not(.info){border-width:10px 12px!important}}
 
-/* ---------- Cortinilla entre pantallas del menú ---------- */
-#wipe{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;overflow:hidden}
-#wipe.go{display:block}
-#wipe i{position:absolute;top:-20%;bottom:-20%;left:0;width:150vw;transform:skewX(-18deg) translateX(110vw);
-  background:url(../ui/speedl.png?v=1ac4d16c) center/auto 60% repeat-x,linear-gradient(90deg,#ff7a18 0 14px,#12141f 14px calc(100% - 14px),#ffd43b calc(100% - 14px));
-  box-shadow:0 0 0 4px #000;animation:wipe .55s cubic-bezier(.6,0,.3,1) forwards}
-@keyframes wipe{0%{transform:skewX(-18deg) translateX(110vw)}45%,55%{transform:skewX(-18deg) translateX(-25vw)}100%{transform:skewX(-18deg) translateX(-170vw)}}
-#menu.wp>*{animation:wpIn .55s both}@keyframes wpIn{0%,46%{opacity:0}54%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){#wipe{display:none!important}#menu.wp>*{animation:none}}
+/* ---------- Cambio entre pantallas del menú: la pantalla nueva aparece con un fundido corto y sube un poco ---------- */
+#menu.wp>*{animation:wpIn .26s cubic-bezier(.2,.7,.3,1) both}
+#menu.wp>#menuNav{animation-duration:.2s}
+@keyframes wpIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#menu.wp>*{animation:none}}
 
 /* ---------- Récords · Tus partidas ---------- */
 .lgw{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0;overflow-y:auto;align-items:start}

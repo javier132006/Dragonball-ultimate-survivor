@@ -29,6 +29,9 @@ class WorldMap {
     this.root = root; this.cv = root.querySelector('.wmc'); this.ctx = this.cv.getContext('2d');
     this.layout();
     window.addEventListener('resize', this.onResize);
+    // Al volver de otra pantalla (p. ej. elegir guerrero) el contenedor puede medir aún lo de la pantalla anterior:
+    // se vuelve a colocar todo en cuanto cambia su tamaño de verdad
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(() => { if (this.root && (this.root.clientWidth !== this.W || this.root.clientHeight !== this.H)) this.layout(); }); this.ro.observe(root); }
     // Pasar el ratón (o el foco del teclado) por una tarjeta ilumina su lugar y la ruta hasta él
     this.hover = null; this.hv = 0;
     const hov = (e) => { const el = e.target.closest && e.target.closest('.wpin'); this.hover = el ? el.dataset.place : null; };
@@ -47,10 +50,11 @@ class WorldMap {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0; this.root = null; this.busy = false;
     window.removeEventListener('resize', this.onResize);
+    if (this.ro) { this.ro.disconnect(); this.ro = null; }
   }
   /** Zona útil (sin la barra de arriba ni la de abajo) y posición en píxeles de cada lugar */
   layout() {
-    const W = this.root.clientWidth || innerWidth, H = this.root.clientHeight || innerHeight, small = H < 520; this.small = small;
+    const W = this.root.clientWidth > 200 ? this.root.clientWidth : innerWidth, H = this.root.clientHeight > 200 ? this.root.clientHeight : innerHeight, small = H < 520; this.small = small;
     this.W = W; this.H = H; this.dpr = Math.min(2, window.devicePixelRatio || 1) * (small ? 1 : 1);
     this.top = small ? 50 : Math.round(H * 0.085); this.bot = small ? 74 : Math.round(H * 0.15);   // hueco de la barra de arriba y de la de abajo
     this.k = Math.min(W / 1500, H / 820);                              // escala de los dibujos
