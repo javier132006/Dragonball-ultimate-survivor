@@ -2228,6 +2228,22 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #mm{border-radius:50%!important}
 #mmWrap::after{content:'';position:absolute;left:-9%;top:-8%;width:118%;height:116%;background:url(assets/ui/mk_ring.png?v=533737ff) center/100% 100% no-repeat;pointer-events:none}
 .mmLbl{top:auto;bottom:-14px;z-index:2}
+
+/* ---------- Menús con los mismos sprites que la pausa (assets/ui): botón «Mapa/Volver», pestañas, recuadros y botones de compra ---------- */
+#menuNav .back{position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:4px 30px 2px 34px!important;height:50px;color:#fff!important}
+#menuNav .back::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:25px 34px;border-image:url(assets/ui/btn.png?v=c10dd896) 31 44 fill}
+#menuNav .back:hover::before{border-image:url(assets/ui/btn_on.png?v=7f1f0f4a) 34 44 fill}#menuNav .back:hover{color:#2a1800!important}
+#menuNav .bnr{min-width:min(250px,24vw)}#menuNav .bnr:has(~.seg.nav)>span{display:none}#menuNav .seg.nav{flex-shrink:1;min-width:0}#menuNav .seg.nav{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;gap:0;padding:0}
+#menuNav .seg.nav .tab{position:relative;isolation:isolate;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:0!important;min-height:46px;padding:4px 26px 6px!important;margin:0 -4px;font-size:15px!important;white-space:nowrap;color:#c8d2ec!important;text-shadow:1px 1px 0 #000}
+#menuNav .seg.nav .tab::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:23px 44px;border-image:url(assets/ui/tab.png?v=9bbbc085) 21 44 fill}
+#menuNav .seg.nav .tab.on{color:#2a1800!important;text-shadow:none}#menuNav .seg.nav .tab.on::before{border-image:url(assets/ui/tab_on.png?v=2a86b6e2) 21 44 fill}
+#menuNav .seg.nav .tab:hover:not(.on){color:#fff!important}
+#menu .item:not(.info){border:0!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-width:16px 20px!important;border-image:url(assets/ui/panel.png?v=eb598bd8) 46 80 46 90 fill!important;background:none!important;padding:2px 6px!important}
+#menu .buy:not(:disabled){position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;color:#2a1800!important;text-shadow:none!important}
+#menu .buy:not(:disabled)::after{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:20px 28px;border-image:url(assets/ui/btn_on.png?v=7f1f0f4a) 34 44 fill}
+#menu .buy:not(:disabled):active::after{border-image:url(assets/ui/btn_dn.png?v=fc523a4c) 32 46 fill}#menu .buy:not(:disabled):active{color:#fff!important}
+@media (max-height:520px){#menuNav .back{height:38px;padding:2px 20px 0 24px!important}#menuNav .back::before{border-width:19px 24px}#menuNav .seg.nav .tab{padding:6px 20px 8px!important}#menuNav .seg.nav .tab{min-height:32px}#menuNav .seg.nav .tab::before{border-width:16px 32px}
+  #menu .item:not(.info){border-width:10px 12px!important}}
 </style>
 </head>
 <body>
