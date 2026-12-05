@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'dbae523b';
+  window.V = '63068447';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=dbae523b"></script>
+<script src="js/assetver.js?v=63068447"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2244,6 +2244,16 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #menu .buy:not(:disabled):active::after{border-image:url(assets/ui/btn_dn.png?v=fc523a4c) 32 46 fill}#menu .buy:not(:disabled):active{color:#fff!important}
 @media (max-height:520px){#menuNav .back{height:38px;padding:2px 20px 0 24px!important}#menuNav .back::before{border-width:19px 24px}#menuNav .seg.nav .tab{padding:6px 20px 8px!important}#menuNav .seg.nav .tab{min-height:32px}#menuNav .seg.nav .tab::before{border-width:16px 32px}
   #menu .item:not(.info){border-width:10px 12px!important}}
+
+/* ---------- Cortinilla entre pantallas del menú ---------- */
+#wipe{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;overflow:hidden}
+#wipe.go{display:block}
+#wipe i{position:absolute;top:-20%;bottom:-20%;left:0;width:150vw;transform:skewX(-18deg) translateX(110vw);
+  background:url(assets/ui/speedl.png?v=1ac4d16c) center/auto 60% repeat-x,linear-gradient(90deg,#ff7a18 0 14px,#12141f 14px calc(100% - 14px),#ffd43b calc(100% - 14px));
+  box-shadow:0 0 0 4px #000;animation:wipe .55s cubic-bezier(.6,0,.3,1) forwards}
+@keyframes wipe{0%{transform:skewX(-18deg) translateX(110vw)}45%,55%{transform:skewX(-18deg) translateX(-25vw)}100%{transform:skewX(-18deg) translateX(-170vw)}}
+#menu.wp>*{animation:wpIn .55s both}@keyframes wpIn{0%,46%{opacity:0}54%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){#wipe{display:none!important}#menu.wp>*{animation:none}}
 </style>
 </head>
 <body>

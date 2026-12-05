@@ -502,8 +502,18 @@ class UIManager {
   }
 
   /** Cada pantalla rellena this.hdr = { t: título, s: subtítulo, c: color de la cabecera, tabs: pestañas } y su cuerpo */
+  /** Cortinilla al cambiar de pantalla del menú: una franja inclinada con líneas de velocidad que barre de derecha a izquierda */
+  wipe() {
+    let w = document.getElementById('wipe');
+    if (!w) { w = document.createElement('div'); w.id = 'wipe'; w.innerHTML = '<i></i>'; document.body.appendChild(w); }
+    const m = this.el.menu;                                               // la pantalla nueva aparece cuando la franja la tapa
+    w.classList.remove('go'); m.classList.remove('wp'); void w.offsetWidth; w.classList.add('go'); m.classList.add('wp');
+    clearTimeout(this._wpT); this._wpT = setTimeout(() => { w.classList.remove('go'); m.classList.remove('wp'); }, 600);
+  }
   renderMenu() {
     const e = this.el, s = this.screen;
+    if (this._lastScr !== undefined && this._lastScr !== s && e.menu.style.display !== 'none') this.wipe();
+    this._lastScr = s;
     e.zeniMenu.textContent = Save.d.zeni.toLocaleString('es-ES');
     e.cryMenu.textContent = (Save.d.crystals || 0).toLocaleString('es-ES');
     e.menu.classList.toggle('ishome', s === 'home');
