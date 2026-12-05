@@ -1150,8 +1150,9 @@ class UIManager {
     let days = '';
     for (let i = 1; i <= 7; i++) days += '<span class="' + (i < r.streak ? 'on' : i === r.streak ? 'now' : '') + '"><b>' + i + '</b>+' + (100 + 50 * (i - 1)) + '</span>';
     this.el.modal.innerHTML = '<div class="mbox"><small>RECOMPENSA DIARIA</small><h2>¡DÍA ' + r.streak + ' DE RACHA!</h2><div class="streak">' + days + '</div><div class="reward">+' + r.reward + ' MONEDAS</div><button data-login>COBRAR</button></div>';
-    this.el.modal.classList.add('show');
+    this.el.modal.classList.add('show'); this.focusModal();
   }
+  focusModal() { setTimeout(() => { const b = this.el.modal.querySelector('button'); if (b) b.focus({ preventScroll: true }); }, 50); }
   hideModal() {
     this.el.modal.classList.remove('show');
     if (this.cloudPending) { const c = this.cloudPending; this.cloudPending = null; this.cloudAsk(c); }          // la pregunta de la nube esperaba su turno
@@ -1165,7 +1166,7 @@ class UIManager {
       '<button class="abtn' + (k === 'cloud' ? '' : ' alt') + '" data-cloud="' + k + '">' + (k === 'cloud' ? 'Usar la de la nube' : 'Quedarme con esta') + '</button></div>';
     this.el.modal.innerHTML = '<div class="mbox cld"><small>GUARDADO EN LA NUBE</small><h2>¿Con qué partida sigues?</h2><p class="dim">Tu cuenta tiene una partida distinta a la de este dispositivo. La que no elijas se sustituye.</p>' +
       '<div class="cldr">' + col('En la nube', A, 'cloud', newer) + col('En este dispositivo', B, 'here', !newer) + '</div></div>';
-    this.el.modal.classList.add('show');
+    this.el.modal.classList.add('show'); this.focusModal();
   }
   showExit(on) { this.el.exit.classList[on ? 'add' : 'remove']('show'); }
 }
