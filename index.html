@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'b02c1805';
+  window.V = 'ffe48bd3';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=b02c1805"></script>
+<script src="js/assetver.js?v=ffe48bd3"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2222,6 +2222,12 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #toast.b-dg::after{content:'';position:absolute;left:calc(var(--bw)*-2.6 - 44px);top:50%;width:64px;height:60px;transform:translateY(-50%) rotate(-10deg);background:url(assets/ui/excl_r.png?v=ce62a0b0) center/contain no-repeat}
 @media (max-height:520px),(max-width:700px){#toast{--bw:16px}#toast.b-dg::after{width:40px;height:38px;left:calc(var(--bw)*-2.6 - 14px)}}
 @media (prefers-reduced-motion:reduce){#toast.go::before{animation:none}}
+
+/* ---------- Radar redondo con marco de sprite (assets/ui/mk_ring.png); los marcadores se dibujan en el canvas ---------- */
+#mmWrap{padding:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important}
+#mm{border-radius:50%!important}
+#mmWrap::after{content:'';position:absolute;left:-9%;top:-8%;width:118%;height:116%;background:url(assets/ui/mk_ring.png?v=533737ff) center/100% 100% no-repeat;pointer-events:none}
+.mmLbl{top:auto;bottom:-14px;z-index:2}
 </style>
 </head>
 <body>

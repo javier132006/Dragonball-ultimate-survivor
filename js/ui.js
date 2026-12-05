@@ -287,6 +287,15 @@ class UIManager {
 
   /** Radar local: zona de unos 50 m alrededor del jugador, girado con la cámara (arriba = hacia donde miras).
       Muestra enemigos, cápsulas, semillas, esferas, puntos de interés, disparos y avisos; lo lejano se marca en el borde */
+  /** Icono de marcador (assets/ui/mk.png, casillas de 64 px): 0 altar, 1 sala del tiempo, 2 templo, 3 Bulma, 4 Roshi, 5 gachapón,
+      6 esfera, 7 grieta, 8 jefe, 9 rival, 10 aliado, 11 cápsula, 12 jugador, 13 norte, 14 flecha de borde. rot = giro en radianes */
+  mkIco(g, i, x, y, sz, rot) {
+    const im = this.mkImg || (this.mkImg = Object.assign(new Image(), { src: 'assets/ui/mk.png' }));
+    if (!im.complete || !im.naturalWidth) return false;
+    if (rot) { g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, i * 64, 0, 64, 64, -sz / 2, -sz / 2, sz, sz); g.restore(); }
+    else g.drawImage(im, i * 64, 0, 64, 64, x - sz / 2, y - sz / 2, sz, sz);
+    return true;
+  }
   drawMinimap(game, bossIdx) {
     const g = this.mmCtx;
     if (!g) return;
@@ -312,12 +321,16 @@ class UIManager {
     g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1;
     for (const r of [15, 30]) { g.beginPath(); g.arc(C, C, r * S, 0, 6.2832); g.stroke(); }
     const pos = (x, z) => { const dx = x - px, dz = z - pz; this._mx = C + (dx * c - dz * s) * S; this._my = C + (dx * s + dz * c) * S; return Math.abs(dx) < lim && Math.abs(dz) < lim; };
-    const inBox = () => this._mx > 2 && this._mx < N - 2 && this._my > 2 && this._my < N - 2;
+    const inBox = () => Math.hypot(this._mx - C, this._my - C) < C - 34;   // el radar es redondo
     const dot = (x, z, sz, col) => { if (pos(x, z) && inBox()) { g.fillStyle = col; g.fillRect(this._mx - sz / 2, this._my - sz / 2, sz, sz); } };
     // Lleva al borde del radar lo que está fuera (jefes, grietas, esferas y puntos de interés)
-    const edge = (x, z, col, label, size) => {
-      const dx = x - px, dz = z - pz, sx = (dx * c - dz * s) * S, sy = (dx * s + dz * c) * S, m = C - 9, f = Math.max(Math.abs(sx), Math.abs(sy)) / m;
+    const edge = (x, z, col, label, size, ic) => {
+      const dx = x - px, dz = z - pz, sx = (dx * c - dz * s) * S, sy = (dx * s + dz * c) * S, m = C - (ic !== undefined ? 56 : 9), f = Math.hypot(sx, sy) / m;
       const ex = C + (f > 1 ? sx / f : sx), ey = C + (f > 1 ? sy / f : sy);
+      if (ic !== undefined && this.mkIco(g, ic, ex, ey, (size || 6) * 5.2)) {   // icono de sprite; fuera de alcance, con una flecha hacia fuera
+        if (f > 1) { const a = Math.atan2(sy, sx); this.mkIco(g, 14, ex + Math.cos(a) * size * 2.9, ey + Math.sin(a) * size * 2.9, size * 1.9, a); }
+        return;
+      }
       g.fillStyle = col; g.strokeStyle = '#000'; g.lineWidth = 1.5;
       g.beginPath(); g.arc(ex, ey, size || 6, 0, 6.2832); g.fill(); g.stroke();
       if (label) { g.fillStyle = '#000'; g.font = 'bold ' + Math.round((size || 6) * 1.4) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, ex, ey + 0.5); }
@@ -336,23 +349,28 @@ class UIManager {
     for (const sh of game.shots.s) if (sh.on) dot(sh.x, sh.z, 3, '#ff4070');
     for (const m of game.shots.marks) if (m.on && pos(m.x, m.z)) { g.strokeStyle = '#ff3050'; g.lineWidth = 2; g.beginPath(); g.arc(this._mx, this._my, m.r * S, 0, 6.2832); g.stroke(); }
     // Compañeros
-    for (const a of game.allies.list) dot(a.x, a.z, 7, '#7fe07a');
+    for (const a of game.allies.list) if (!(pos(a.x, a.z) && inBox() && this.mkIco(g, 10, this._mx, this._my, 22))) dot(a.x, a.z, 7, '#7fe07a');
     // Puntos de interés (se ven también en el borde si están lejos)
     const PC = { boss: '#ff3050', time: '#6fd0ff', temple: '#5be07a', merchant: '#ffd24a', swapper: '#ff9a3a', gacha: '#ff7a1a' }, PL = { boss: '!', time: '⧗', temple: '▲', merchant: 'B', swapper: 'R', gacha: '★' };
+    const PI = { boss: 0, time: 1, temple: 2, merchant: 3, swapper: 4, gacha: 5 };
     for (const q of game.points.list) {
       if (q.used && !POI_REUSE.has(q.type)) continue;
-      edge(q.x, q.z, PC[q.type], PL[q.type], 7);
+      edge(q.x, q.z, PC[q.type], PL[q.type], 7, PI[q.type]);
     }
-    for (let i = 0; i < 7; i++) if (!pk.got[i] && (p.ballSight || Math.hypot(pk.bx[i] - p.x, pk.bz[i] - p.z) < BALL_SEE)) edge(pk.bx[i], pk.bz[i], '#ffb030', '★', 6);   // esferas: solo de cerca
-    for (const r of game.points.rifts) edge(r.x, r.z, '#' + r.col.toString(16).padStart(6, '0'), '◎', 8 + Math.sin(t * 6));
+    for (let i = 0; i < 7; i++) if (!pk.got[i] && (p.ballSight || Math.hypot(pk.bx[i] - p.x, pk.bz[i] - p.z) < BALL_SEE)) edge(pk.bx[i], pk.bz[i], '#ffb030', '★', 6, 6);   // esferas: solo de cerca
+    for (const r of game.points.rifts) edge(r.x, r.z, '#' + r.col.toString(16).padStart(6, '0'), '◎', 8 + Math.sin(t * 6), 7);
     const ri = game.rivalUid ? h.indexOfUid(game.rivalUid) : -1;
-    if (ri >= 0) edge(h.x[ri], h.z[ri], '#ff9a00', '⚔', 7);
-    if (bossIdx >= 0) edge(h.x[bossIdx], h.z[bossIdx], '#ff2050', '☠', 9 + Math.sin(t * 8) * 1.5);
+    if (ri >= 0) edge(h.x[ri], h.z[ri], '#ff9a00', '⚔', 7, 9);
+    if (bossIdx >= 0) edge(h.x[bossIdx], h.z[bossIdx], '#ff2050', '☠', 9 + Math.sin(t * 8) * 1.5, 8);
     // Jugador (flecha hacia arriba = hacia donde mira la cámara) y norte
-    g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(C, C - 9); g.lineTo(C + 7, C + 7); g.lineTo(C, C + 3); g.lineTo(C - 7, C + 7); g.closePath(); g.stroke(); g.fill();
-    g.fillStyle = '#ff5a5a'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('N', C + s * (C - 12), C - c * (C - 12));
+    if (!this.mkIco(g, 12, C, C, 30)) {
+      g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(C, C - 9); g.lineTo(C + 7, C + 7); g.lineTo(C, C + 3); g.lineTo(C - 7, C + 7); g.closePath(); g.stroke(); g.fill();
+    }
+    if (!this.mkIco(g, 13, C + s * (C - 62), C - c * (C - 62), 30)) {
+      g.fillStyle = '#ff5a5a'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('N', C + s * (C - 12), C - c * (C - 12));
+    }
   }
 
   /** Dibuja el mapa (minimapa o mapa grande): cápsulas (normal/dorada/maldita), santuarios, comerciantes, altar, grieta y jefe */
@@ -370,6 +388,13 @@ class UIManager {
       const used = o.used && !POI_REUSE.has(o.type), s = 5 * k, c = used ? '#667' : PC[o.type];
       g.fillStyle = c; g.strokeStyle = '#000'; g.lineWidth = 1;
       const cx = X(o.x), cy = X(o.z);
+      const PIc = { boss: 0, time: 1, temple: 2, merchant: 3, swapper: 4, gacha: 5 }[o.type];
+      if (PIc !== undefined && (g.globalAlpha = used ? 0.4 : 1) && this.mkIco(g, PIc, cx, cy, 11 * k + 4)) {
+        g.globalAlpha = 1;
+        if (big) { g.fillStyle = '#fff'; g.font = '800 12px "Baloo 2",sans-serif'; g.fillText(o.type === 'merchant' ? 'BULMA' : o.type === 'swapper' ? 'ROSHI' : o.type === 'gacha' ? 'GACHAPÓN' : o.type === 'boss' ? 'ALTAR' : o.type === 'time' ? 'TIEMPO' : 'TEMPLO', cx + 7 * k + 4, cy + 4); }
+        continue;
+      }
+      g.globalAlpha = 1;
       g.beginPath();
       if (o.type === 'boss') { g.moveTo(cx, cy - s); g.lineTo(cx + s, cy); g.lineTo(cx, cy + s); g.lineTo(cx - s, cy); g.closePath(); }
       else if (o.type === 'time') g.arc(cx, cy, s * 0.8, 0, 6.3);
@@ -380,13 +405,15 @@ class UIManager {
     }
     for (const r of game.points.rifts) {
       const pulse = 5 * k + Math.sin(t * 6) * 2;
+      if (this.mkIco(g, 7, X(r.x), X(r.z), pulse * 2.6 + 4)) { if (big) { g.fillStyle = '#fff'; g.font = '800 13px "Baloo 2",sans-serif'; g.fillText('GRIETA · ' + STAGES[r.to].name, X(r.x) + pulse + 6, X(r.z) + 3); } continue; }
       g.fillStyle = '#' + r.col.toString(16).padStart(6, '0'); g.strokeStyle = '#fff'; g.beginPath(); g.arc(X(r.x), X(r.z), pulse, 0, 6.3); g.fill(); g.stroke();
       if (big) { g.fillStyle = '#fff'; g.font = '800 13px "Baloo 2",sans-serif'; g.fillText('GRIETA · ' + STAGES[r.to].name, X(r.x) + pulse + 3, X(r.z) + 3); }
     }
-    if (bossIdx >= 0) sq(game.horde.x[bossIdx], game.horde.z[bossIdx], 7 * k, '#ff3050');
+    if (bossIdx >= 0 && !this.mkIco(g, 8, X(game.horde.x[bossIdx]), X(game.horde.z[bossIdx]), 13 * k + 4)) sq(game.horde.x[bossIdx], game.horde.z[bossIdx], 7 * k, '#ff3050');
     const ri = game.rivalUid ? game.horde.indexOfUid(game.rivalUid) : -1;
-    if (ri >= 0) sq(game.horde.x[ri], game.horde.z[ri], 6 * k, '#ff9a00');
-    for (const a of game.allies.list) sq(a.x, a.z, 4 * k, '#7fe07a');
+    if (ri >= 0 && !this.mkIco(g, 9, X(game.horde.x[ri]), X(game.horde.z[ri]), 11 * k + 4)) sq(game.horde.x[ri], game.horde.z[ri], 6 * k, '#ff9a00');
+    for (const a of game.allies.list) if (!this.mkIco(g, 10, X(a.x), X(a.z), 9 * k + 3)) sq(a.x, a.z, 4 * k, '#7fe07a');
+    if (this.mkIco(g, 12, X(p.x), X(p.z), 13 * k + 4, -game.camYaw)) return;   // flecha del jugador girada hacia donde mira
     sq(p.x, p.z, 5 * k, '#fff');
     g.strokeStyle = '#35e0ff'; g.beginPath(); g.moveTo(X(p.x), X(p.z)); g.lineTo(X(p.x) - Math.sin(game.camYaw) * 12 * k, X(p.z) - Math.cos(game.camYaw) * 12 * k); g.stroke();
   }
