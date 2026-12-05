@@ -1584,6 +1584,12 @@ class Game {
     const prevTop = Save.d.rank.length ? Save.d.rank[0].score : 0;
     Save.d.rank.push({ score, ch: id, kills: this.kills, level: p.level, time: Math.floor(this.time), step: this.step + 1, win: !!win, daily: this.daily, date: todayStr(), diff: d.id });
     Save.d.rank.sort((a, b) => b.score - a.score); Save.d.rank.length = Math.min(Save.d.rank.length, 15);
+    // Diario de partidas (las 80 últimas) para la pestaña «Tus partidas» de Récords: dónde caes, con qué rango y con qué objetos
+    { const bi = this.bossUid ? this.horde.indexOfUid(this.bossUid) : -1, R = runRank({ step: this.step, win: !!win, level: p.level, kills: this.kills, time: this.time, diff: d.id });
+      const L = Save.d.runLog || (Save.d.runLog = []);
+      L.unshift({ date: todayStr(), ch: id, diff: d.id, step: this.step + 1, stage: this.stage.name, win: !!win, time: Math.floor(this.time), level: p.level, kills: this.kills,
+        g: Math.round(R.g * 100), boss: !win && bi >= 0, items: Object.keys(p.items).slice(0, 20) });
+      L.length = Math.min(L.length, 80); }
     let dayBonus = 0;
     if (this.daily) {
       const t = todayStr(), D = Save.d.day && Save.d.day.date === t ? Save.d.day : { date: t, best: 0, tries: 0, done: false };

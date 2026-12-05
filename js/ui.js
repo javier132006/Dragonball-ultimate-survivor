@@ -974,9 +974,10 @@ class UIManager {
 
   /* ---------- Récords: ranking local y desafíos diarios ---------- */
   renderRecords() {
-    this.hdr = { t: 'Récords', s: 'Tus mejores partidas y el ranking mundial', c: 'c-yel', tabs: this.segTabs([['all', 'Mejores partidas'], ['daily', 'Desafío diario'], ['online', 'Ranking mundial']], this.rtab, 'rtab') };
+    this.hdr = { t: 'Récords', s: 'Tus mejores partidas y el ranking mundial', c: 'c-yel', tabs: this.segTabs([['all', 'Mejores'], ['log', 'Tus partidas'], ['daily', 'Diario'], ['online', 'Mundial']], this.rtab, 'rtab') };
     let h = '';
-    if (this.rtab === 'daily') {
+    if (this.rtab === 'log') h = this.runLogHtml();
+    else if (this.rtab === 'daily') {
       const list = Save.d.rank.filter((r) => r.daily);
       h = '<div class="msplit"><div>' + this.dailyCard() + '</div><div class="pnl" style="padding:16px 18px;overflow-y:auto"><h4 class="sec">Historial (mejor marca de cada día)</h4>' +
         (Save.d.dayHist.length ? '<div class="rk">' + Save.d.dayHist.map((d, i) => '<div class="rr"><em>☀</em><div class="rav"></div><div class="rn"><b>' + d.date.split('-').reverse().join('/') + '</b><small>' + (d.mods || []).join(' · ') + '</small></div><b>' + d.best.toLocaleString('es-ES') + '</b></div>').join('') + '</div>' : '<p class="dim">Aún no has jugado ningún desafío diario.</p>') +
@@ -987,6 +988,34 @@ class UIManager {
     } else h = Save.d.rank.length ? '<div class="pnl" style="min-height:0;overflow-y:auto;padding:14px 16px">' + this.rankTable(Save.d.rank) + '</div>' : '<div class="empty"><b>Aún no hay partidas</b><p>Tu mejor puntuación aparecerá aquí en cuanto termines una partida.</p><button data-go="play">Elegir guerrero</button></div>';
     this.el.menuBody.innerHTML = h;
     if (this.rtab === 'online') this.loadOnlineRank();
+  }
+  /** «Tus partidas»: resumen de las últimas partidas (Save.d.runLog) para ver dónde caes, qué rango sacas y qué objetos te funcionan */
+  runLogHtml() {
+    const L = Save.d.runLog || [];
+    if (L.length < 1) return '<div class="empty"><b>Aún no hay datos</b><p>Juega unas partidas y aquí verás en qué mapa caes, tus medallas y qué objetos te funcionan mejor.</p></div>';
+    const pc = (a, b) => (b ? Math.round((100 * a) / b) : 0) + ' %', lose = L.filter((r) => !r.win), bar = (v, mx, c) => '<span class="lgb"><s style="width:' + Math.round((100 * v) / Math.max(1, mx)) + '%;background:' + c + '"></s></span>';
+    // Dónde caes: derrotas por mapa de la ruta y cuántas fueron con el jefe vivo
+    const byStep = Array.from({ length: ROUTE_LEN }, (_, i) => lose.filter((r) => r.step === i + 1)), mxS = Math.max(...byStep.map((x) => x.length));
+    let h = '<div class="lgw"><div class="pnl lgc"><h4 class="sec">Resumen · últimas ' + L.length + ' partidas</h4><div class="lgk">' +
+      [['Partidas', L.length], ['Victorias', L.filter((r) => r.win).length + ' (' + pc(L.filter((r) => r.win).length, L.length) + ')'], ['Nota media', Math.round(L.reduce((a, r) => a + r.g, 0) / L.length) + ' %'], ['Duración media', fmtTime(Math.round(L.reduce((a, r) => a + r.time, 0) / L.length))]]
+        .map(([a, b]) => '<div><small>' + a + '</small><b>' + b + '</b></div>').join('') + '</div>';
+    h += '<h4 class="sec">Medallas</h4><div class="lgm">' + RANKS.map((R, i) => { const n = L.filter((r) => r.g >= R.min * 100 && (!RANKS[i + 1] || r.g < RANKS[i + 1].min * 100)).length;
+      return '<div><i style="background-image:url(assets/ui/' + R.img + '.png)"></i><b>' + n + '</b><small>' + R.name + '</small></div>'; }).join('') + '</div>';
+    h += '<h4 class="sec">Victorias por dificultad</h4>' + DIFFS.map((D) => { const a = L.filter((r) => r.diff === D.id); if (!a.length) return '';
+      const w = a.filter((r) => r.win).length; return '<div class="lgr"><span>' + nice(D.name) + '</span>' + bar(w, a.length, '#3ee08a') + '<em>' + w + ' / ' + a.length + '</em></div>'; }).join('') + '</div>';
+    h += '<div class="pnl lgc"><h4 class="sec">Dónde caes</h4>' + (lose.length ? byStep.map((a, i) => '<div class="lgr"><span>Mapa ' + (i + 1) + (a[0] ? ' · ' + a[0].stage : '') + '</span>' + bar(a.length, mxS, '#ff3a4a') +
+      '<em>' + a.length + (a.length ? ' · ' + pc(a.filter((r) => r.boss).length, a.length) + ' con el jefe' : '') + '</em></div>').join('') : '<p class="dim">No has perdido ninguna partida. ¡Así se hace!</p>');
+    // Objetos que más eliges y cuántas veces ganas con ellos (solo con 2 partidas o más)
+    const IT = {}; for (const r of L) for (const id of r.items || []) { const o = IT[id] || (IT[id] = { n: 0, w: 0, g: 0 }); o.n++; o.g += r.g; if (r.win) o.w++; }
+    const top = Object.entries(IT).filter(([, o]) => o.n >= 2).sort((a, b) => b[1].n - a[1].n).slice(0, 6);
+    if (top.length) h += '<h4 class="sec">Objetos que más eliges</h4>' + top.map(([id, o]) => { const it = itemById(id); return it ? '<div class="lgr lgi">' + it.icon + '<span>' + it.name + '</span>' + bar(o.g / o.n, 100, '#ffd43b') + '<em>nota ' + Math.round(o.g / o.n) + ' % · ' + o.n + ' partidas</em></div>' : ''; }).join('');
+    // Un consejo sacado de los datos
+    const early = lose.filter((r) => r.step === 1).length, bossL = lose.filter((r) => r.boss).length;
+    const tip = lose.length >= 3 && early / lose.length > 0.6 ? 'Caes sobre todo en el primer mapa: prueba a coger mejoras de vida y de armadura al principio, o a bajar la dificultad un tiempo.'
+      : lose.length >= 3 && bossL / lose.length > 0.5 ? 'Más de la mitad de tus derrotas son contra el jefe: guarda la Ultimate y el ki para su aparición y esquiva su ataque definitivo con el dash.'
+      : L.length >= 5 && L.filter((r) => r.win).length / L.length > 0.7 ? 'Ganas casi siempre: sube la dificultad para sacar más zeni y mejores medallas.' : '';
+    if (tip) h += '<div class="lgt"><b>Consejo</b><p>' + tip + '</p></div>';
+    return h + '</div></div>';
   }
   /** Rellena el ranking mundial (general o del desafío de hoy) cuando llegan los datos */
   async loadOnlineRank() {

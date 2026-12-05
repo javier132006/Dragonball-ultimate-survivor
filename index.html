@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '63068447';
+  window.V = 'c363a4c8';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=63068447"></script>
+<script src="js/assetver.js?v=c363a4c8"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2233,8 +2233,8 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #menuNav .back{position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;transform:none!important;padding:4px 30px 2px 34px!important;height:50px;color:#fff!important}
 #menuNav .back::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:25px 34px;border-image:url(assets/ui/btn.png?v=c10dd896) 31 44 fill}
 #menuNav .back:hover::before{border-image:url(assets/ui/btn_on.png?v=7f1f0f4a) 34 44 fill}#menuNav .back:hover{color:#2a1800!important}
-#menuNav .bnr{min-width:min(250px,24vw)}#menuNav .bnr:has(~.seg.nav)>span{display:none}#menuNav .seg.nav{flex-shrink:1;min-width:0}#menuNav .seg.nav{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;gap:0;padding:0}
-#menuNav .seg.nav .tab{position:relative;isolation:isolate;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:0!important;min-height:46px;padding:4px 26px 6px!important;margin:0 -4px;font-size:15px!important;white-space:nowrap;color:#c8d2ec!important;text-shadow:1px 1px 0 #000}
+#menuNav .bnr{min-width:min(250px,24vw);flex:none}#menuNav .bnr:has(~.seg.nav .tab:nth-child(4)){min-width:0}#menuNav .bnr:has(~.seg.nav .tab:nth-child(4)) h3{font-size:clamp(22px,2.6vw,34px)}#menuNav .bnr:has(~.seg.nav)>span{display:none}#menuNav .seg.nav{flex-shrink:1;min-width:0}#menuNav .seg.nav{background:none!important;border:0!important;box-shadow:none!important;transform:none!important;gap:0;padding:0}
+#menuNav .seg.nav .tab{position:relative;isolation:isolate;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:0!important;min-height:46px;padding:4px 22px 6px!important;margin:0 -5px;font-size:14px!important;white-space:nowrap;color:#c8d2ec!important;text-shadow:1px 1px 0 #000}
 #menuNav .seg.nav .tab::before{content:'';position:absolute;inset:0;z-index:-1;border-style:solid;border-width:23px 44px;border-image:url(assets/ui/tab.png?v=9bbbc085) 21 44 fill}
 #menuNav .seg.nav .tab.on{color:#2a1800!important;text-shadow:none}#menuNav .seg.nav .tab.on::before{border-image:url(assets/ui/tab_on.png?v=2a86b6e2) 21 44 fill}
 #menuNav .seg.nav .tab:hover:not(.on){color:#fff!important}
@@ -2254,6 +2254,17 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 @keyframes wipe{0%{transform:skewX(-18deg) translateX(110vw)}45%,55%{transform:skewX(-18deg) translateX(-25vw)}100%{transform:skewX(-18deg) translateX(-170vw)}}
 #menu.wp>*{animation:wpIn .55s both}@keyframes wpIn{0%,46%{opacity:0}54%,100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){#wipe{display:none!important}#menu.wp>*{animation:none}}
+
+/* ---------- Récords · Tus partidas ---------- */
+.lgw{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0;overflow-y:auto;align-items:start}
+.lgc{padding:14px 18px}.lgc .sec{margin:12px 0 6px}.lgc .sec:first-child{margin-top:0}
+.lgk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lgk div{background:rgba(0,0,0,.25);border-radius:6px;padding:6px 10px}.lgk small{display:block;font:700 11px var(--body);color:var(--t3)}.lgk b{font:400 20px var(--hero);color:#fff}
+.lgm{display:flex;gap:10px;justify-content:space-between}.lgm div{flex:1;text-align:center}.lgm i{display:block;width:48px;height:44px;margin:0 auto;background:center/contain no-repeat}.lgm b{display:block;font:400 20px var(--hero);color:#fff}.lgm small{font:700 10px var(--body);color:var(--t3)}
+.lgr{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.1)}.lgr span{flex:0 0 38%;font:700 13px var(--body);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgr em{flex:0 0 auto;font:700 12px var(--body);font-style:normal;color:var(--t2)}.lgi .ico{flex:none;width:28px!important;height:28px!important}.lgi span{flex-basis:30%}
+.lgb{flex:1;height:10px;background:rgba(0,0,0,.35);border-radius:2px;overflow:hidden}.lgb s{display:block;height:100%}
+.lgt{margin-top:14px;padding:10px 14px;border-left:4px solid #ffd43b;background:rgba(255,212,59,.1)}.lgt b{font:400 16px var(--hero);color:#ffd43b}.lgt p{margin:2px 0 0;font:600 13px var(--body);color:#fff}
+@media (max-width:900px),(max-height:520px){.lgw{grid-template-columns:1fr}.lgk{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
