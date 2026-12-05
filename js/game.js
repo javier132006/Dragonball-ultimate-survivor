@@ -1589,7 +1589,7 @@ class Game {
     if (!b || this.time > b.time) Save.d.best[id] = { time: Math.floor(this.time), kills: this.kills, level: p.level };
     Save.write();
     this.sendOnline({ ch: id, kills: this.kills, level: p.level, bosses: this.run.bosses, step: this.step, time: Math.floor(this.time), win: !!win, diff: d.id, daily: !!this.daily });
-    return { coins, bonus, score, record: score > prevTop, dayBonus, crys, pass };
+    return { coins, bonus, score, record: score > prevTop, dayBonus, crys, pass, win };
   }
   abandon() { this.finishRun(false); this.toMenu(); }
   /** Sube la partida al ranking mundial (si hay sesión) y escribe el resultado en el resumen */
@@ -1611,6 +1611,11 @@ class Game {
     let h = '';
     if (!this.practice && !r.mode) h += '<div class="score' + (r.record ? ' rec' : '') + '"><small>' + (r.record ? '¡NUEVO RÉCORD!' : this.daily ? 'PUNTUACIÓN · DESAFÍO DIARIO' : 'PUNTUACIÓN') + '</small><b>' + (r.score || 0).toLocaleString('es-ES') + '</b><span>' + this.run.route.join(' ▸ ') + '</span></div>';
     if (!this.practice && !r.mode && this.online.ready) h += '<div class="onl' + (this.online.logged ? '' : ' off') + '" id="onlRes">' + (this.online.logged ? 'Enviando al ranking mundial…' : 'Inicia sesión en CUENTA para entrar en el ranking mundial.') + '</div>';
+    if (!this.practice && !r.mode) {                                    // rango de la partida: medalla y lo que falta para la siguiente
+      const R = runRank({ step: this.step, win: !!r.win, level: this.player.level, kills: this.kills, time: this.time, diff: this.diff.id });
+      h += '<div class="rank rk' + R.i + '"><i style="background-image:url(assets/ui/' + R.r.img + '.png)"></i><div><small>RANGO DE LA PARTIDA</small><b>' + R.r.name + '</b>' +
+        (R.next ? '<span class="rkb"><s style="width:' + Math.round(R.p * 100) + '%"></s></span><em>' + Math.round(R.p * 100) + ' % para ' + R.next.name + '</em>' : '<em>El rango más alto</em>') + '</div></div>';
+    }
     h += '<div class="sum">' + rows.map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('') + '</div>';
     h += this.timeChart();
     h += this.dmgChart();

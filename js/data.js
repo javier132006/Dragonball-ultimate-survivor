@@ -1111,6 +1111,20 @@ const DIFFS = [
   { id: 'extreme', name: 'EXTREMO', hp: 2 * DIFF_UP * 1.4, dmg: 1.82 * DIFF_UP * 1.4, spawn: 1.45, boss: 1.45, heal: 0.4, coins: 3.5, reward: 3000, color: '#c06bff' }   // +40 % sobre Difícil
 ];
 const diffById = (id) => DIFFS.find((x) => x.id === id) || DIFFS[0];
+/** Rango de la partida (medalla de la pantalla final). Nota de 0 a 1: lo lejos que se llega en la ruta (lo que más pesa),
+    el nivel alcanzado y el ritmo de enemigos por minuto, con un ajuste por dificultad. Ganar asegura al menos oro. */
+const RANKS = [
+  { id: 'bronze', name: 'BRONCE', min: 0, img: 'm_bronze' }, { id: 'silver', name: 'PLATA', min: 0.25, img: 'm_silver' },
+  { id: 'gold', name: 'ORO', min: 0.5, img: 'm_gold' }, { id: 'plat', name: 'PLATINO', min: 0.75, img: 'm_plat' }, { id: 'ki', name: 'KI DIVINO', min: 0.92, img: 'm_ki' }
+];
+function runRank(o) {
+  const prog = Math.min(1, (o.step + (o.win ? 1 : 0)) / ROUTE_LEN), lvl = Math.min(1, o.level / 45), kpm = Math.min(1, o.kills / Math.max(1, o.time / 60) / 45);
+  const adj = { easy: -0.1, normal: 0, hard: 0.08, extreme: 0.15 }[o.diff] || 0;
+  let g = Math.max(0, Math.min(1, prog * 0.6 + lvl * 0.2 + kpm * 0.2 + adj)); if (o.win) g = Math.max(g, RANKS[2].min);
+  let i = 0; while (i < RANKS.length - 1 && g >= RANKS[i + 1].min) i++;
+  const next = RANKS[i + 1];
+  return { i, g, r: RANKS[i], next, p: next ? (g - RANKS[i].min) / (next.min - RANKS[i].min) : 1 };
+}
 
 /* ---------- Modos de cristales (se juegan desde el Altar de Shenron) ---------- */
 const RUSH_TIME = 300, RUSH_BONUS = 60, RUSH_CAP = 300;  // Lluvia de Cristales: 5 minutos; aguantar hasta el final da +60; como mucho 300 de los enemigos
