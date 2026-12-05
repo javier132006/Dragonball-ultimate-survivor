@@ -6,15 +6,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0a0f1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/ui/app192.png?v=350d26d1">
+<link rel="apple-touch-icon" href="assets/ui/app192.png?v=350d26d1">
 <title>DRAGON BALL: ULTIMATE SURVIVOR</title>
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'b161c5cc';
+  try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
+  window.V = 'ac0bd0b5';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=b161c5cc"></script>
+<script src="js/assetver.js?v=ac0bd0b5"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2510,6 +2514,16 @@ html.noblink #pl .bar.hp.low::before{animation:none}
   b.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); b.blur(); });
   d.addEventListener('fullscreenchange', upd); d.addEventListener('webkitfullscreenchange', upd);
 })();
+</script>
+<script>
+  // Instalable como app y jugable sin conexión (sw.js). Solo desde una web (http/https), no abriendo el archivo
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/[?&]nosw/.test(location.search))
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+      // Lo descargado antes de que el service worker mandara (la primera visita) también se guarda para jugar sin conexión
+      const send = () => { const L = [location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map((r) => r.name).filter((u) => /^https?:/.test(u) && !/supabase/.test(u)));
+        if (reg.active) reg.active.postMessage({ cache: L }); };
+      send(); setTimeout(send, 20000); setTimeout(send, 60000);           // las intros y demás llegan después (LATE)
+    }).catch((e) => console.warn('Sin modo sin conexión:', e)));
 </script>
 </body>
 </html>

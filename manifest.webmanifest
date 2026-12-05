@@ -1,0 +1,16 @@
+{
+  "name": "Dragon Ball: Ultimate Survivor",
+  "short_name": "DB Survivor",
+  "description": "Sobrevive a la horda y lucha en el Modo Versus.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0f1e",
+  "theme_color": "#0a0f1e",
+  "icons": [
+    { "src": "assets/ui/app192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/ui/app512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
