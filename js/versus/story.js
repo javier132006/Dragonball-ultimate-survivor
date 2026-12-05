@@ -196,7 +196,7 @@ class VsStory {
     if (D.k >= 0 && D.shown < D.full.length) { D.shown = D.full.length; this.paint(); return; }     // primero termina de escribir la frase
     D.k++;
     if (D.k >= D.lines.length) { this.endTalk(); return; }
-    const [who, txt] = D.lines[D.k]; D.who = who; D.full = txt; D.shown = 0; this.paint(true); SFX.play('ki');
+    const [who, txt] = D.lines[D.k]; D.who = who; D.full = I18N.t(txt); D.shown = 0; this.paint(true); SFX.play('ki');
   }
   endTalk() { const D = this.dlg; this.dlg = null; this.vs.ui.sty.classList.remove('on'); this.vs.paused = false; if (D && D.done) D.done(); }
   skipTalk() { if (this.dlg) this.endTalk(); }

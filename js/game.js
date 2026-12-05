@@ -1280,7 +1280,7 @@ class Game {
     document.getElementById('talkIco').textContent = N ? N.ico : '?';
     const cv = document.getElementById('talkPic'), g2 = cv.getContext && cv.getContext('2d');
     if (c && c.portrait) this.ui.drawFrame(cv, c.portrait.sheet, c.portrait.frame, c.portrait.tint); else if (g2) g2.clearRect(0, 0, cv.width, cv.height);
-    this.talkText = text; this.talkT = 0; document.getElementById('talkText').textContent = '';
+    this.talkText = I18N.t(text); this.talkT = 0;   // traducido antes de escribirlo letra a letra document.getElementById('talkText').textContent = '';
   }
   talkNext() {
     if (this.state !== 'talk') return;

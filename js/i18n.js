@@ -18,9 +18,15 @@ const I18N = {
   init() {
     let l = 'es';
     try { const s = JSON.parse(localStorage.getItem('dbus_save_v1') || 'null'); l = (s && s.opt && s.opt.lang) || ((navigator.language || 'es').slice(0, 2) === 'es' ? 'es' : 'en'); } catch (e) { /* sin guardado */ }
+    if (l === 'en' && !window.I18N_EN && document.readyState === 'loading') {   // aún se lee la página: el diccionario se carga aquí mismo, antes que el resto
+      document.write('<script src="' + av('js/lang_en.js') + '"><\/script><script>I18N.set("en", true);<\/script>'); return;
+    }
     this.set(l, true);
   },
   set(l, first) {
+    if (l === 'en' && !window.I18N_EN) {                               // desde Opciones: descarga el diccionario y luego cambia
+      const sc = document.createElement('script'); sc.src = av('js/lang_en.js'); sc.onload = () => this.set('en', first); document.head.appendChild(sc); return;
+    }
     this.lang = l === 'en' ? 'en' : 'es'; document.documentElement.lang = this.lang;
     if (this.lang === 'en') { this.dict = window.I18N_EN || {}; this.up = {}; for (const k in this.dict) { const K = k.toUpperCase(); if (!(K in this.dict)) this.up[K] = this.dict[k].toUpperCase(); } this.rules = (window.I18N_RULES_EN || []).map(([re, to]) => [new RegExp('^' + re + '$'), to]); this.start(); }
     else { this.dict = null; this.stop(); if (!first) location.reload(); }   // volver al español: se recarga para quitar lo traducido
