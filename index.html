@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = 'ced4c61c';
+  window.V = '0eda8969';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=ced4c61c"></script>
+<script src="js/assetver.js?v=0eda8969"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2198,6 +2198,18 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 .item .ic .ico.itico{width:50px;height:50px}.tic .ico.itico{width:40px;height:40px}.ip-i .ico.itico{width:62px;height:62px}
 .wp .ico.itico{width:24px;height:24px}
 @media (max-height:520px){.item .ic .ico.itico{width:34px;height:34px}.wp .ico.itico{width:17px;height:17px}}
+
+/* ---------- Pantalla de carga con sprites (assets/ui/ld_*): esfera de energía girando, barra con marco y relleno, placa del consejo ---------- */
+#loading .dball.spin{display:block;width:96px;height:96px;margin:0 auto 10px;border:0;border-radius:0;box-shadow:none;background:url(assets/ui/ld_orb.png?v=a6857d3c) 0 0/800% 100% no-repeat;animation:ldOrb .8s steps(8) infinite}
+#loading .dball.spin::before,#loading .dball.spin::after{display:none}
+@keyframes ldOrb{to{background-position:114.2857% 0}}
+#loading.boot>div{display:flex;flex-direction:column;align-items:center}#loading.boot .dball.spin{display:block;width:76px;height:76px;margin:3vh auto 0;order:9}
+#loading.boot.ready .dball.spin{display:none}
+.lbar{position:relative;width:min(460px,82vw);height:30px;border:0!important;border-radius:0!important;overflow:visible;box-shadow:none!important;background:url(assets/ui/ld_bar.png?v=8a26661d) center/100% 100% no-repeat!important}
+.lbar i{position:absolute;left:4.6%;top:24%;bottom:22%;height:auto;max-width:91%;border-radius:0!important;background:url(assets/ui/ld_fill.png?v=b27b7207) left center/auto 100% repeat-x;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+#tip{display:inline-block;max-width:min(520px,90vw);padding:9px 46px 10px;border-style:solid;border-width:0 34px;border-image:url(assets/ui/ld_tip.png?v=7618ba80) 0 70 fill;color:#fff!important}
+#tip:empty{display:none}
+@media (prefers-reduced-motion:reduce){#loading .dball.spin{animation-duration:2.4s}}
 </style>
 </head>
 <body>
