@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '8f6fc5a0';
+  window.V = '73fd4d41';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=8f6fc5a0"></script>
+<script src="js/assetver.js?v=73fd4d41"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2168,6 +2168,14 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #combo b{z-index:0;isolation:isolate}
 @media (max-height:520px){#combo b{--dh:34px}#combo.big b{--dh:44px}}
 @media (prefers-reduced-motion:reduce){#combo.bump b::after{animation:none}}
+
+/* ---------- Panel derecho del modo 3D con sprites: placa dorada de enemigos, placa azul de la cuenta atrás, iconos ---------- */
+#pr .kb{border:0;border-style:solid;border-width:0 26px 0 26px;border-image:url(assets/ui/h_pgold.png?v=8f63c9a9) 0 46 0 46 fill;height:44px;align-items:center;padding:0 4px 2px;margin:0 -6px 8px}
+#pr .kb b{font-size:26px}#pr .kb span{color:#ffe14a}
+#pr .goal{background:none!important;border-radius:0;border-style:solid;border-width:0 22px;border-image:url(assets/ui/h_pki.png?v=47b102f5) 0 40 0 40 fill;height:34px;padding:0 2px;margin:2px -4px}
+#pr .pc i.si{width:22px;height:20px;border:0;border-radius:0;background:var(--ic) center/contain no-repeat}
+/* Vida perdida: el trozo blanco que se vacía poco a poco detrás del relleno */
+#pl .bar.hp i.gh{background-image:url(assets/ui/h_tdmg.png?v=12a01417)!important}
 </style>
 </head>
 <body>
@@ -2182,7 +2190,7 @@ html.noblink #pl .bar.hp.low::before{animation:none}
       <div class="who"><div class="nm" id="chName">SON GOKU</div><div class="fm" id="formName">BASE</div><div class="pow">PODER <b id="power">0</b></div><div class="trt" id="trait"></div><div class="trt" id="pactTag"></div></div>
       <div class="lvl"><span class="dball"></span><b id="lvl">1</b><small>NV</small></div>
     </div>
-    <div class="row"><span>VIDA</span><div class="bar hp"><i id="hpBar"></i><em id="hpTxt"></em></div></div>
+    <div class="row"><span>VIDA</span><div class="bar hp"><i class="gh" id="hpGh"></i><i id="hpBar"></i><em id="hpTxt"></em></div></div>
     <div class="row"><span>KI</span><div class="bar ki"><i id="kiBar"></i><em id="kiTxt"></em></div></div>
     <div class="row"><span>EXP</span><div class="bar xp"><i id="xpBar"></i><em id="xpTxt"></em></div></div>
   </div>
@@ -2194,12 +2202,12 @@ html.noblink #pl .bar.hp.low::before{animation:none}
     <div class="panel" id="pr">
       <div class="kb"><b id="kills">0</b><span>ENEMIGOS</span></div>
       <div class="pg">
-        <div class="pc"><i>⏱</i><b id="time">00:00</b></div>
-        <div class="pc"><i class="z">Ƶ</i><b id="zeniHud">0</b></div>
-        <div class="pc w"><i>◆</i><b id="stageName">MAPA</b></div>
+        <div class="pc"><i class="si ic-clock"></i><b id="time">00:00</b></div>
+        <div class="pc"><i class="si ic-coin"></i><b id="zeniHud">0</b></div>
+        <div class="pc w"><i class="si ic-lang"></i><b id="stageName">MAPA</b></div>
         <div class="pc w goal"><span id="goalL">ENJAMBRE EN</span><b id="goal">--:--</b></div>
         <div class="pc"><i class="db">★</i><b id="balls">0 / 7</b></div>
-        <div class="pc"><i>☠</i><b id="horde">0</b></div>
+        <div class="pc"><i class="si ic-skull"></i><b id="horde">0</b></div>
         <div class="pc w sm"><b id="diffName">FÁCIL</b></div>
         <div class="pc w sm"><i>⌖</i><b id="biome">YERMO</b><em>FPS <b id="fps">--</b></em></div>
       </div>

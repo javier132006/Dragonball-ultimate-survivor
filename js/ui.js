@@ -151,6 +151,9 @@ class UIManager {
     this.updateFloat(game, dt);
     const sc = (el, v) => { const k = clamp(v, 0, 1).toFixed(3); if (el._s !== k) { el._s = k; el.style.transform = 'scaleX(' + k + ')'; } };
     sc(e.hpBar, p.hp / p.maxHp); sc(e.kiBar, p.ki / p.maxKi); sc(e.xpBar, p.xp / p.xpNext);
+    { const hv = clamp(p.hp / p.maxHp, 0, 1), g = this.ghost || (this.ghost = { v: hv, w: 0 });   // vida perdida: se queda un momento y luego baja
+      if (hv >= g.v) { g.v = hv; g.w = 0; } else if ((g.w += dt) > 0.45) g.v = Math.max(hv, g.v - dt * 0.6);
+      if (!e.hpGh) e.hpGh = document.getElementById('hpGh'); if (e.hpGh) sc(e.hpGh, g.v); }
     { const hb = e.hpBar.parentNode, lo = p.hp < p.maxHp * 0.3; if (hb._lo !== lo) { hb._lo = lo; hb.classList.toggle('low', lo); } }   // vida baja: relleno rojo
     T(e.hpTxt, Math.max(0, Math.ceil(p.hp)) + ' / ' + Math.ceil(p.maxHp));
     T(e.kiTxt, p.exhaustT > 0 ? 'AGOTADO · ' + Math.ceil(p.exhaustT) + ' s' : Math.floor(p.ki) + ' / ' + Math.round(p.maxKi));
