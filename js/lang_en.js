@@ -5932,7 +5932,13 @@ window.I18N_EN = {
 "KAIOSHIN": "KAIOSHIN",
 "Kuririn": "Krillin",
 "Saibaiman": "Saibaman",
-"Vegetto": "Vegito"
+"Vegetto": "Vegito",
+"Distancia de la cámara": "Camera distance",
+"Cerca": "Near",
+"Lejos": "Far",
+"Muy lejos": "Very far",
+"CÁMARA": "CAMERA",
+"Aleja la cámara para ver más mapa a tu alrededor (en el ordenador también con la rueda del ratón). También se cambia desde la pausa.": "Pull the camera back to see more of the map around you (on a computer you can also use the mouse wheel). You can change it from the pause menu too."
 };
 window.I18N_RULES_EN = [
 [

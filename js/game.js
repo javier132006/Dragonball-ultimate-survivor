@@ -290,8 +290,9 @@ class Game {
         const b = e.target.closest && e.target.closest('button,[data-go],[data-ch]'); if (!b || b.disabled) return;
         if (b.classList.contains('tgl')) SFX.play('toggle', !b.classList.contains('on')); else SFX.play('click');
       }, true); }
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-cam]'); if (b && !ui.el.menu.contains(b)) this.setCam(b.dataset.cam); });   // distancia de cámara desde la pausa
     ui.el.menu.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
+      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-cam],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
       if (!t) return;
       SFX.play('click');
       const D = t.dataset;
@@ -351,6 +352,7 @@ class Game {
       else if (D.lang) { if (D.lang !== I18N.lang) { Save.d.opt.lang = D.lang; Save.write(); I18N.set(D.lang); ui.keepScroll(() => ui.renderMenu()); } }
       else if (D.cb) { Save.d.opt.cb = D.cb; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.hc !== undefined) { Save.d.opt.hc = !Save.d.opt.hc; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
+      else if (D.cam) this.setCam(D.cam);
       else if (D.tz) { Save.d.opt.tz = +D.tz; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.invy !== undefined) { Save.d.opt.invY = !Save.d.opt.invY; Save.write(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.noblink !== undefined) { Save.d.opt.noblink = !Save.d.opt.noblink; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
@@ -618,14 +620,14 @@ class Game {
     this.allies.reset(); this.setStorm(0);
     this.run = newRun(); this.curseHp = 0; this.curseDmg = 0; this.chal = 0; this.coinMul = 1; this.showMap = false; this.ui.el.bigmap.style.display = 'none';
     this.ui.el.fade.style.opacity = 0; this.ui.hideTrade();
-    if (IS_TOUCH) { goFullscreen(); this.camDistT = 22; }
+    if (IS_TOUCH) goFullscreen();
     this.step = 0; this.booms.length = 0; this.rerolls = 2; this.sigOffered = {}; this.wMul = {};
     this.loadStage(this.saga ? this.saga.stage : (this.daily ? dailySeed() % 2 === 1 : Math.random() < 0.5) ? 7 : 0);
     if (this.saga) this.storySetup();   // se empieza en la Tierra o en la Isla Kame
     this.applyForm(); ZL3.preload(this.player.ch);
     for (let i = 0; i < (this.saga && this.saga.goal.type === 'tourney' ? 0 : 14); i++) this.spawnEnemy();
     this.horde.buildGrid();
-    this.camYaw = 0; this.camPitch = 0.6; this.camDist = this.camDistT = 19;
+    this.camYaw = 0; this.camPitch = 0.6; this.camDist = this.camDistT = this.camBase();
     this.camLook.set(0, 1.4, 0);
     this.grabMouse();
     this.syncSprites();
@@ -1542,11 +1544,19 @@ class Game {
   practiceLevel() { const p = this.player; this.addXp(p.xpNext - p.xp + 0.01); }
   practiceClear() { const h = this.horde; for (let i = 0; i < h.n; i++) if (h.type[i] !== 3) h.hp[i] = 0; this.shake(0.6); }
 
+  /** Distancia de la cámara en partida (Opciones o pausa): en el móvil no hay rueda del ratón para alejarla */
+  camBase() { const c = Save.d.opt.cam || (IS_TOUCH ? 'far' : 'normal'); return CAM_DIST[c] || 19; }
+  /** Botones de la distancia de cámara (Opciones y pausa) */
+  camHtml() { const c = Save.d.opt.cam || (IS_TOUCH ? 'far' : 'normal'); return '<div class="qbs camq">' + [['near', 'Cerca'], ['normal', 'Normal'], ['far', 'Lejos'], ['vfar', 'Muy lejos']].map((q) => '<button class="qb' + (c === q[0] ? ' on' : '') + '" data-cam="' + q[0] + '">' + q[1] + '</button>').join('') + '</div>'; }
+  setCam(c) {
+    Save.d.opt.cam = c; Save.write(); this.camDistT = this.camBase();
+    for (const b of document.querySelectorAll('[data-cam]')) b.classList.toggle('on', b.dataset.cam === c);
+  }
   togglePause() {
     if (this.state === 'play') {
       this.releaseMouse();
       this.state = 'pause'; SFX.play('pause', true);
-      this.ui.showScreen('PAUSA', this.stage.name, this.statsHtml(), 'CONTINUAR [P]', 'ABANDONAR PARTIDA', 'pause wide');
+      this.ui.showScreen('PAUSA', this.stage.name, '<h4 class="sh">CÁMARA</h4>' + this.camHtml() + this.statsHtml(), 'CONTINUAR [P]', 'ABANDONAR PARTIDA', 'pause wide');
     } else if (this.state === 'pause') { this.state = 'play'; SFX.play('pause', false); this.ui.hideScreen(); this.grabMouse(); this.clock.getDelta(); }
   }
 
@@ -2780,7 +2790,7 @@ class Game {
     const p = this.player;
     if (menu) this.camYaw += rawDt * 0.15;
     else {
-      if (keys.KeyT) { this.camPitch = 0.6; this.camDistT = 19; }
+      if (keys.KeyT) { this.camPitch = 0.6; this.camDistT = this.camBase(); }
     }
     this.camCos = Math.cos(this.camYaw); this.camSin = Math.sin(this.camYaw);
     const k = 1 - Math.exp(-6 * dt);

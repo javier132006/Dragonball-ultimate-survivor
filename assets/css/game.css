@@ -2082,7 +2082,12 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 .card.cf .cgem{position:absolute;z-index:2;right:calc(12px*var(--fs));top:calc(14px*var(--fs));width:calc(30px*var(--fs));height:calc(26px*var(--fs));background:center/contain no-repeat}
 .card.cf .pips{margin-top:auto;min-height:12px}
 .card.cf .csel{position:absolute;z-index:3;inset:-18px -16px -16px -18px;background:url(../ui/card_sel.png?v=6c7a2cd6) center/100% 100% no-repeat;opacity:0;transition:opacity .12s;pointer-events:none}
-.card.cf:hover,.card.cf.focus{outline:0!important;box-shadow:none!important}.card.cf:hover .csel,.card.cf.focus .csel{opacity:1;animation:csel .8s ease-in-out infinite alternate}
+/* Carta elegida: su propio marco brilla en dorado (sigue su forma exacta; antes iba encima otro marco que no encajaba) */
+.card.cf .csel{display:none}
+.card.cf:hover,.card.cf.focus{outline:0!important;box-shadow:none!important}
+.card.cf:hover::before,.card.cf.focus::before{filter:brightness(1.15) drop-shadow(0 0 3px #fff3b0) drop-shadow(0 0 10px #ffd43b) drop-shadow(0 0 18px #ff9a1f);animation:cglow .8s ease-in-out infinite alternate}
+@keyframes cglow{to{filter:brightness(1.3) drop-shadow(0 0 4px #fff3b0) drop-shadow(0 0 14px #ffd43b) drop-shadow(0 0 26px #ff9a1f)}}
+body:has(#cards.show) #fsBtn{display:none}   /* en el móvil el botón de pantalla completa caía encima de las cartas */
 @keyframes csel{to{filter:brightness(1.35) drop-shadow(0 0 8px #ffd43b)}}
 .card.cf .caura{position:absolute;z-index:-1;left:-22%;right:-22%;bottom:-14%;height:62%;background:url(../ui/fx_aura.png?v=202a8bcd) center bottom/100% 100% no-repeat;pointer-events:none;transform-origin:50% 100%;animation:caura .9s ease-in-out infinite alternate}
 .card.cf.f5 .caura{background-image:url(../ui/fx_aura2.png?v=d71fea9b)}
@@ -2094,7 +2099,7 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
 @keyframes cback{0%{transform:scaleX(1)}60%{transform:scaleX(0);opacity:1}100%{transform:scaleX(0);opacity:0}}
 .card.cf>*:not(i){animation:cfront .5s var(--d) both}@keyframes cfront{0%,60%{opacity:0}100%{opacity:1}}
 @media (max-height:520px){.card.cf{--fs:.6;width:auto;min-height:190px;padding:0 10px 14px}.card.cf .csel{inset:-9px}}
-@media (prefers-reduced-motion:reduce){.card.cf::after{display:none}.card.cf>*:not(i){animation:none}.card.cf .caura,.card.cf .csel{animation:none}.card.cf .cbeam{display:none}}
+@media (prefers-reduced-motion:reduce){.card.cf::after{display:none}.card.cf>*:not(i){animation:none}.card.cf .caura,.card.cf .csel,.card.cf::before{animation:none!important}.card.cf .cbeam{display:none}}
 
 /* ---------- HUD de la partida con sprites (assets/ui/h_*) ----------
    Las barras son el hueco interior: el marco (::before) sale por fuera en proporción a la altura (--bh)
@@ -2243,3 +2248,7 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 .cldc small{font:800 11px var(--body);letter-spacing:.08em;color:var(--t3)}.cldc small u{text-decoration:none;color:#3ee08a;margin-left:6px}
 .cldc b{font:400 22px var(--hero);color:#fff}.cldc span{font:600 13px var(--body);color:var(--t2)}.cldc .abtn{margin-top:8px}
 @media (max-width:620px){.cldr{grid-template-columns:1fr}}
+
+/* ---------- HUD de la partida más pequeño en el móvil (y en pantallas bajas): se ve más juego ---------- */
+html.touch #lhud,html.touch #rhud{zoom:.7}
+@media (max-height:620px){#lhud,#rhud{zoom:.72}html.touch #lhud,html.touch #rhud{zoom:.66}}

@@ -216,6 +216,8 @@ function recolorSheet(img, kind) {
   g.putImageData(im, 0, 0);
   return cv;
 }
+/** Distancia de la cámara en partida según la opción (la rueda del ratón la cambia entre 9 y 40) */
+const CAM_DIST = { near: 15, normal: 19, far: 24, vfar: 29 };
 function loadSheet(name) {
   return new Promise((resolve) => {
     const d = window.SPRITE_DATA && window.SPRITE_DATA[name];
