@@ -8,6 +8,12 @@
    Coordenadas: suelo y = 0, arena circular de radio R centrada en 0,0.
    ===================================================================== */
 const VS_DT = 1 / 60;
+/** Azar con semilla (mulberry32): la coreografía de Z Legends 3 usa Math.random, y para poder repetir un combate tiene que salir igual */
+function vsRng(seed) { let s = (seed >>> 0) || 1; return () => { let t = (s += 0x6D2B79F5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/** Un paso de la simulación con su propio azar (Math.random vuelve a ser el normal al salir) */
+function vsStep(sim, a, b) { const R = Math.random; if (sim.rng) Math.random = sim.rng; try { sim.step(a, b); } finally { Math.random = R; } }
+const VS_NOCMD = { mx: 0, mz: 0, b: 0 };
+function vsCmdCopy(c) { return c ? Object.assign({}, c) : VS_NOCMD; }
 const VS = {
   R: 27, TOP: 17,                         // límites de la arena
   SPD: 10.5, FLY: 8.5, DASH: 36, DASH_T: 0.2,

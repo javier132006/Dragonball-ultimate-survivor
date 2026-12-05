@@ -265,6 +265,12 @@ html.hc #vs .keys,html.hc #vs .box p{color:#fff;font-size:14px}
 /* Reloj: anillo dorado con llamas detrás de los segundos */
 #vs .clock{filter:none}#vs .clock span{width:92px;height:88px;line-height:88px;clip-path:none;background:url(assets/ui/h_rgold.png) center/contain no-repeat;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
 @media (max-height:520px),(max-width:700px){#vs .hp{--bh:16px}#vs .ki{--bh:9px}#vs .clock span{width:64px;height:60px;line-height:60px}}
+/* Repetición del golpe final: bandas negras arriba y abajo y el HUD oculto */
+#vs.rpl .bars i{height:11%}#vs.rpl .top,#vs.rpl .hint,#vs.rpl .cmb,#vs.rpl .ult{opacity:0!important}
+#vs .rplL{position:absolute;z-index:31;left:3vw;top:calc(11% + 14px);display:none;align-items:center;gap:10px;font:400 clamp(18px,2.4vw,28px)/1 var(--mg);letter-spacing:.1em;color:#fff;-webkit-text-stroke:4px #000;paint-order:stroke fill}
+#vs .rplL i{width:14px;height:14px;border-radius:50%;background:#ff3a4a;box-shadow:0 0 0 3px #000;animation:rplRec 1s steps(2) infinite}
+#vs .rplL small{font:700 12px var(--body);letter-spacing:.04em;color:#fff;-webkit-text-stroke:0;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:4px}
+#vs.rpl .rplL{display:flex}@keyframes rplRec{50%{opacity:.2}}
 @media (prefers-reduced-motion:reduce){#vs .big.go,#vs .tag.go{animation-timing-function:linear}#vs .pips b.w,#vs .cmb.pop b,#vs .hp.low .v,#vs .ki.full i,#vs .tr.full{animation:none}#vs .vq{transition:opacity .15s}}
 /* Choque de Ultimates: aviso para responder y marcador del pulso */
 #vs .clw{position:absolute;left:50%;top:22%;transform:translateX(-50%) skewX(-12deg);padding:6px 26px 8px;background:var(--ink);border:3px solid var(--gold);box-shadow:6px 6px 0 rgba(0,0,0,.45);text-align:center;opacity:0;pointer-events:none;z-index:3}

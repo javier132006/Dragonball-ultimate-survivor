@@ -534,6 +534,11 @@ class Versus {
     this.intro = train ? null : { s: [{}, {}], q: -1 }; this.fin = null; if (this.dfx) { this.dfx.finish(); this.dfx = null; } this.vic = null; this.ui.vq.classList.remove('on'); this.ui.end.classList.remove('win'); this.ids = picks.map((p) => p.id);
     if (this.intro) { this.el.classList.add('cine'); this.ui.ultBox.classList.add('off'); }
     const p1 = new VsMulti([new VsKeyboard(VS_KEYS[0]), new VsGamepad(0)].concat(this.touch ? [this.touch] : []));
+    // Repetición del golpe final: se guardan las órdenes de cada paso (CPU incluida) para volver a simular el combate al acabar.
+    // Solo en combates normales (CPU, 2 jugadores, torre): en historia, tutorial y práctica hay ayudas que tocan la simulación por fuera
+    this.rp = null; this.realSim = null;
+    this.rec = !sto && !tuto && !train ? { A: tsz > 1 ? teams[0] : chains[0], B: tsz > 1 ? teams[1] : chains[1], opt: Object.assign({}, this.sim.o), cmds: [], px: [], ko: -1 } : null;
+    this.sim.rng = vsRng(this.sim.o.seed);
     this.inputs = [p1, sto ? new VsAI(vsAiMix(SC.lvl)) : tw ? VS_TOWER.ai(tw) : tuto ? new VsTutorDummy() : train ? new VsDummy(c.dummy) : c.mode === 'cpu' ? new VsAI(c.level) : new VsMulti([new VsKeyboard(VS_KEYS[1]), new VsGamepad(1)])];
     this.run = { tr: 0, ult: 0, sup: 0, parry: 0, maxCombo: 0, maxDmg: 0 };       // lo que hace el jugador 1 en este combate (estadísticas)
     this.trn = train && !tuto ? { cmb: 0, dmg: 0, max: 0 } : null; this.sfx2 = c.mode === 'local' ? '' : sto ? ' · HISTORIA' : tuto ? ' · TUTORIAL' : train ? ' · PRÁCTICA' : ' · CPU'; this.shownT = null;
@@ -586,13 +591,22 @@ class Versus {
       if ((pb & B) && !(this.stPb & B)) this.story.nextLine(); this.stPb = pb;
     }
     if (!this.paused) {
-      if (this.slow > 0) { this.slow -= rawDt; this.scale = this.slow > 0 ? 0.22 : 1; }
+      if (this.slow > 0) { this.slow -= rawDt; this.scale = this.slow > 0 ? 0.22 : this.rp ? 0.45 : 1; } else if (this.rp) this.scale = 0.45;
       const dt = rawDt * this.scale; this.time += dt; this.acc = Math.min(this.acc + dt, VS_DT * 5);
       while (this.acc >= VS_DT) {                                         // paso fijo: la lógica no depende de los FPS
         this.acc -= VS_DT; for (let i = 0; i < 2; i++) { const f = sim.f[i], p = this.prev[i]; p.x = f.x; p.y = f.y; p.z = f.z; }
-        const c0 = this.inputs[0].read(sim, 0);
-        if (this.intro && sim.phase === 'intro' && sim.pt > 0.4 && sim.pt < this.iEnd && c0 && (c0.b & (VB.ATK | VB.HEAVY | VB.KI | VB.DASH))) sim.pt = this.iEnd;   // cualquier botón de ataque salta las entradas
-        sim.step(c0, this.inputs[1].read(sim, 1));
+        if (this.rp) {                                                     // repetición: órdenes grabadas; cualquier botón del jugador 1 la salta
+          const q = this.rp.rec.cmds[this.rp.i++] || [VS_NOCMD, VS_NOCMD, 0], k = this.inputs[0].read(this.realSim, 0);
+          if (q[2]) sim.pt = this.iEnd; vsStep(sim, q[0], q[1]);
+          for (const e of sim.ev) this.onEvent(e); sim.ev.length = 0; this.simFx();
+          if (this.rp.i >= this.rp.end || (k && (k.b & (VB.ATK | VB.DASH)) && this.rp.i > this.rp.i0 + 20)) { this.endReplay(); break; }
+          continue;
+        }
+        const c0 = this.inputs[0].read(sim, 0); let skip = 0;
+        if (this.intro && sim.phase === 'intro' && sim.pt > 0.4 && sim.pt < this.iEnd && c0 && (c0.b & (VB.ATK | VB.HEAVY | VB.KI | VB.DASH))) { sim.pt = this.iEnd; skip = 1; }   // cualquier botón de ataque salta las entradas
+        const c1 = this.inputs[1].read(sim, 1);
+        vsStep(sim, c0, c1);
+        if (this.rec) { this.rec.cmds.push([vsCmdCopy(c0), vsCmdCopy(c1), skip]); this.rec.px.push(sim.f[0].x, sim.f[1].x, sim.f[0].hp, sim.f[1].hp); }
         for (const e of sim.ev) this.onEvent(e); sim.ev.length = 0;
         if (this.tuto) this.tuto.step();                                   // tutorial: ayudas y comprobación de la lección
         if (this.story) this.story.step();                                 // historia: sucesos en mitad del combate
@@ -747,13 +761,13 @@ class Versus {
       case 'memberKo': { const a = this.actors[e.i]; this.say('¡' + nice(a.def.name).toUpperCase() + ' CAE!', 1.6); this.slow = 0.9; this.flash = 0.22; cam.shake(1); this.boomLite(e); SFX.play('bigboom'); g_rumble(300, 0.8); break; }   // equipos: cae uno, entra el siguiente
       case 'tagOut': this.burst(e.x, e.y, e.z, 0xffffff, 8, 18, 1.2); SFX.play('tp'); break;
       case 'tagIn': { const a = this.actors[e.i]; this.burst(e.x, e.y, e.z, e.col, 12, 22, 1.5); this.ring(e.x, e.y, e.z, e.col, 1, 10, 0.25); if (e.ko) this.tag('¡ENTRA ' + nice(a.team[this.sim.f[e.i].ti].chain[0].name).toUpperCase() + '!'); SFX.play(e.ko ? 'stinger' : 'tp'); const z = a.team[this.sim.f[e.i].ti].zid[0]; if (z) ZL3.voice(z, 'intro'); break; }
-      case 'ko': this.say('K.O.', 2.4); this.slow = 1.5; this.flash = 0.28; cam.shake(1.2); this.boomLite(e); SFX.play('bigboom'); g_rumble(400, 1);
+      case 'ko': if (this.rec && !this.rp) this.rec.ko = this.rec.cmds.length; this.say('K.O.', 2.4); this.slow = 1.5; this.flash = 0.28; cam.shake(1.2); this.boomLite(e); SFX.play('bigboom'); g_rumble(400, 1);
         { const l = sim.f[1 - e.w]; cam.play(1.4, (k, P, L) => { const dx = P.x - l.x, dy = P.y - l.y - 1.6, dz = P.z - l.z, d = Math.hypot(dx, dy, dz) || 1, r = Math.max(10, d * 0.62);   // se acerca al derrotado sin atravesarlo
           L.set(l.x, l.y + 1.6, l.z); P.set(l.x + dx / d * r, l.y + 2.4 + dy / d * r, l.z + dz / d * r); return 34; }); } break;
       case 'timeup': this.say('¡TIEMPO!', 2); break;
       case 'final': if (!this.startDF(e)) this.startFinal(e); break;   // Dramatic Finish de Z Legends 3 si es uno de sus duelos; si no, el final destructivo
       case 'pas': this.onPas(e); break;
-      case 'match': this.finish(e.w); break;
+      case 'match': if (this.rp) break; if (!this.startReplay(e.w)) this.finish(e.w); break;
       case 'spark': { const a = this.actors[e.i]; this.tag('¡SPARKING!'); this.flash = Math.max(this.flash, 0.3); this.lines = 1; cam.shake(0.7); this.burst(e.x, e.y, e.z, 0xffe066, 18, 26, 1.8); this.ring(e.x, e.y, e.z, 0xffe066, 2, 14, 0.3); SFX.play('stinger'); g_rumble(250, 0.7); if (a.zid && a.zid[a.fi]) ZL3.voice(a.zid[a.fi], 'tf', 'ult'); break; }
       case 'sparkOn': this.sparks(e.x, e.y, e.z, 0xffe066, 14, 30, 0, 0.6, 0, 1.4); this.ring(e.x, e.y, e.z, 0xffffff, 1, 10, 0.2); SFX.play('ki'); break;
       case 'trStart': {                                                 // transformación: plano contrapicado que se cierra sobre el luchador
@@ -995,6 +1009,28 @@ class Versus {
     }
   }
   boomLite(e) { this.fx.add(0, e.x, e.y, e.z, 2, 0xffffff, { s1: 4.5, life: 0.3, a: 0.5 }); this.fx.add(1, e.x, e.y, e.z, 1.5, 0xffffff, { s1: 9, life: 0.4, a: 0.8 }); this.burst(e.x, e.y, e.z, 0xffffff, 22, 26, 1.1); }
+  /** Vuelve a simular el combate en silencio hasta 2,2 s antes del K.O. final y lo reproduce a cámara lenta hasta 1,3 s después.
+      Si la simulación no sale igual que la original (por ejemplo, porque algo cambió fuera de las órdenes), no se enseña */
+  startReplay(w) {
+    const R = this.rec; if (!R || R.ko < 0 || Save.d.opt.noReplay) return false;
+    const i0 = Math.max(0, R.ko - 132), end = Math.min(R.cmds.length, R.ko + 78);
+    let rs;
+    try {
+      rs = new VsSim(R.A, R.B, Object.assign({}, R.opt)); rs.rng = vsRng(R.opt.seed);
+      for (let i = 0; i < i0; i++) { const q = R.cmds[i]; if (q[2]) rs.pt = this.iEnd; vsStep(rs, q[0], q[1]); rs.ev.length = 0; }
+    } catch (err) { console.warn('Repetición: no se pudo simular', err); return false; }
+    const P = R.px, j = 4 * (i0 - 1);                                  // comprueba posición y vida de los dos al empezar la repetición
+    if (i0 > 0 && [rs.f[0].x, rs.f[1].x, rs.f[0].hp, rs.f[1].hp].some((v, k) => Math.abs(v - P[j + k]) > (k < 2 ? 0.05 : 0.5))) { console.warn('Repetición: la simulación no coincide'); return false; }
+    this.realSim = this.sim; this.sim = rs; this.rp = { rec: R, i: i0, i0, end, w };
+    for (let i = 0; i < 2; i++) { const f = rs.f[i], p = this.prev[i]; p.x = f.x; p.y = f.y; p.z = f.z; }
+    this.acc = 0; this.slow = 0; this.el.classList.add('rpl');
+    if (!this.el.querySelector('.rplL')) this.el.insertAdjacentHTML('beforeend', '<div class="rplL"><i></i>REPETICIÓN<small>' + vsKeyName(VS_KEYS[0].ATK) + ' para saltar</small></div>');
+    return true;
+  }
+  endReplay() {
+    const w = this.rp.w; this.sim = this.realSim; this.realSim = null; this.rp = null; this.rec = null;
+    this.scale = 1; this.slow = 0; this.el.classList.remove('rpl'); this.finish(w);
+  }
   finish(w) {
     const d = this.actors[w].def, c = this.cfg, sim = this.sim, tw = c.mode === 'ladder' ? this.tw : null, win = w === 0, S = VsStats.d(), N = VS_TOWER.n;
     VsStats.fight(this.ids[0], win, win && sim.f[1].wins === 0, Math.round(sim.tick / 60), this.run, c.mode === 'local');
