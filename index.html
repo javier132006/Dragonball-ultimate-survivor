@@ -14,11 +14,15 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = '1bdca263';
+  window.V = '2ba402dd';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=1bdca263"></script>
+<script src="js/assetver.js?v=2ba402dd"></script>
+<!-- Idioma: el inglés se traduce en pantalla (js/i18n.js); va antes que nada para traducir también la pantalla de carga -->
+<script src="js/lang_en.js?v=69a93f19"></script>
+<script src="js/i18n.js?v=51b4fd5c"></script>
+<script>I18N.init();</script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

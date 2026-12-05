@@ -291,7 +291,7 @@ class Game {
         if (b.classList.contains('tgl')) SFX.play('toggle', !b.classList.contains('on')); else SFX.play('click');
       }, true); }
     ui.el.menu.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
+      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
       if (!t) return;
       SFX.play('click');
       const D = t.dataset;
@@ -348,6 +348,7 @@ class Game {
       else if (D.fps !== undefined) { Save.d.opt.fps = !Save.d.opt.fps; Save.write(); ui.renderMenu(); }
       else if (D.bind) ui.startBind(D.bind);
       else if (D.bindreset !== undefined) { Binds.reset(); Save.write(); ui.refreshKeys(); ui.keepScroll(() => ui.renderMenu()); }
+      else if (D.lang) { if (D.lang !== I18N.lang) { Save.d.opt.lang = D.lang; Save.write(); I18N.set(D.lang); ui.keepScroll(() => ui.renderMenu()); } }
       else if (D.cb) { Save.d.opt.cb = D.cb; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.hc !== undefined) { Save.d.opt.hc = !Save.d.opt.hc; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.tz) { Save.d.opt.tz = +D.tz; Save.write(); ui.applyAccess(); ui.keepScroll(() => ui.renderMenu()); }

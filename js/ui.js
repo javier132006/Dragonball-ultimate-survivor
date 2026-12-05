@@ -888,7 +888,9 @@ class UIManager {
     const v = Save.d.vol || { mus: 0.5, sfx: 0.75 }, O = Save.d.opt, sl = (k, name, val) => '<div class="item opt"><div><b>' + name + '</b><input type="range" min="0" max="100" value="' + Math.round(val * 100) + '" data-vol="' + k + '"></div><b>' + Math.round(val * 100) + '%</b></div>';
     const qb = [['auto', 'Auto'], ['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']].map((q) => '<button class="qb' + (O.quality === q[0] ? ' on' : '') + '" data-q="' + q[0] + '">' + q[1] + '</button>').join('');
     const pr = this.game && this.game.perf ? this.game.perf.pr : 1;
-    this.el.menuBody.innerHTML = '<div class="shop">' + sl('mus', 'Música', v.mus) + sl('sfx', 'Efectos de sonido', v.sfx) +
+    this.el.menuBody.innerHTML = '<div class="shop">' +
+      '<div class="item opt wide"><div><b>Idioma · Language</b><div class="qbs">' + [['es', 'Español'], ['en', 'English']].map((q) => '<button class="qb' + ((O.lang || I18N.lang) === q[0] ? ' on' : '') + '" data-lang="' + q[0] + '">' + q[1] + '</button>').join('') + '</div></div></div>' +
+      sl('mus', 'Música', v.mus) + sl('sfx', 'Efectos de sonido', v.sfx) +
       '<div class="item opt wide"><div><b>Calidad gráfica</b><div class="qbs">' + qb + '</div><p>AUTO ajusta la resolución sola para mantener 60 FPS y quita las sombras si hace falta. BAJA: sin sombras, menos partículas y sin suavizado de bordes (este último, al recargar la página). Resolución actual: x' + pr.toFixed(2) + '</p></div></div>' +
       '<div class="item opt wide"><div><b>Teclas</b><p>' + (this.bindWait ? 'Pulsa la tecla nueva para «' + BIND_ACTS.find((x) => x[0] === this.bindWait)[1] + '». ESC para cancelar.' : 'Toca una acción y pulsa la tecla que quieras. Si esa tecla ya era de otra acción, se intercambian. Las flechas también mueven siempre.') + (this.bindMsg ? ' <span class="omsg">' + this.bindMsg + '</span>' : '') + '</p>' +
       '<div class="kgrid">' + BIND_ACTS.map((x) => '<button class="kbtn' + (this.bindWait === x[0] ? ' on' : '') + '" data-bind="' + x[0] + '"><span>' + x[1] + '</span><kbd>' + (this.bindWait === x[0] ? '…' : Binds.label(x[0])) + '</kbd></button>').join('') + '</div>' +
