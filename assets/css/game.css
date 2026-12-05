@@ -2221,10 +2221,10 @@ html.noblink #pl .bar.hp.low::before{animation:none}
   #menu .item:not(.info){border-width:10px 12px!important}}
 
 /* ---------- Cambio entre pantallas del menú: la pantalla nueva aparece con un fundido corto y sube un poco ---------- */
-#menu.wp>*{animation:wpIn .26s cubic-bezier(.2,.7,.3,1) both}
-#menu.wp>#menuNav{animation-duration:.2s}
+#menu.mfade>*{animation:wpIn .26s cubic-bezier(.2,.7,.3,1) both}
+#menu.mfade>#menuNav{animation-duration:.2s}
 @keyframes wpIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#menu.wp>*{animation:none}}
+@media (prefers-reduced-motion:reduce){#menu.mfade>*{animation:none}}
 
 /* ---------- Récords · Tus partidas ---------- */
 .lgw{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:0;overflow-y:auto;align-items:start}

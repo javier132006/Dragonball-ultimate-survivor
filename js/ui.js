@@ -502,11 +502,11 @@ class UIManager {
   }
 
   /** Cada pantalla rellena this.hdr = { t: título, s: subtítulo, c: color de la cabecera, tabs: pestañas } y su cuerpo */
-  /** Al cambiar de pantalla del menú, la nueva entra con un fundido corto (CSS #menu.wp) */
+  /** Al cambiar de pantalla del menú, la nueva entra con un fundido corto (CSS #menu.mfade; ojo: .wp ya es otra clase) */
   wipe() {
     const m = this.el.menu;
-    m.classList.remove('wp'); void m.offsetWidth; m.classList.add('wp');
-    clearTimeout(this._wpT); this._wpT = setTimeout(() => m.classList.remove('wp'), 320);
+    m.classList.remove('mfade'); void m.offsetWidth; m.classList.add('mfade');
+    clearTimeout(this._wpT); this._wpT = setTimeout(() => m.classList.remove('mfade'), 320);
   }
   renderMenu() {
     const e = this.el, s = this.screen;
