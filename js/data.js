@@ -1243,7 +1243,11 @@ const Save = {
       return true;
     } catch (e) { return false; }
   },
-  write() { try { localStorage.setItem('dbus_save_v1', JSON.stringify(this.d)); } catch (e) { /* almacenamiento no disponible */ } },
+  write() {
+    this.d.savedAt = Date.now();                                        // para saber qué guardado es más nuevo (nube o este navegador)
+    try { localStorage.setItem('dbus_save_v1', JSON.stringify(this.d)); } catch (e) { /* almacenamiento no disponible */ }
+    if (this.onWrite) this.onWrite();                                   // online.js: lo sube a la nube un rato después
+  },
   lab(id) { return this.d.up[id] || 0; },
   /** Renueva las misiones diarias si cambió el día (3 al azar, fijadas por la fecha) */
   checkDaily() {

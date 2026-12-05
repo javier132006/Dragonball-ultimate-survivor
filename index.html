@@ -14,11 +14,11 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = 'ac0bd0b5';
+  window.V = '9298bf78';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=ac0bd0b5"></script>
+<script src="js/assetver.js?v=9298bf78"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2269,6 +2269,13 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 .lgb{flex:1;height:10px;background:rgba(0,0,0,.35);border-radius:2px;overflow:hidden}.lgb s{display:block;height:100%}
 .lgt{margin-top:14px;padding:10px 14px;border-left:4px solid #ffd43b;background:rgba(255,212,59,.1)}.lgt b{font:400 16px var(--hero);color:#ffd43b}.lgt p{margin:2px 0 0;font:600 13px var(--body);color:#fff}
 @media (max-width:900px),(max-height:520px){.lgw{grid-template-columns:1fr}.lgk{grid-template-columns:repeat(2,1fr)}}
+
+/* Ventana de elegir partida (nube o este dispositivo) */
+.mbox.cld{max-width:620px}.cldr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.cldc{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.3);text-align:left}
+.cldc small{font:800 11px var(--body);letter-spacing:.08em;color:var(--t3)}.cldc small u{text-decoration:none;color:#3ee08a;margin-left:6px}
+.cldc b{font:400 22px var(--hero);color:#fff}.cldc span{font:600 13px var(--body);color:var(--t2)}.cldc .abtn{margin-top:8px}
+@media (max-width:620px){.cldr{grid-template-columns:1fr}}
 </style>
 </head>
 <body>

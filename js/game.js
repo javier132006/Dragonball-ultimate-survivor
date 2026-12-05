@@ -95,6 +95,7 @@ class Game {
     // Cuenta y ranking mundial (Supabase). Si no está configurado, el juego funciona igual
     this.online = new Online();
     this.online.onChange = () => { if (this.state === 'menu') this.ui.renderMenu(); };
+    this.online.onConflict = (cloud) => this.ui.cloudAsk(cloud);
     this.online.init().catch((e) => console.error(e));
     this.bindEvents();
     this.clock = new THREE.Clock();
@@ -337,6 +338,8 @@ class Game {
       else if (D.vsback !== undefined) { ui.vbook = null; this.versus.open(); }
       else if (D.atab) { ui.atab = D.atab; ui.renderMenu(); }
       else if (D.rtabGo) { ui.rtab = D.rtabGo; this.go('records'); }
+      else if (D.acct === 'push') this.online.pushSave().then((ok) => { ui.cloudMsg = ok ? 'Partida subida a la nube.' : 'No se ha podido subir.'; ui.renderMenu(); });
+      else if (D.acct === 'pull') this.online.pullSave().then((c) => { if (c && c.data) ui.cloudAsk(c.data); else { ui.cloudMsg = 'Aún no hay ninguna partida en la nube.'; ui.renderMenu(); } }).catch(() => { ui.cloudMsg = 'No se ha podido conectar.'; ui.renderMenu(); });
       else if (D.acct === 'out') this.online.signOut().then(() => { ui.atab = 'login'; ui.renderMenu(); });
       else if (D.q) { Save.d.opt.quality = D.q; Save.write(); this.perf.pr = 1; this.applyQuality(); ui.renderMenu(); }
       else if (D.flash !== undefined) { Save.d.opt.flash = !Save.d.opt.flash; Save.write(); ui.applyAccess(); ui.renderMenu(); }
@@ -412,7 +415,11 @@ class Game {
       else if (D.tswap) this.tradeSwap(D.tswap);
       else if (D.tdel) this.tradeDelete(D.tdel);
     });
-    ui.el.modal.addEventListener('click', (e) => { if (e.target.closest('[data-login]')) this.claimLogin(); else if (e.target.closest('[data-close]')) ui.hideModal(); });
+    ui.el.modal.addEventListener('click', (e) => {
+      const cl = e.target.closest('[data-cloud]');
+      if (cl) { const d = ui.cloudData; ui.cloudData = null; if (cl.dataset.cloud === 'cloud') this.online.useCloud(d); else this.online.pushSave(); ui.hideModal(); if (this.state === 'menu') ui.renderMenu(); return; }
+      if (e.target.closest('[data-login]')) this.claimLogin(); else if (e.target.closest('[data-close]')) ui.hideModal();
+    });
     ui.el.cardRow.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) ui.pickCard(+c.dataset.i); });
     ui.el.cardFoot.addEventListener('click', (e) => { if (e.target.closest('[data-reroll]')) this.reroll(); });
     ui.el.scrA.onclick = () => { ui.el.scrA.blur(); if (this.state === 'pause') this.togglePause(); else this.again(); };

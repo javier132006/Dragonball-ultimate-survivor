@@ -323,6 +323,12 @@ Object.assign(UIManager.prototype, {
       '<label>Nombre de jugador<input id="acName" maxlength="16" autocomplete="nickname" value="' + escHtml(on.name) + '"></label>' +
       '<button class="abtn" type="submit">Cambiar nombre</button><p class="msg" id="acMsg" role="status"></p>' +
       '<div class="arow"><button type="button" class="abtn alt" data-rtab-go="online">Ver ranking mundial</button><button type="button" class="abtn alt" data-acct="out">Cerrar sesión</button></div></form>' +
+      '<div class="acct"><h4 class="sec">Guardado en la nube</h4>' + (on.cloud === 'missing'
+        ? '<p class="dim">Falta preparar la base de datos: ejecuta <b>supabase/saves.sql</b> en el SQL Editor de Supabase.</p>'
+        : '<p class="dim">Tu partida se sube sola a tu cuenta cada vez que se guarda. En otro dispositivo, entra con la misma cuenta y te preguntará si quieres usarla.' +
+          (on.cloudAt ? ' Última subida: ' + new Date(on.cloudAt).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.' : '') + (on.cloud === 'err' ? ' <b>Ahora mismo no hay conexión.</b>' : '') + '</p>' +
+          '<div class="arow"><button type="button" class="abtn" data-acct="push">Subir ahora</button><button type="button" class="abtn alt" data-acct="pull">Cargar de la nube</button></div>') +
+        '<p class="msg" role="status">' + (this.cloudMsg || '') + '</p></div>' +
       '<form class="acct" data-acct-form="chpass" novalidate><h4 class="sec">Cambiar contraseña</h4>' +
       '<label>Contraseña nueva' + pass('acPass', 'Mínimo 6 caracteres', 'new-password') + '</label><label>Repítela' + pass('acPass2', '', 'new-password') + '</label>' +
       '<button class="abtn" type="submit">Cambiar contraseña</button><p class="msg" id="acMsg2" role="status"></p></form></div>';

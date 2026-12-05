@@ -1144,6 +1144,7 @@ class UIManager {
 
   /* ---------- Ventana de recompensa diaria y salida ---------- */
   showLogin() {
+    if (this.cloudData) { this.loginPending = true; return; }           // primero se elige la partida (nube o dispositivo); luego la recompensa
     const r = Save.checkLogin();
     if (!r) return;
     let days = '';
@@ -1151,7 +1152,21 @@ class UIManager {
     this.el.modal.innerHTML = '<div class="mbox"><small>RECOMPENSA DIARIA</small><h2>¡DÍA ' + r.streak + ' DE RACHA!</h2><div class="streak">' + days + '</div><div class="reward">+' + r.reward + ' MONEDAS</div><button data-login>COBRAR</button></div>';
     this.el.modal.classList.add('show');
   }
-  hideModal() { this.el.modal.classList.remove('show'); }
+  hideModal() {
+    this.el.modal.classList.remove('show');
+    if (this.cloudPending) { const c = this.cloudPending; this.cloudPending = null; this.cloudAsk(c); }          // la pregunta de la nube esperaba su turno
+    else if (this.loginPending && !this.cloudData) { this.loginPending = false; this.showLogin(); }
+  }
+  /** La nube tiene otra partida: se enseñan las dos y el jugador elige con cuál se queda */
+  cloudAsk(cloud) {
+    if (this.el.modal.classList.contains('show') && !this.cloudData) { this.cloudPending = cloud; return; }   // hay otra ventana abierta (recompensa diaria)
+    this.cloudData = cloud; const A = Online.sum(cloud), B = Online.sum(Save.d), newer = (cloud.savedAt || 0) > (Save.d.savedAt || 0);
+    const col = (t, S, k, tag) => '<div class="cldc"><small>' + t + (tag ? ' <u>MÁS NUEVA</u>' : '') + '</small><b>' + S.when + '</b><span>' + S.zeni + ' zeni · ' + S.cry + ' cristales</span><span>' + S.runs + ' partidas · ' + S.chars + ' guerreros</span>' +
+      '<button class="abtn' + (k === 'cloud' ? '' : ' alt') + '" data-cloud="' + k + '">' + (k === 'cloud' ? 'Usar la de la nube' : 'Quedarme con esta') + '</button></div>';
+    this.el.modal.innerHTML = '<div class="mbox cld"><small>GUARDADO EN LA NUBE</small><h2>¿Con qué partida sigues?</h2><p class="dim">Tu cuenta tiene una partida distinta a la de este dispositivo. La que no elijas se sustituye.</p>' +
+      '<div class="cldr">' + col('En la nube', A, 'cloud', newer) + col('En este dispositivo', B, 'here', !newer) + '</div></div>';
+    this.el.modal.classList.add('show');
+  }
   showExit(on) { this.el.exit.classList[on ? 'add' : 'remove']('show'); }
 }
 
