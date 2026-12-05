@@ -284,6 +284,17 @@
         if (reg.active) reg.active.postMessage({ cache: L }); };
       send(); setTimeout(send, 20000); setTimeout(send, 60000);           // las intros y demás llegan después (LATE)
     }).catch((e) => console.warn('Sin modo sin conexión:', e)));
+  // ¿Hay una versión nueva del juego? Se mira al volver a la pestaña o a la app (y cada 10 min): si estás en el menú,
+  // se recarga sola; en mitad de una partida, se espera a que vuelvas al menú
+  if (/^https?:$/.test(location.protocol)) {
+    let nuevo = false;
+    const mira = () => fetch(location.pathname + '?vchk=' + Date.now(), { cache: 'no-store' }).then((r) => r.text()).then((t) => {
+      const m = /window\.V = '([^']+)'/.exec(t); if (m && m[1] !== window.V) nuevo = true;
+    }).catch(() => {});
+    const recarga = () => { if (nuevo && window.game && /^(menu|title)$/.test(game.state) && !document.hidden) location.reload(); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) mira().then(recarga); });
+    setInterval(() => mira().then(recarga), 600000); setInterval(recarga, 5000);
+  }
 </script>
 </body>
 </html>

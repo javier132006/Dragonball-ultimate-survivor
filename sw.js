@@ -7,6 +7,7 @@
    - Three.js y las fuentes (CDN): de la caché, actualizándose en segundo plano.
    ===================================================================== */
 const CACHE = 'dbus-v1';
+const SW_REV = 2;   // cambiar esto hace que el navegador instale el service worker nuevo
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
@@ -43,7 +44,8 @@ self.addEventListener('fetch', (e) => {
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
   const same = u.origin === self.location.origin, cdn = /cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com|cdn\.jsdelivr\.net/.test(u.host);
   if (!same && !cdn) return;                                            // el ranking (Supabase) y el resto, siempre por la red
-  if (same && u.pathname.includes('/assets/local/')) return;            // música y voces propias de cada jugador: fuera
+  if (same && u.pathname.includes('/assets/local/')) return;
+  if (u.searchParams.has('vchk')) return;                               // comprobación de versión nueva (index.html): siempre a la red, sin guardar            // música y voces propias de cada jugador: fuera
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     if (cdn || (same && u.searchParams.has('v'))) {                     // caché primero
@@ -52,7 +54,7 @@ self.addEventListener('fetch', (e) => {
       const r = await fetch(req); if (r.ok || r.type === 'opaque') put(c, req, r.clone()); return r;
     }
     try {                                                               // red primero
-      const r = await fetch(req); if (r.ok) put(c, req, r.clone()); return r;
+      const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) put(c, req, r.clone()); return r;   // no-cache: pregunta siempre al servidor (si no, la caché del navegador da la página vieja unos minutos)
     } catch (err) {
       const hit = await c.match(req, { ignoreSearch: req.mode === 'navigate' }); if (hit) return hit;
       if (req.mode === 'navigate') { const idx = await c.match(new URL('index.html', self.registration.scope).href, { ignoreSearch: true }); if (idx) return idx; }
