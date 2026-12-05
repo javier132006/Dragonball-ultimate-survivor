@@ -186,7 +186,7 @@ class Summon {
     document.body.appendChild(root);
     const cv = root.querySelector('.smc'), ctx = cv.getContext('2d'), grid = root.querySelector('.sgrid'), rev = root.querySelector('.srev'), call = root.querySelector('.scall');
     const S = { t: 0, last: performance.now(), done: false, phase: 'ball', rings: [], top, shown: top, fake: top >= 2 && Math.random() < 0.55, i: 0, wait: 0, parts: [], flash: 0, bolts: [], tr: 0, zoom: 0 };
-    if (S.fake) S.shown = Math.max(0, top - 1 - (Math.random() < 0.4 ? 1 : 0));
+    S.fake = false; S.shown = 0; S.step = 0;                            // la esfera sube de color por pasos hasta la rareza que ha tocado
     // ¡¡ULTRA!! (sin engaño): antes de las esferas, la invocación de Shenron a pantalla completa (cutfx.js)
     S.shen = top >= 3 && !S.fake && typeof CutFx !== 'undefined' && CutFx.ready('shenron') ? 0 : -1;
     this.fx = { root, S };
@@ -213,6 +213,14 @@ class Summon {
     const hue = (r) => r === 3 ? 'hsl(' + ((S.t * 240) % 360) + ',100%,62%)' : GRARE[r].glow;
     const finish = () => {
       S.phase = 'end'; grid.classList.add('show'); cards.forEach((c) => c.classList.add('up'));
+      if (!S.spot) {                                                 // foco al mejor premio: se ilumina, sube y el resto se oscurece un momento
+        S.spot = true;
+        let b = -1; res.forEach((o, k) => { if (o.g && (b < 0 || o.r > res[b].r || (o.r === res[b].r && o.isNew && !res[b].isNew))) b = k; });
+        if (b >= 0 && res[b].r >= 1 && cards.length > 1) {
+          grid.classList.add('dim'); cards[b].classList.add('best'); SFX.play('medal', res[b].r);
+          setTimeout(() => { if (!S.done) { grid.classList.remove('dim'); } }, 1700);
+        }
+      }
       root.querySelector('.sbar').innerHTML = '<button class="salt" data-again="' + n + '"' + ((Save.d.crystals || 0) < (n === 10 ? GACHA_COST10 : GACHA_COST1) ? ' disabled' : '') + '>Otra vez ×' + n + '</button><button class="sok">Aceptar</button>';
       animIn(grid);
       // Resumen de la tirada encima de las cartas: qué te llevas
@@ -228,12 +236,17 @@ class Summon {
       this.g.ui.renderMenu();
       this.g.checkAch(true);                                         // logros de colección del altar
     };
+    const spark = (k) => {                                           // explosión de partículas del color de la carta al girarse
+      const c = cards[k], q = c.getBoundingClientRect(), r = res[k].r, x = q.left + q.width / 2, y = q.top + q.height / 2;
+      for (let j = 0; j < 10 + r * 14; j++) { const a = Math.random() * 6.283, v = 120 + Math.random() * (260 + r * 160); S.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.5 + r * 0.15, c: r === 3 ? null : GRARE[r].glow }); }
+      if (r >= 1) { S.rings.push({ x, y, t: 0, d: 0.4, R: q.width * 1.3, c: r === 3 ? '#fff' : GRARE[r].glow, w: 6 + r * 2 }); c.classList.add('aura'); }
+    };
     const isGood = (k) => res[k].r >= 1 || (res[k].g && res[k].isNew && res[k].g.kind === 'char');
     const revealCard = (k) => {                       // gira la carta k; SPARKING/ULTRA (o guerrero nuevo): primero la presentación grande
       const o = res[k], c = cards[k];
       const big = o.g && (o.r >= 2 || (o.isNew && o.g.kind === 'char'));
-      if (big && !S.skip) { S.phase = 'big'; kick(o.r >= 3 ? 0.9 : 0.7, 0.07, o.r >= 3 ? 500 : 320); this.bigReveal(rev, o, () => { c.classList.add('up'); animIn(c); kick(0.3, 0.02, 0); S.phase = 'flip'; S.wait = 0.25; }); }
-      else { c.classList.add('up'); animIn(c); S.wait = o.r === 1 ? 0.32 : 0.16; if (o.r === 1) { SFX.play('select'); kick(0.25, 0.015, 0); } }
+      if (big && !S.skip) { S.phase = 'big'; kick(o.r >= 3 ? 0.9 : 0.7, 0.07, o.r >= 3 ? 500 : 320); this.bigReveal(rev, o, () => { c.classList.add('up'); animIn(c); spark(k); kick(0.3, 0.02, 0); S.phase = 'flip'; S.wait = 0.25; }); }
+      else { c.classList.add('up'); animIn(c); spark(k); S.wait = o.r === 1 ? 0.32 : 0.16; if (o.r === 1) { SFX.play('select'); kick(0.25, 0.015, 0); } }
     };
     // Las 7 esferas: giran en círculo y se juntan en la esfera de 4 estrellas
     const orbs = [...Array(7).keys()].map((k) => ({ a: (k / 7) * Math.PI * 2, n: k + 1 }));
@@ -247,7 +260,7 @@ class Summon {
         const f = Math.min(15, (S.shen / SHEN_T * 16) | 0);
         if (f !== S.sf) { S.sf = f; if (f === 0) SFX.play('shenron'); if (f === 11) { SFX.play('bigboom'); kick(0.9, 0.08, 450); } }
         ctx.clearRect(0, 0, W, H); CutFx.cover(ctx, 'shenron', f, W, H, { op: 'source-over' });
-        if (S.shen >= SHEN_T) S.flash = 0.9;
+        if (S.shen >= SHEN_T) S.flash = 0.35;
         requestAnimationFrame(frame); return;
       }
       const t = S.t;
@@ -255,6 +268,7 @@ class Summon {
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.75);
       g.addColorStop(0, S.shown >= 2 ? '#3a2a08' : S.shown === 1 ? '#24123c' : '#0d1a3c'); g.addColorStop(1, '#03050c');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (S.shown >= 2) this.sky(ctx, S, W, H, t, dt);              // SPARKING: tormenta · ULTRA: cielo de Shenron
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * (0.25 + S.shown * 0.2));
       ctx.fillStyle = S.shown === 3 ? 'hsla(' + ((t * 240) % 360) + ',100%,70%,.12)' : S.shown === 2 ? 'rgba(255,220,110,.10)' : S.shown === 1 ? 'rgba(200,140,255,.09)' : 'rgba(120,180,255,.08)';
       for (let i = 0; i < 28; i++) { ctx.rotate(Math.PI * 2 / 28); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.max(W, H), -18); ctx.lineTo(Math.max(W, H), 18); ctx.closePath(); ctx.fill(); }
@@ -296,13 +310,19 @@ class Summon {
             Shenron.ball(ctx, tx, y, br, o.n, 1);
           }
           if (!S.lit && lit > 0) { S.lit = true; SFX.play('charge'); kick(0.15, 0.01, 60); }
-          if (t + dt >= T1) { S.flash = 0.45; SFX.play('bigboom'); kick(0.45, 0.04, 160); S.rings.push({ x: cx, y: cy, t: 0, d: 0.55, R: Math.min(W, H) * 0.5, c: '#fff1c2', w: 10 }); }
+          if (t + dt >= T1) { S.flash = 0.22; SFX.play('bigboom'); kick(0.45, 0.04, 160); S.rings.push({ x: cx, y: cy, t: 0, d: 0.55, R: Math.min(W, H) * 0.5, c: '#fff1c2', w: 10 }); }
         } else {
           // La esfera grande gira; a los 1,9 s puede «cambiar» a una rareza mejor
           const tb = t - T1, p = Math.min(1, tb / 0.9), e = 1 - Math.pow(1 - p, 3), r = 16 + e * Math.min(W, H) * 0.14;
           const y = cy + Math.sin(t * 3) * 6 * e;
-          if (S.fake && tb > 1.0 && S.shown !== S.top) { S.shown = S.top; S.flash = 0.55; S.rings.push({ x: cx, y, t: 0, d: 0.5, R: Math.min(W, H) * 0.45, c: hue(S.top), w: 12 }); this.callout(call, S.top); SFX.play('shenron'); kick(0.8, 0.08, 380); for (let k = 0; k < 40; k++) S.parts.push({ x: cx, y, vx: (Math.random() - 0.5) * 900, vy: (Math.random() - 0.5) * 900, l: 0.8 }); }
-          if (!S.fake && tb > 0.7 && !S.called && S.top >= 2) { S.called = true; this.callout(call, S.top); SFX.play('achieve'); }
+          if (S.step < S.top && tb > 0.45 + S.step * 0.4) {            // ¡sube de rareza! (azul → morado → dorado → arcoíris)
+            S.step++; S.shown = S.step; const last = S.step === S.top;
+            S.flash = last ? 0.5 : 0.25; S.rings.push({ x: cx, y, t: 0, d: 0.45, R: Math.min(W, H) * (0.3 + S.step * 0.1), c: hue(S.shown), w: 10 + S.step * 3 });
+            for (let k = 0; k < 18 + S.step * 10; k++) S.parts.push({ x: cx, y, vx: (Math.random() - 0.5) * 900, vy: (Math.random() - 0.5) * 900, l: 0.8 });
+            kick(0.3 + S.step * 0.15, 0.03 + S.step * 0.01, 120 + S.step * 60); SFX.play(S.step >= 2 ? 'bigboom' : 'boom');
+            if (S.step === 2) S.storm = 0.01;                                // SPARKING: se nubla y empiezan los rayos
+            if (last && S.top >= 2) { this.callout(call, S.top); SFX.play(S.top === 3 ? 'shenron' : 'achieve'); }
+          }
           // Rayos de ki alrededor (más cuanto mejor la rareza)
           if (Math.random() < 0.15 + S.shown * 0.12) S.bolts.push({ a: Math.random() * 6.28, l: 0.18, r });
           ctx.strokeStyle = hue(S.shown); ctx.lineWidth = 3;
@@ -341,7 +361,7 @@ class Summon {
           // Las normales (HERO sin guerrero nuevo) se giran todas a la vez; luego, de una en una, solo las buenas
           const low = res.map((o, k) => k).filter((k) => !isGood(k));
           S.queue = res.map((o, k) => k).filter((k) => isGood(k));
-          low.forEach((k, j) => setTimeout(() => { if (S.done) return; cards[k].classList.add('up'); animIn(cards[k]); }, j * 45));
+          low.forEach((k, j) => setTimeout(() => { if (S.done) return; cards[k].classList.add('up'); animIn(cards[k]); spark(k); }, j * 45));
           if (low.length) SFX.play('tp');
           S.wait = low.length ? 0.45 + low.length * 0.045 : 0.2;
         }
@@ -354,7 +374,7 @@ class Summon {
         }
       }
       // Chispas
-      for (const q of S.parts) { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; if (q.l > 0) { ctx.fillStyle = S.shown === 3 ? 'hsl(' + ((q.x + t * 300) % 360) + ',100%,70%)' : GRARE[S.shown].glow; ctx.globalAlpha = Math.min(1, q.l * 1.5); ctx.fillRect(q.x - 3, q.y - 3, 6, 6); } }
+      for (const q of S.parts) { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; if (q.l > 0) { ctx.fillStyle = q.c || (S.shown === 3 || q.c === null ? 'hsl(' + ((q.x + t * 300) % 360) + ',100%,70%)' : GRARE[S.shown].glow); ctx.globalAlpha = Math.min(1, q.l * 1.5); ctx.fillRect(q.x - 3, q.y - 3, 6, 6); } }
       ctx.globalAlpha = 1; S.parts = S.parts.filter((q) => q.l > 0);
       for (const g2 of S.rings) {                                     // ondas expansivas
         g2.t += dt; const u = g2.t / g2.d; if (u < 0 || u >= 1) continue;
@@ -384,8 +404,30 @@ class Summon {
       const ag = ev.target.closest('[data-again]'); if (ag) { close(); this.pull(+ag.dataset.again); return; }
       if (ev.target.closest('.sskip')) { S.skip = true; if (S.shen >= 0) S.shen = SHEN_T; if (this.revEnd) this.revEnd(); rev.innerHTML = ''; rev.className = 'srev'; call.className = 'scall'; finish(); return; }
       if (S.shen >= 0 && S.shen < SHEN_T) { S.shen = SHEN_T; return; }                      // salta la invocación
-      if (S.phase === 'ball' && S.t < T1 + 1.7) { for (const o of orbs) o.landed = true; S.t = Math.max(S.t, S.fake ? T1 + 1.02 : T1 + 1.6); }
+      if (S.phase === 'ball' && S.t < T1 + 1.7) { for (const o of orbs) o.landed = true; S.t = Math.max(S.t, T1 + 1.6); S.step = S.top; S.shown = S.top; if (S.top >= 2) this.callout(call, S.top); }
     });
+  }
+  /** Cielo de la invocación cuando toca algo bueno: SPARKING = tormenta (nubes que pasan y rayos que caen);
+      ULTRA = cielo verde de Shenron con el dragón de fondo y la misma tormenta */
+  sky(ctx, S, W, H, t, dt) {
+    S.storm = Math.min(1, (S.storm || 0) + dt * 1.5); const a = S.storm;
+    if (S.shown === 3) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(20,70,40,' + 0.85 * a + ')'); g.addColorStop(1, 'rgba(3,12,8,' + 0.85 * a + ')');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (typeof CutFx !== 'undefined' && CutFx.ready('shenron')) { ctx.save(); ctx.globalAlpha = 0.28 * a; CutFx.cover(ctx, 'shenron', 15, W, H, { op: 'screen' }); ctx.restore(); }
+    } else { ctx.fillStyle = 'rgba(8,8,20,' + 0.55 * a + ')'; ctx.fillRect(0, 0, W, H); }
+    if (!S.clouds) S.clouds = [...Array(9).keys()].map((k) => ({ x: Math.random() * W, y: Math.random() * H * 0.45, r: 60 + Math.random() * 120, v: 15 + Math.random() * 35 }));
+    ctx.fillStyle = S.shown === 3 ? 'rgba(30,60,45,' + 0.55 * a + ')' : 'rgba(40,36,60,' + 0.6 * a + ')';
+    for (const c of S.clouds) {                                      // nubes que pasan
+      c.x += c.v * dt; if (c.x - c.r * 2 > W) c.x = -c.r * 2;
+      ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 1.6, c.r * 0.5, 0, 0, 6.283); ctx.ellipse(c.x + c.r * 0.8, c.y - c.r * 0.2, c.r, c.r * 0.45, 0, 0, 6.283); ctx.fill();
+    }
+    S.ltT = (S.ltT || 0.4) - dt;                                     // rayos del cielo
+    if (S.ltT <= 0) { S.ltT = 0.5 + Math.random() * 0.9; let x = Math.random() * W, y = 0; const P = [[x, y]]; while (y < H * (0.5 + Math.random() * 0.4)) { y += 20 + Math.random() * 40; x += (Math.random() - 0.5) * 60; P.push([x, y]); } S.lt = { P, l: 0.22 }; S.flash = Math.max(S.flash, 0.12); SFX.play('zap'); }
+    if (S.lt && S.lt.l > 0) {
+      S.lt.l -= dt; ctx.save(); ctx.globalAlpha = Math.min(1, S.lt.l / 0.15); ctx.strokeStyle = S.shown === 3 ? '#b8ffd8' : '#e2d8ff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 18; ctx.lineWidth = 3;
+      ctx.beginPath(); S.lt.P.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore();
+    }
   }
   /** Rótulo grande: ¡SPARKING! o ¡¡ULTRA!! */
   callout(el, r) {
