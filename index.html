@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '0eda8969';
+  window.V = 'b02c1805';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=0eda8969"></script>
+<script src="js/assetver.js?v=b02c1805"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2210,6 +2210,18 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #tip{display:inline-block;max-width:min(520px,90vw);padding:9px 46px 10px;border-style:solid;border-width:0 34px;border-image:url(assets/ui/ld_tip.png?v=7618ba80) 0 70 fill;color:#fff!important}
 #tip:empty{display:none}
 @media (prefers-reduced-motion:reduce){#loading .dball.spin{animation-duration:2.4s}}
+
+/* ---------- Avisos grandes del centro en su cartel (assets/ui/ban_*): destello de entrada detrás y «!» en los de peligro ---------- */
+#toast{--bw:26px;display:inline-block;padding:4px 16px 2px;border-style:solid;border-width:var(--bw) calc(var(--bw)*2.6);border-image:url(assets/ui/ban_ev.png?v=d5d06263) 46 92 fill;line-height:1.05;color:#fff;isolation:isolate}
+#toast.b-dg{border-image:url(assets/ui/ban_dg.png?v=330b811f) 36 92 fill;color:#ffe4e4}
+#toast.b-ok{border-image:url(assets/ui/ban_ok.png?v=936c558b) 40 92 fill;color:#eaffef}
+#toast.b-sp{border-image:url(assets/ui/ban_sp.png?v=76df3221) 40 92 fill;color:#f2e6ff}
+#toast::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:160%;height:240%;transform:translate(-50%,-50%);background:url(assets/ui/ban_flash.png?v=b2128952) 0 0/600% 100% no-repeat;opacity:0;pointer-events:none}
+#toast.go::before{animation:banFl .42s steps(6) forwards}
+@keyframes banFl{0%{opacity:1;background-position:0 0}99%{opacity:1}100%{opacity:0;background-position:120% 0}}
+#toast.b-dg::after{content:'';position:absolute;left:calc(var(--bw)*-2.6 - 44px);top:50%;width:64px;height:60px;transform:translateY(-50%) rotate(-10deg);background:url(assets/ui/excl_r.png?v=ce62a0b0) center/contain no-repeat}
+@media (max-height:520px),(max-width:700px){#toast{--bw:16px}#toast.b-dg::after{width:40px;height:38px;left:calc(var(--bw)*-2.6 - 14px)}}
+@media (prefers-reduced-motion:reduce){#toast.go::before{animation:none}}
 </style>
 </head>
 <body>

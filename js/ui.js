@@ -105,8 +105,12 @@ class UIManager {
       d._k = setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2200);
       return;
     }
-    const t = this.el.toast;
-    t.textContent = text; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go');
+    const t = this.el.toast, u = String(text).toUpperCase();
+    // Cartel según el tipo de aviso (sprites assets/ui/ban_*): peligro rojo, logro verde, especial morado y el resto amarillo
+    const k = /ERUPCI|JEFE|RING!|PIERDE|PELIGRO|CUIDADO|ÚLTIMO COMBATE|SE AGOTA|SE DESHACE|SEGUNDOS/.test(u) ? 'dg'
+      : /CUMPLIDO|LLUVIA DE SENZU|LOGRO|CONSEGUID|COMPLETAD|¡NIVEL|DESBLOQUE/.test(u) ? 'ok'
+      : /GRIETA|FUSI|TORMENTA|SHENRON|DESEO|TRANSFORM|PORTAL|DIMENSI/.test(u) ? 'sp' : 'ev';
+    t.textContent = text; t.className = 'b-' + k; void t.offsetWidth; t.classList.add('go');
   }
 
   /* ---------- HUD ---------- */
