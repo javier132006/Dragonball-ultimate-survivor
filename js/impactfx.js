@@ -15,7 +15,7 @@ const ImpactArt = {
   load(cid, fi) {
     const n = this.name(cid, fi);
     if (this.img[n] || !this.has(cid, fi)) return;
-    const im = new Image(); im.decoding = 'async'; im.src = SPRITE_DATA[n].src; this.img[n] = im;
+    const im = new Image(); im.decoding = 'async'; im.src = sheetSrc(SPRITE_DATA[n]); this.img[n] = im;
   },
   /** Todas las formas de un personaje */
   prep(ch) { if (ch && ch.forms) ch.forms.forEach((f, i) => this.load(ch.id, i)); },

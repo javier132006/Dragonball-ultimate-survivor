@@ -72,6 +72,7 @@ def main(src, mapa, vista=None):
             print('%-10s %s píxel %.1f · %dx%d' % (key, fn[:8], s, w, h))
     lines = ['// Generado por tools/make_impacts.py — impact frames de cada forma (oscuro y blanco). Los dibuja js/impactfx.js',
              'window.SPRITE_DATA = window.SPRITE_DATA || {};']
+    from late_files import externalize; externalize(data)   # imágenes a assets/late/*.webp (el .js solo lleva sus datos)
     for n in sorted(data): lines.append('window.SPRITE_DATA[%s] = %s;' % (json.dumps(n), json.dumps(data[n])))
     open(OUT, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
     print(len(data), 'impactos ·', os.path.getsize(OUT) // 1024, 'KB')

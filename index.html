@@ -14,11 +14,11 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = '6b42e98e';
+  window.V = 'e094a832';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=6b42e98e"></script>
+<script src="js/assetver.js?v=e094a832"></script>
 <!-- Idioma: el inglés se traduce en pantalla (js/i18n.js); va antes que nada para traducir también la pantalla de carga. El diccionario (js/lang_en.js, ~500 KB) solo se descarga si el idioma es inglés -->
 <script src="js/i18n.js?v=d3ffddbb"></script>
 <script>I18N.init();</script>
@@ -214,7 +214,7 @@
     'js/versus/input.js', 'js/versus/sim.js', 'js/versus/net.js', 'js/versus/zchoreo.js', 'js/versus/zfx.js', 'js/versus/zdf.js', 'js/versus/view.js', 'js/versus/modes.js', 'js/versus/ults.js', 'js/versus/extras.js', 'js/versus/estilo.js', 'js/versus/tutorial.js', 'js/versus/story.js', 'js/versus/roster.js', 'js/versus/narrador.js', 'js/versus/vsel.js', 'js/versus/versus.js', 'js/bossepic.js'];   // Modo Versus (módulo aparte)
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', SUPA_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
   const ASSETS = ['assets/zl3.js', 'assets/gokuue.js', 'assets/broly3.js', 'assets/pfx.js', 'assets/summons.js', 'assets/summons2.js'];
-  // Intros e impact frames de las formas (4,9 MB): no hacen falta en el menú. Se descargan en segundo plano cuando ya sale
+  // Datos de las intros e impact frames de las formas (unos 45 KB; las imágenes están en assets/late y se piden solo las del personaje que se usa): no hacen falta en el menú. Se descargan en segundo plano cuando ya sale
   // «Pulsa para empezar»; quien los necesite antes espera a window.LATE_P (js/game.js, js/versus/versus.js)
   const LATE = ['assets/intros.js', 'assets/impacts.js'];
   let lateOk; window.LATE_P = new Promise((r) => { lateOk = r; });   // impacts.js: impact frames de cada forma (tools/make_impacts.py)   // intros.js: intros de cada forma (tools/make_intros.py)

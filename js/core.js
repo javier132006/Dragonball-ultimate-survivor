@@ -230,9 +230,13 @@ function loadSheet(name) {
       resolve({ tex, cols: d.cols, rows: d.rows, w: d.w, h: d.h, hs: d.hs, anc: d.anc, wh: d.wh });   // hs/anc: hojas de carga (celda más alta) · wh: intros (alto de la celda en el mundo)
     };
     img.onerror = () => resolve(null);
-    img.src = d.src;
+    img.src = sheetSrc(d);
   });
 }
+/** Dirección de la imagen de una hoja: base64 dentro del .js, o archivo suelto (assets/late, intros e impact frames) con su huella */
+/** Con doble clic (file://) el navegador no deja subir a la GPU imágenes sueltas: esas hojas se saltan (las intros son opcionales) */
+function sheetOk(d) { return /^data:/.test(d.src) || location.protocol !== 'file:'; }
+function sheetSrc(d) { return /^data:/.test(d.src) ? d.src : av(d.src); }
 /** Carga todas las hojas. `onEach(hechas, total)` avisa del progreso (pantalla de carga) */
 function loadSheets(names, onEach) {
   let n = 0;

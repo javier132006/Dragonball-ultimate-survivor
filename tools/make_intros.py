@@ -225,6 +225,7 @@ def main(src, mapa, vista=None):
         prev.append((name, q))
     lines = ['// Generado por tools/make_intros.py — intros de cada forma (hojas 4×4 en WebP sin pérdida). Las usa js/intro.js',
              'window.SPRITE_DATA = window.SPRITE_DATA || {};']
+    from late_files import externalize; externalize(out)   # imágenes a assets/late/*.webp (el .js solo lleva sus datos)
     for n in sorted(out): lines.append('window.SPRITE_DATA[%s] = %s;' % (json.dumps(n), json.dumps(out[n])))
     lines.append('window.INTRO_SHEETS = %s;' % json.dumps(sorted(out)))
     open(OUT, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')

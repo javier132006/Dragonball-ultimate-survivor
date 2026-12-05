@@ -225,7 +225,7 @@ const FORM_INTRO_T = FORM_INTRO_FT.reduce((a, b) => a + b, 0);
 const FormIntros = {
   pend: {},
   name: (cid, fi) => 'in_' + cid + '_' + (fi | 0),
-  has(cid, fi) { return !!(window.SPRITE_DATA && SPRITE_DATA[this.name(cid, fi)]); },
+  has(cid, fi) { return !!(window.SPRITE_DATA && SPRITE_DATA[this.name(cid, fi)]) && sheetOk(SPRITE_DATA[this.name(cid, fi)]); },
   /** Fotograma de la intro a los t segundos (el último se queda) */
   frame(t) { for (let k = 0; k < 16; k++) { if (t < FORM_INTRO_FT[k]) return k; t -= FORM_INTRO_FT[k]; } return 15; },
   /** Segundo en que empieza el fotograma k */
