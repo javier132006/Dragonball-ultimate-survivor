@@ -239,6 +239,32 @@ html.hc #vs .keys,html.hc #vs .box p{color:#fff;font-size:14px}
   #vs .kj{width:19px;height:19px;font-size:10px;line-height:15px}#vs .trl{font-size:14px}#vs .box{min-width:0;width:min(88%,400px)}#vs .box.pz{width:94vw;max-width:none;flex-direction:column;gap:10px;overflow-y:auto}#vs .pzb{width:auto}#vs .pzm{border-left:0;border-top:2px dashed rgba(255,255,255,.18);padding:10px 0 0;overflow:visible}#vs .ml.two{grid-template-columns:1fr}#vs .ml kbd{flex-basis:150px}#vs .box.pz h2{margin-top:0}#vs .box.pz.uipanel{border-width:24px 32px!important}#vs .pz .uib{height:46px}#vs .pz .uib::before{border-width:23px 32px}#vs .box button{font-size:18px;padding:6px 14px 4px}
   #vs .pnl.win .box{width:auto;padding:22px 16px 12px}#vs .pnl.win .box h2{font-size:26px;margin-top:-42px}#vs .pnl.win .box p{display:none}#vs .pnl.win .box q{margin-bottom:10px;padding:5px 16px}#vs .pnl.win .box .bt button{font-size:16px;min-width:110px}
 }
+
+/* ---------- HUD con sprites (assets/ui/h_*, los mismos que el modo 3D) ----------
+   Cada barra es el hueco interior: el marco va en ::before y sale por fuera en proporción a su altura (--bh).
+   El jugador 2 lleva el marco reflejado. El relleno blanco (.g) es la vida que se acaba de perder. */
+#vs .hp,#vs .ki,#vs .tr{--bh:22px;height:var(--bh);background:none;border:0;box-shadow:none;transform:none!important;overflow:visible}
+#vs .ki{--bh:12px}#vs .tr{--bh:9px}
+#vs .hp::before,#vs .ki::before,#vs .tr::before{content:'';position:absolute;z-index:0;background:center/100% 100% no-repeat;pointer-events:none}
+#vs .hp::before{inset:calc(var(--bh)*-9/22) calc(var(--bh)*-28/22) calc(var(--bh)*-15/22) calc(var(--bh)*-22/22);border-style:solid;border-width:0 calc(var(--bh)*58/22) 0 calc(var(--bh)*52/22);border-image:url(assets/ui/h_bhp.png) 0 58 0 52 fill}
+#vs .ki::before{inset:calc(var(--bh)*-28/24) calc(var(--bh)*-28/24) calc(var(--bh)*-13/24) calc(var(--bh)*-21/24);border-style:solid;border-width:0 calc(var(--bh)*70/24) 0 calc(var(--bh)*48/24);border-image:url(assets/ui/h_bki.png) 0 70 0 48 fill}
+#vs .tr::before{inset:calc(var(--bh)*-8/14) calc(var(--bh)*-24/14) calc(var(--bh)*-14/14) calc(var(--bh)*-19/14);border-style:solid;border-width:0 calc(var(--bh)*44/14) 0 calc(var(--bh)*40/14);border-image:url(assets/ui/h_bxp.png) 0 44 0 40 fill}
+#vs .side.r .hp::before{inset:calc(var(--bh)*-9/22) calc(var(--bh)*-22/22) calc(var(--bh)*-15/22) calc(var(--bh)*-28/22);transform:scaleX(-1)}
+#vs .side.r .ki::before{inset:calc(var(--bh)*-28/24) calc(var(--bh)*-21/24) calc(var(--bh)*-13/24) calc(var(--bh)*-28/24);transform:scaleX(-1)}
+#vs .side.r .tr::before{inset:calc(var(--bh)*-8/14) calc(var(--bh)*-19/14) calc(var(--bh)*-14/14) calc(var(--bh)*-24/14);transform:scaleX(-1)}
+#vs .hp i,#vs .ki i,#vs .tr i{z-index:1;clip-path:polygon(calc(var(--bh)*.55) 0,100% 0,calc(100% - var(--bh)*.55) 100%,0 100%);background:url(assets/ui/h_thp.png) 0 0/100% 100% no-repeat}
+#vs .side.r .hp i,#vs .side.r .ki i,#vs .side.r .tr i{clip-path:polygon(0 0,calc(100% - var(--bh)*.55) 0,100% 100%,calc(var(--bh)*.55) 100%)}
+#vs .hp .g{background-image:url(assets/ui/h_tdmg.png)}
+#vs .hp.low .v{background:url(assets/ui/h_tlow.png) 0 0/100% 100% no-repeat}
+#vs .ki i{background-image:url(assets/ui/h_tki.png)}#vs .ki.full i{background:url(assets/ui/h_txp.png) 0 0/100% 100% no-repeat}
+#vs .tr i{background-image:url(assets/ui/h_tlow.png)}
+#vs .hp::after{z-index:2;background:linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(255,255,255,0) 45%);clip-path:polygon(calc(var(--bh)*.55) 0,100% 0,calc(100% - var(--bh)*.55) 100%,0 100%)}
+#vs .side.r .hp::after{clip-path:polygon(0 0,calc(100% - var(--bh)*.55) 0,100% 100%,calc(var(--bh)*.55) 100%)}
+#vs .ki::after{z-index:2;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(10,14,30,.85) calc(20% - 2px) 20%)}
+#vs .nm{margin-bottom:9px}#vs .row{margin-top:12px}
+/* Reloj: anillo dorado con llamas detrás de los segundos */
+#vs .clock{filter:none}#vs .clock span{width:92px;height:88px;line-height:88px;clip-path:none;background:url(assets/ui/h_rgold.png) center/contain no-repeat;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+@media (max-height:520px),(max-width:700px){#vs .hp{--bh:16px}#vs .ki{--bh:9px}#vs .clock span{width:64px;height:60px;line-height:60px}}
 @media (prefers-reduced-motion:reduce){#vs .big.go,#vs .tag.go{animation-timing-function:linear}#vs .pips b.w,#vs .cmb.pop b,#vs .hp.low .v,#vs .ki.full i,#vs .tr.full{animation:none}#vs .vq{transition:opacity .15s}}
 /* Choque de Ultimates: aviso para responder y marcador del pulso */
 #vs .clw{position:absolute;left:50%;top:22%;transform:translateX(-50%) skewX(-12deg);padding:6px 26px 8px;background:var(--ink);border:3px solid var(--gold);box-shadow:6px 6px 0 rgba(0,0,0,.45);text-align:center;opacity:0;pointer-events:none;z-index:3}
