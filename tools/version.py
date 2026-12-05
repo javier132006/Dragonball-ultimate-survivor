@@ -8,7 +8,8 @@ Uso:  python3 tools/version.py        (antes de cada commit que cambie js/ o ass
 - window.V (index.html) es la huella de js/assetver.js: cambia en cuanto cambia cualquier archivo y sirve
   para la propia lista y como respaldo.
 - En index.html actualiza también las direcciones fijas: etiquetas <script>/<link> de js/ y assets/load,
-  y los url(assets/...) del CSS."""
+  y los url(assets/...) del CSS.
+- assets/css/*.css: sus url(../...) también llevan la huella de cada imagen (se ponen antes de calcular la del propio CSS)."""
 import hashlib, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,8 +28,20 @@ def archivos():
                 if p != LIST and not p.startswith('assets/local/'): out.append(p)   # assets/local: audio propio de cada uno, fuera de git
     return sorted(out)
 
+def css_files():
+    d = os.path.join(ROOT, 'assets', 'css')
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith('.css')] if os.path.isdir(d) else []
+
 def main():
     av = {p: huella(p) for p in archivos()}
+    for cp in css_files():                                       # url(../ui/x.png) -> url(../ui/x.png?v=huella)
+        s = open(cp, encoding='utf-8').read()
+        def cu(m):
+            path = 'assets/' + m.group(1); h = av.get(path)
+            return 'url(../' + m.group(1) + ('?v=' + h if h else '') + ')'
+        n = re.sub(r'url\(\.\./([^)?]+)(?:\?v=[^)]*)?\)', cu, s)
+        if n != s: open(cp, 'w', encoding='utf-8').write(n)
+    av = {p: huella(p) for p in archivos()}                      # otra vez: la huella del CSS ya con las suyas dentro
     txt = ('// Generado por tools/version.py: huella de cada archivo (la dirección cambia solo si cambia el archivo)\n'
            'window.AV = ' + json.dumps(av, separators=(',', ':')) + ';\n')
     lp = os.path.join(ROOT, LIST)

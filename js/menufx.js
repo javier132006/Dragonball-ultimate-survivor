@@ -23,11 +23,17 @@ const SCREEN_LOC = { play: 'paoz', summon: 'altar', legend: 'lookout', shop: 'cc
 
 class MenuFx {
   constructor() { this.img = {}; this.el = null; this.run = null; }
-  /** Descarga las hojas sin bloquear nada (se llama al ver el mapa por primera vez) */
+  /** Una hoja de transición (solo la primera vez que hace falta) */
+  load(k) { if (!this.img[k]) { const im = new Image(); im.src = av('assets/menu/tr_' + k + '.' + MENU_TR[k].ext); this.img[k] = im; } return this.img[k]; }
+  /**
+   * Descarga las hojas y las ilustraciones (unos 2 MB) sin estorbar a la carga del juego: se llama al ver el mapa,
+   * pero espera a que termine lo que falta del juego (window.LATE_P) y las pide de una en una
+   */
   preload() {
     if (this.pre) return; this.pre = true;
-    for (const k in MENU_TR) { const im = new Image(); im.src = av('assets/menu/tr_' + k + '.' + MENU_TR[k].ext); this.img[k] = im; }
-    for (const id in PLACE_TR) { const im = new Image(); im.src = av('assets/menu/loc_' + id + '.jpg'); }
+    const q = Object.keys(MENU_TR).map((k) => () => this.load(k)).concat(Object.keys(PLACE_TR).map((id) => () => { const im = new Image(); im.src = av('assets/menu/loc_' + id + '.jpg'); return im; }));
+    const next = () => { const f = q.shift(); if (!f) return; const im = f(); if (im.complete) next(); else { im.onload = im.onerror = next; } };
+    (window.LATE_P || Promise.resolve()).then(() => setTimeout(next, 300));
   }
   /** ¿Sin animaciones? (ajuste del sistema o «Reducir destellos» de Opciones) */
   calm() { return (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(Save.d.opt && Save.d.opt.flash); }
@@ -48,7 +54,7 @@ class MenuFx {
     if (!this.el) this.build();
     if (this.run) this.end();
     this.preload();
-    const key = PLACE_TR[place] || 'azul2', T = MENU_TR[key], im = this.img[key], calm = this.calm();
+    const key = PLACE_TR[place] || 'azul2', T = MENU_TR[key], im = this.load(key), calm = this.calm();
     const ok = !calm && im && im.complete && im.naturalWidth > 0;
     const R = this.run = { T, im, ok, f: -1, t0: performance.now(), swapped: false, onSwap, hold: quick ? 180 : calm ? 520 : 700, tEnd: 0 };   // quick: el destino es una partida, no se la tapa más de lo justo
     const el = this.el;
