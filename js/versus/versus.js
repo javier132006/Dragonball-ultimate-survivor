@@ -456,9 +456,9 @@ class Versus {
     else if (v === 'stskip' && this.story) this.story.skipTalk();
     else if (v === 'stgo' && this.story) { const n = this.story.next(); if (n) { VsStoryData.d().sel = n; this.start(); } else this.showSelect(); }
     else if (v === 'reselect') this.showSelect();
-    else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; this.mlP = 0; this.renderMoves(); this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
+    else if (v === 'pause') { if (!this.sim || this.sim.phase === 'end') return; this.paused = true; SFX.play('pause', true); this.mlP = 0; this.renderMoves(); this.ui.pause.classList.add('on'); if (this.touch) this.touch.clear(); }
     else if (v === 'mlp') { this.mlP = +a; this.renderMoves(); }
-    else if (v === 'resume') { this.paused = false; this.ui.pause.classList.remove('on'); }
+    else if (v === 'resume') { this.paused = false; SFX.play('pause', false); this.ui.pause.classList.remove('on'); }
     else if (v === 'exit') this.close();
   }
   /** Pantalla «VS» antes de empezar (contra la CPU, a dos jugadores y en la Torre) */

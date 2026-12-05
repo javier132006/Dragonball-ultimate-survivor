@@ -111,6 +111,7 @@ class UIManager {
       : /CUMPLIDO|LLUVIA DE SENZU|LOGRO|CONSEGUID|COMPLETAD|¡NIVEL|DESBLOQUE/.test(u) ? 'ok'
       : /GRIETA|FUSI|TORMENTA|SHENRON|DESEO|TRANSFORM|PORTAL|DIMENSI/.test(u) ? 'sp' : 'ev';
     t.textContent = text; t.className = 'b-' + k; void t.offsetWidth; t.classList.add('go');
+    if (typeof SFX !== 'undefined') SFX.play('banner', k);
   }
 
   /* ---------- HUD ---------- */
@@ -439,6 +440,7 @@ class UIManager {
     const pz = /\bpause\b/.test(kind || '');                           // en la pausa, botones con los sprites de interfaz (assets/ui)
     const end = /\b(win|lose)\b/.test(kind || ''), st = /\bstory\b/.test(kind || '');   // victoria/derrota: mismos botones con su icono
     e.scrA.className = pz ? 'uib go ic-play' : end ? 'uib go ' + (st ? 'ic-play' : 'ic-retry') : ''; e.scrB.className = pz || end ? 'uib ic-exit' : '';
+    { const rk = end && e.scrStats.querySelector('.rank'); if (rk) setTimeout(() => SFX.play('medal', +(rk.className.match(/rk(\d)/) || [0, 0])[1]), 330); }   // medalla: suena cuando cae
     if (end) for (const sp of e.scrStats.querySelectorAll('.sum span')) {    // icono de cada dato del resumen
       const k = SUM_IC[sp.textContent]; if (k) sp.insertAdjacentHTML('afterbegin', '<i class="sic ic-' + k + '"></i>');
     }
@@ -460,6 +462,7 @@ class UIManager {
         (fr >= 4 ? '<i class="caura"></i><i class="cbeam"></i>' : fr === 3 ? '<i class="cbeam"></i>' : '') + '<i class="csel"></i><i class="cgem" style="background-image:url(assets/ui/gem' + fr + '.png)"></i><em>' + (i + 1) + '</em><span class="ci">' + c.icon + '</span><small>' + c.tag + '</small><b>' + c.title + '</b><p>' + c.text + '</p><div class="pips">' + pips + '</div></button>';
     });
     e.cardRow.innerHTML = h;
+    cards.forEach((_, i) => setTimeout(() => SFX.play('flip'), 180 + i * 120));   // cada carta suena al darse la vuelta (animación cback)
     this.cardHandlers = cards.map((c, i) => () => onPick(c, i));
     e.cards.classList.add('show');
     this.cardAt = performance.now(); this.cardFocus = 0; this.focusCard(0);

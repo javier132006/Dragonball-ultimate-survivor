@@ -7,7 +7,7 @@
    ===================================================================== */
 
 /* Tiempo mínimo entre dos sonidos iguales (evita saturar con cientos de impactos) */
-const SFX_GAP = { hit: 0.045, ki: 0.06, xp: 0.05, zap: 0.07, crit: 0.12, boom: 0.08, hurt: 0.15, heal: 0.1, slash: 0.1, pulse: 0.1, coin: 0.06, block: 0.08, warn: 0.25, tp: 0.1 };
+const SFX_GAP = { hit: 0.045, ki: 0.06, xp: 0.05, zap: 0.07, crit: 0.12, boom: 0.08, hurt: 0.15, heal: 0.1, slash: 0.1, pulse: 0.1, coin: 0.06, block: 0.08, warn: 0.25, tp: 0.1, hover: 0.045, click: 0.06, flip: 0.05, banner: 0.3, pause: 0.15 };
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);         // número MIDI -> Hz
 
 class SoundEngine {
@@ -124,6 +124,21 @@ class SoundEngine {
   s_radar(t) { this.tone('sine', 1320, 1320, t, 0.06, 0.05); }
   s_radar2(t) { this.tone('sine', 1980, 1980, t, 0.05, 0.06); }
   s_warn(t) { this.tone('square', 880, 880, t, 0.08, 0.04); this.tone('square', 880, 880, t + 0.14, 0.08, 0.04); }
+  /* ---------- Sonidos de interfaz ---------- */
+  s_hover(t) { this.tone('sine', 1800, 2100, t, 0.025, 0.012); }                                   // pasar por encima de un botón: un tic casi imperceptible
+  s_toggle(t, on) { this.tone('square', on ? 520 : 780, on ? 780 : 520, t, 0.05, 0.03); this.tone('triangle', on ? 1170 : 690, on ? 1170 : 690, t + 0.05, 0.06, 0.035); }
+  s_flip(t) { this.hiss('bandpass', 1800, 4200, 1.6, t, 0.09, 0.05, null, 0.01); this.tone('triangle', 520, 880, t + 0.04, 0.05, 0.025); }   // carta dándose la vuelta
+  s_banner(t, k) {                                                     // cartel grande del centro: barrido y un acorde según el tipo
+    this.hiss('bandpass', 700, 3600, 1.2, t, 0.22, 0.06, null, 0.02);
+    const C = { dg: [57, 60, 63], ok: [72, 76, 79], sp: [66, 70, 73], ev: [67, 71, 74] }[k] || [67, 71, 74];
+    C.forEach((n) => this.tone(k === 'dg' ? 'sawtooth' : 'triangle', NOTE(n), NOTE(n), t + 0.05, 0.32, k === 'dg' ? 0.025 : 0.035));
+  }
+  s_medal(t, r) {                                                      // medalla de rango: golpe de sello y fanfarria más larga cuanto mejor es
+    this.hiss('lowpass', 3000, 200, 0.8, t, 0.2, 0.16, null, 0.002); this.tone('sine', 160, 60, t, 0.25, 0.22);
+    const n = [[60, 64], [64, 67, 72], [67, 72, 76, 79], [72, 76, 79, 84, 88], [72, 79, 84, 88, 91, 96]][r || 0];
+    this.arp(t + 0.12, n, 0.08, 'square', 0.04); if (r >= 3) this.hiss('highpass', 6000, 9000, 1, t + 0.3, 0.5, 0.04);
+  }
+  s_pause(t, on) { this.tone('triangle', on ? 880 : 440, on ? 440 : 880, t, 0.12, 0.05); this.hiss('lowpass', 2000, 400, 1, t, 0.1, 0.03); }
   s_stinger(t) { [60, 64, 67, 72].forEach((n) => this.tone('sawtooth', NOTE(n), NOTE(n), t, 1.1, 0.035, null, 0.02)); this.tone('square', NOTE(84), NOTE(84), t, 0.6, 0.03); }
 
   /** Grito de transformación sintetizado: diente de sierra por dos filtros de formante ("A") con vibrato y subida de tono */

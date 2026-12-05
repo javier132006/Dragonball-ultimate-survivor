@@ -278,6 +278,17 @@ class Game {
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.camDistT = clamp(this.camDistT + e.deltaY * 0.015, 9, 40); }, { passive: false });
 
     // Menú (delegación de eventos): cada botón lleva un data-* con su acción
+    // Sonidos de interfaz para toda la página: tic al pasar el ratón por un botón, clic al pulsarlo e interruptor al cambiar una opción
+    { let hov = null;
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const b = e.target.closest && e.target.closest('button:not(:disabled),.card,[data-go],[data-ch],.uib');
+        if (b && b !== hov) { hov = b; SFX.play('hover'); } else if (!b) hov = null;
+      }, true);
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('button,[data-go],[data-ch]'); if (!b || b.disabled) return;
+        if (b.classList.contains('tgl')) SFX.play('toggle', !b.classList.contains('on')); else SFX.play('click');
+      }, true); }
     ui.el.menu.addEventListener('click', (e) => {
       const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
       if (!t) return;
@@ -1526,9 +1537,9 @@ class Game {
   togglePause() {
     if (this.state === 'play') {
       this.releaseMouse();
-      this.state = 'pause';
+      this.state = 'pause'; SFX.play('pause', true);
       this.ui.showScreen('PAUSA', this.stage.name, this.statsHtml(), 'CONTINUAR [P]', 'ABANDONAR PARTIDA', 'pause wide');
-    } else if (this.state === 'pause') { this.state = 'play'; this.ui.hideScreen(); this.grabMouse(); this.clock.getDelta(); }
+    } else if (this.state === 'pause') { this.state = 'play'; SFX.play('pause', false); this.ui.hideScreen(); this.grabMouse(); this.clock.getDelta(); }
   }
 
   /** Cierra la partida: monedas, récord, estadísticas y misiones. Devuelve {coins, bonus} */
