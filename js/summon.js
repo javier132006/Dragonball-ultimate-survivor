@@ -16,11 +16,11 @@
    guerrero no cambia de tamaño entre fotogramas. */
 const SANIM = {
   list: [], on: false,
-  add(cv, sheet, frames, fps) {
+  add(cv, sheet, frames, fps, fit) {
     if (!cv || !frames || !frames.length) return;
     this.list = this.list.filter((e) => e.cv !== cv && e.cv.isConnected);
-    const e = { cv, sheet, frames, fps: fps || 6, t: Math.random() * 2 };
-    this.list.push(e); drawUnion(cv, sheet, frames, frames[0]);
+    const e = { cv, sheet, frames, fps: fps || 6, t: Math.random() * 2, fit };
+    this.list.push(e); drawUnion(cv, sheet, frames, frames[0], fit);
     if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame((t) => this.loop(t)); }
   },
   loop(now) {
@@ -32,12 +32,20 @@ const SANIM = {
     for (const e of this.list) {
       const k = (e.t * e.fps) | 0; e.t += dt;
       const k2 = (e.t * e.fps) | 0;
-      if (k2 !== k) drawUnion(e.cv, e.sheet, e.frames, e.frames[((k2 % e.frames.length) + e.frames.length) % e.frames.length]);
+      if (k2 !== k) drawUnion(e.cv, e.sheet, e.frames, e.frames[((k2 % e.frames.length) + e.frames.length) % e.frames.length], e.fit);
     }
     requestAnimationFrame((t) => this.loop(t));
   }
 };
-function drawUnion(cv, sheet, frames, f) {
+/** Escala con la que drawUnion dibuja `frames` de `sheet` en el lienzo (para dibujar otra hoja al mismo tamaño) */
+function unionScale(cv, sheet, frames) {
+  const ui = window.game && game.ui, s = ui && ui.sheets && ui.sheets[sheet]; if (!s) return 0;
+  drawUnion(cv, sheet, frames);                                     // calcula y guarda la caja (sin dibujar)
+  const u = s.ub[frames.join(',')]; return Math.min(cv.width / (u.x1 - u.x0), cv.height / (u.y1 - u.y0)) * 0.96;
+}
+/* fit (opcional): {k, sx, sy}: dibuja con esa escala y esa hoja como referencia de tamaño (p. ej. cargando ki con el mismo
+   tamaño de cuerpo que quieto, aunque el aura ocupe más); el sprite se apoya abajo y centrado */
+function drawUnion(cv, sheet, frames, f, fit) {
   const ui = window.game && game.ui, s = ui && ui.sheets && ui.sheets[sheet], g = cv.getContext && cv.getContext('2d');
   if (!s || !g) return;
   const img = s.tex.image, key = frames.join(','), cache = (s.ub = s.ub || {});
@@ -48,7 +56,7 @@ function drawUnion(cv, sheet, frames, f) {
     cache[key] = u;
   }
   if (f === undefined || f === null) return;                       // sin fotograma: no se borra lo que ya hay dibujado
-  const W = cv.width, H = cv.height, uw = u.x1 - u.x0, uh = u.y1 - u.y0, k = Math.min(W / uw, H / uh) * 0.96;
+  const W = cv.width, H = cv.height, uw = u.x1 - u.x0, uh = u.y1 - u.y0, k = fit && fit.k ? Math.min(fit.k, W / uw, H / uh) : Math.min(W / uw, H / uh) * 0.96;
   const c = f % s.cols, r = (f / s.cols) | 0;
   g.imageSmoothingEnabled = false; g.clearRect(0, 0, W, H);
   g.drawImage(img, c * s.w + u.x0, r * s.h + u.y0, uw, uh, (W - uw * k) / 2, H - uh * k, uw * k, uh * k);
@@ -88,7 +96,7 @@ function animIn(el) {
     const a = cv.dataset.anim;
     if (a === 'face') drawUnion(cv, g.face, [0], 0);
     else if (a === 'big') drawUnion(cv, unitBig(g) || g.face, [0], 0);
-    else if (a === 'chg') SANIM.add(cv, g.chg, unitChg(g), 9);
+    else if (a === 'chg') SANIM.add(cv, g.chg, unitChg(g), 9, cv.dataset.fit ? { k: unionScale(cv, g.sheet, unitIdle(g)) * (+cv.dataset.fit || 1) } : null);   // data-fit: cuerpo del mismo tamaño que quieto
     else if (a === 'still') drawUnion(cv, g.sheet, unitIdle(g), unitIdle(g)[0]);
     else SANIM.add(cv, g.sheet, unitIdle(g), 5);
   }
@@ -98,7 +106,8 @@ const ucv = (g, a, w, h, cls) => '<canvas' + (cls ? ' class="' + cls + '"' : '')
 const traitHtml = (g, cls) => { const T = unitTrait(g); return T ? '<p class="' + (cls || 'strt') + '"><b>' + T.name + '</b><i>✚ ' + T.good + '</i><i class="bad">✖ ' + T.bad + '</i></p>' : ''; };
 const unitSub = (g) => g.kind === 'char' ? 'Guerrero nuevo' : nice(charById(g.ch).name);
 
-const SHEN_T = 2.0;                 // duración de la invocación de Shenron antes de una tirada ¡¡ULTRA!!
+const SHEN_T = 2.0;
+const T1 = 1.75;                    // las 7 esferas tardan esto en caer, encenderse y fundirse en una                 // duración de la invocación de Shenron antes de una tirada ¡¡ULTRA!!
 class Summon {
   constructor(game) { this.g = game; this.fx = null; }
 
@@ -176,7 +185,7 @@ class Summon {
       '<div class="sbar"><button class="sskip">Saltar ▸▸</button></div>';
     document.body.appendChild(root);
     const cv = root.querySelector('.smc'), ctx = cv.getContext('2d'), grid = root.querySelector('.sgrid'), rev = root.querySelector('.srev'), call = root.querySelector('.scall');
-    const S = { t: 0, last: performance.now(), done: false, phase: 'ball', top, shown: top, fake: top >= 2 && Math.random() < 0.55, i: 0, wait: 0, parts: [], flash: 0, bolts: [], tr: 0, zoom: 0 };
+    const S = { t: 0, last: performance.now(), done: false, phase: 'ball', rings: [], top, shown: top, fake: top >= 2 && Math.random() < 0.55, i: 0, wait: 0, parts: [], flash: 0, bolts: [], tr: 0, zoom: 0 };
     if (S.fake) S.shown = Math.max(0, top - 1 - (Math.random() < 0.4 ? 1 : 0));
     // ¡¡ULTRA!! (sin engaño): antes de las esferas, la invocación de Shenron a pantalla completa (cutfx.js)
     S.shen = top >= 3 && !S.fake && typeof CutFx !== 'undefined' && CutFx.ready('shenron') ? 0 : -1;
@@ -219,6 +228,7 @@ class Summon {
       this.g.ui.renderMenu();
       this.g.checkAch(true);                                         // logros de colección del altar
     };
+    const isGood = (k) => res[k].r >= 1 || (res[k].g && res[k].isNew && res[k].g.kind === 'char');
     const revealCard = (k) => {                       // gira la carta k; SPARKING/ULTRA (o guerrero nuevo): primero la presentación grande
       const o = res[k], c = cards[k];
       const big = o.g && (o.r >= 2 || (o.isNew && o.g.kind === 'char'));
@@ -251,20 +261,47 @@ class Summon {
       ctx.restore();
       if (S.phase === 'ball') {
         const R0 = Math.min(W, H) * 0.32;
-        if (t < 1.0) {                                               // las esferas orbitan y se acercan al centro
-          const p = t / 1.0, e = p * p, rad = R0 * (1 - e) + 4, br = Math.min(W, H) * (0.045 - 0.02 * e);
-          for (const o of orbs) {
-            const a = o.a + t * (2 + e * 9), x = cx + Math.cos(a) * rad, y = cy + Math.sin(a) * rad * 0.62;
-            ctx.globalAlpha = 0.35; ctx.strokeStyle = '#ffb81c'; ctx.lineWidth = br * 0.6;
-            ctx.beginPath(); ctx.arc(cx, cy, rad, a - 0.5, a); ctx.stroke(); ctx.globalAlpha = 1;
-            Shenron.ball(ctx, x, y, br, o.n, 1);
+        if (t < T1) {                                                // las 7 esferas: caen del cielo, se encienden, se unen y se funden
+          const R0 = Math.min(W, H) * 0.3, br0 = Math.min(W, H) * 0.042, spin = t * 0.35;
+          const pos = (n, p) => { const a = -Math.PI / 2 + n * Math.PI * 2 / 7 + spin + p * p * 7, rad = R0 * (1 - p * p); return [cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.5]; };
+          const merge = Math.max(0, (t - 1.25) / (T1 - 1.25));        // 0 → 1: espiral hacia el centro
+          const lit = Math.min(1, Math.max(0, (t - 0.8) / 0.35));      // se encienden todas a la vez
+          // Estrella de 7 puntas que las une (se va dibujando)
+          if (lit > 0 && merge < 1) {
+            const P = orbs.map((o, n) => pos(n, merge)), seg = 7 * lit;
+            ctx.save(); ctx.strokeStyle = '#ffd27a'; ctx.shadowColor = '#ffb81c'; ctx.shadowBlur = 14; ctx.lineWidth = 3 * (1 - merge); ctx.globalAlpha = 0.85 * (1 - merge);
+            ctx.beginPath(); ctx.moveTo(P[0][0], P[0][1]);
+            for (let q = 1; q <= Math.ceil(seg); q++) { const A = P[((q - 1) * 3) % 7], B = P[(q * 3) % 7], f = Math.min(1, seg - (q - 1)); ctx.lineTo(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f); }
+            ctx.stroke(); ctx.restore();
           }
-          if (t + dt >= 1.0) { S.flash = 0.8; SFX.play('charge'); kick(0.35, 0.03, 120); }
+          for (const o of orbs) {
+            const n = o.n - 1, t0 = 0.08 + n * 0.09, p = Math.min(1, Math.max(0, (t - t0) / 0.32));
+            if (p <= 0) continue;
+            const [tx, ty] = pos(n, merge), eb = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);   // caída con rebote
+            const y = p < 1 ? -60 + (ty + 60) * eb : ty, br = br0 * (1 - merge * 0.6);
+            if (p < 1) {                                               // estela de la caída
+              const gr = ctx.createLinearGradient(tx, y - H * 0.35, tx, y);
+              gr.addColorStop(0, 'rgba(255,184,28,0)'); gr.addColorStop(1, 'rgba(255,214,120,.8)');
+              ctx.fillStyle = gr; ctx.fillRect(tx - br * 0.45, y - H * 0.35, br * 0.9, H * 0.35);
+            } else if (!o.landed) { o.landed = true; S.rings.push({ x: tx, y: ty, t: 0, d: 0.4, R: br * 3, c: '#ffd27a', w: 3 }); SFX.play('select'); }
+            if (lit > 0 || merge > 0) {                                // brillo al encenderse
+              const gg = ctx.createRadialGradient(tx, y, br * 0.6, tx, y, br * (2.4 + merge * 2));
+              gg.addColorStop(0, 'rgba(255,214,120,' + (0.7 * lit) + ')'); gg.addColorStop(1, 'rgba(255,140,0,0)');
+              ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(tx, y, br * (2.4 + merge * 2), 0, 6.283); ctx.fill();
+            }
+            if (merge > 0) {                                           // estela de la espiral
+              ctx.globalAlpha = 0.35 * merge; ctx.strokeStyle = '#ffb81c'; ctx.lineWidth = br * 0.8;
+              const [px, py] = pos(n, Math.max(0, merge - 0.12)); ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, y); ctx.stroke(); ctx.globalAlpha = 1;
+            }
+            Shenron.ball(ctx, tx, y, br, o.n, 1);
+          }
+          if (!S.lit && lit > 0) { S.lit = true; SFX.play('charge'); kick(0.15, 0.01, 60); }
+          if (t + dt >= T1) { S.flash = 0.45; SFX.play('bigboom'); kick(0.45, 0.04, 160); S.rings.push({ x: cx, y: cy, t: 0, d: 0.55, R: Math.min(W, H) * 0.5, c: '#fff1c2', w: 10 }); }
         } else {
           // La esfera grande gira; a los 1,9 s puede «cambiar» a una rareza mejor
-          const tb = t - 1.0, p = Math.min(1, tb / 0.9), e = 1 - Math.pow(1 - p, 3), r = 16 + e * Math.min(W, H) * 0.14;
+          const tb = t - T1, p = Math.min(1, tb / 0.9), e = 1 - Math.pow(1 - p, 3), r = 16 + e * Math.min(W, H) * 0.14;
           const y = cy + Math.sin(t * 3) * 6 * e;
-          if (S.fake && tb > 1.0 && S.shown !== S.top) { S.shown = S.top; S.flash = 1; this.callout(call, S.top); SFX.play('shenron'); kick(0.8, 0.08, 380); for (let k = 0; k < 40; k++) S.parts.push({ x: cx, y, vx: (Math.random() - 0.5) * 900, vy: (Math.random() - 0.5) * 900, l: 0.8 }); }
+          if (S.fake && tb > 1.0 && S.shown !== S.top) { S.shown = S.top; S.flash = 0.55; S.rings.push({ x: cx, y, t: 0, d: 0.5, R: Math.min(W, H) * 0.45, c: hue(S.top), w: 12 }); this.callout(call, S.top); SFX.play('shenron'); kick(0.8, 0.08, 380); for (let k = 0; k < 40; k++) S.parts.push({ x: cx, y, vx: (Math.random() - 0.5) * 900, vy: (Math.random() - 0.5) * 900, l: 0.8 }); }
           if (!S.fake && tb > 0.7 && !S.called && S.top >= 2) { S.called = true; this.callout(call, S.top); SFX.play('achieve'); }
           // Rayos de ki alrededor (más cuanto mejor la rareza)
           if (Math.random() < 0.15 + S.shown * 0.12) S.bolts.push({ a: Math.random() * 6.28, l: 0.18, r });
@@ -276,6 +313,11 @@ class Summon {
             ctx.stroke();
           }
           ctx.globalAlpha = 1; S.bolts = S.bolts.filter((b) => b.l > 0);
+          if (tb < 0.7) {                                            // pilar de luz al fundirse las siete
+            const u = tb / 0.7, bw = Math.min(W, H) * 0.16 * (1 - u), gr = ctx.createLinearGradient(cx - bw, 0, cx + bw, 0);
+            gr.addColorStop(0, 'rgba(255,220,140,0)'); gr.addColorStop(0.5, 'rgba(255,250,230,' + (0.9 * (1 - u)) + ')'); gr.addColorStop(1, 'rgba(255,220,140,0)');
+            ctx.fillStyle = gr; ctx.fillRect(cx - bw, 0, bw * 2, cy + r);
+          }
           pfx('runes', t, cx, y + r * 2.0, r * 4.2, 0.85 * e);                // círculo de runas bajo la esfera
           if (S.shown >= 2) pfx('sun', t, cx, y, r * 4.2, Math.min(1, tb * 2)); // SPARKING / ULTRA: resplandor detrás
           const col = hue(S.shown), glow = ctx.createRadialGradient(cx, y, r * 0.5, cx, y, r * 3.2);
@@ -285,19 +327,46 @@ class Summon {
           // Grietas de luz antes de romperse
           if (tb > 1.5) { S.tr = Math.max(S.tr, (tb - 1.5) * (0.5 + S.shown * 0.15) * Save.d.opt.shake); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3; ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + Math.cos(a) * r * (tb - 1.5) * 4, y + Math.sin(a) * r * (tb - 1.5) * 4); ctx.stroke(); } }
           if (tb > 1.85) {                                           // ¡se rompe! salen las cartas
-            S.flash = 1; S.phase = 'deal'; S.dealT = t; grid.classList.add('show'); SFX.play('boom'); kick(0.6 + S.shown * 0.12, 0.06, 260);
+            S.flash = 0.35; S.phase = 'deal'; S.dealT = t; call.classList.add('out');
+            S.rings.push({ x: cx, y, t: 0, d: 0.5, R: Math.min(W, H) * 0.7, c: '#fff', w: 14 }, { x: cx, y, t: -0.07, d: 0.65, R: Math.min(W, H) * 0.95, c: hue(S.shown), w: 22 });
+            S.cburst = 1;
+            for (const c of cards) { const q = c.getBoundingClientRect(); c.style.setProperty('--dx', (cx - q.left - q.width / 2).toFixed(0) + 'px'); c.style.setProperty('--dy', (y - q.top - q.height / 2).toFixed(0) + 'px'); }
+            grid.classList.add('show'); SFX.play('boom'); kick(0.6 + S.shown * 0.12, 0.06, 260);
             for (let k = 0; k < 60; k++) S.parts.push({ x: cx, y, vx: (Math.random() - 0.5) * 1200, vy: (Math.random() - 0.5) * 1200, l: 1 });
           }
         }
       } else if (S.phase === 'deal') {
-        if (t - S.dealT > 0.55 + res.length * 0.05) { S.phase = 'flip'; S.wait = 0.2; call.className = 'scall'; }
+        if (t - S.dealT > 0.55 + res.length * 0.05) {
+          S.phase = 'flip'; call.className = 'scall';
+          // Las normales (HERO sin guerrero nuevo) se giran todas a la vez; luego, de una en una, solo las buenas
+          const low = res.map((o, k) => k).filter((k) => !isGood(k));
+          S.queue = res.map((o, k) => k).filter((k) => isGood(k));
+          low.forEach((k, j) => setTimeout(() => { if (S.done) return; cards[k].classList.add('up'); animIn(cards[k]); }, j * 45));
+          if (low.length) SFX.play('tp');
+          S.wait = low.length ? 0.45 + low.length * 0.045 : 0.2;
+        }
       } else if (S.phase === 'flip') {
         S.wait -= dt;
-        if (S.wait <= 0) { if (S.i < res.length) revealCard(S.i++); else finish(); }
+        if (S.wait <= 0) {
+          if (S.pre !== undefined) { const k = S.pre; S.pre = undefined; cards[k].classList.remove('pre'); revealCard(k); }
+          else if (S.queue.length) { S.pre = S.queue.shift(); cards[S.pre].classList.add('pre'); SFX.play('charge'); S.wait = res[S.pre].r >= 2 ? 0.6 : 0.4; }   // antes de girar: brilla y tiembla
+          else finish();
+        }
       }
       // Chispas
       for (const q of S.parts) { q.l -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 0.96; q.vy *= 0.96; if (q.l > 0) { ctx.fillStyle = S.shown === 3 ? 'hsl(' + ((q.x + t * 300) % 360) + ',100%,70%)' : GRARE[S.shown].glow; ctx.globalAlpha = Math.min(1, q.l * 1.5); ctx.fillRect(q.x - 3, q.y - 3, 6, 6); } }
       ctx.globalAlpha = 1; S.parts = S.parts.filter((q) => q.l > 0);
+      for (const g2 of S.rings) {                                     // ondas expansivas
+        g2.t += dt; const u = g2.t / g2.d; if (u < 0 || u >= 1) continue;
+        ctx.globalAlpha = 1 - u; ctx.strokeStyle = g2.c; ctx.lineWidth = g2.w * (1 - u) + 1;
+        ctx.beginPath(); ctx.ellipse(g2.x, g2.y, g2.R * (0.15 + u), g2.R * (0.15 + u) * 0.62, 0, 0, 6.283); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; S.rings = S.rings.filter((g2) => g2.t < g2.d);
+      if (S.cburst > 0) {                                             // estallido del color de la rareza (en vez de pantalla en blanco)
+        const R = Math.max(W, H) * (1.1 - S.cburst * 0.6), gb = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        gb.addColorStop(0, 'rgba(255,255,255,' + (0.8 * S.cburst) + ')'); gb.addColorStop(0.4, hue(S.shown)); gb.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = S.cburst * 0.8; ctx.fillStyle = gb; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; S.cburst = Math.max(0, S.cburst - dt * 2.2);
+      }
       if (S.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + S.flash + ')'; ctx.fillRect(0, 0, W, H); S.flash = Math.max(0, S.flash - dt * 2.5); }
       // Temblor (trauma², ruido suave) + zoom que vuelve solo. Se escala un poco para que no se vean los bordes al moverse
       if (S.tr > 0 || S.zoom > 0) {
@@ -315,7 +384,7 @@ class Summon {
       const ag = ev.target.closest('[data-again]'); if (ag) { close(); this.pull(+ag.dataset.again); return; }
       if (ev.target.closest('.sskip')) { S.skip = true; if (S.shen >= 0) S.shen = SHEN_T; if (this.revEnd) this.revEnd(); rev.innerHTML = ''; rev.className = 'srev'; call.className = 'scall'; finish(); return; }
       if (S.shen >= 0 && S.shen < SHEN_T) { S.shen = SHEN_T; return; }                      // salta la invocación
-      if (S.phase === 'ball' && S.t < 2.7) { S.t = Math.max(S.t, S.fake ? 2.02 : 2.6); }
+      if (S.phase === 'ball' && S.t < T1 + 1.7) { for (const o of orbs) o.landed = true; S.t = Math.max(S.t, S.fake ? T1 + 1.02 : T1 + 1.6); }
     });
   }
   /** Rótulo grande: ¡SPARKING! o ¡¡ULTRA!! */
@@ -345,7 +414,7 @@ class Summon {
     el.className = 'srev on r' + r + ' st1';
     el.innerHTML = '<div class="srays"></div><canvas class="sfxc"></canvas><div class="ssil">' + ucv(g, 'still', 360, 360) + '</div>' +
       '<div class="scut"><div class="scs s1"></div><div class="scs s2">' + ucv(g, art, 300, 375, 'scface') + '</div><div class="scs s3"></div><b class="sckj">' + (r === 3 ? '極' : r === 2 ? '超' : '新') + '</b><b class="scnm">' + nice(g.name) + '</b></div>' +
-      '<div class="schar"><div class="sglow"></div>' + ucv(g, 'chg', 400, 400, 'schg') + ucv(g, 'idle', 360, 360, 'sidl') + '</div>' +
+      '<div class="schar"><div class="sglow"></div>' + ucv(g, 'chg', 600, 500, 'schg').replace('<canvas', '<canvas data-fit="0.6667"') + ucv(g, 'idle', 360, 360, 'sidl') + '</div>' +
       '<div class="sinfo"><em>' + GRARE[r].name + '</em><small>' + unitSub(g) + '</small><b>' + nice(g.name) + '</b>' + starRow +
       (what ? '' : '<span>' + (o.star ? '+1 ★ · ' + o.star + ' / ' + GACHA_STARS + ' estrellas' : '+' + o.refund + ' cristales (ya tenías las 5 ★)') + '</span>') + trait + '</div>' +
       (what ? '<b class="snew">' + (g.kind === 'char' ? 'NUEVO' : 'NUEVA') + '</b>' : '') + '<p class="stap">Toca para continuar</p>';
@@ -396,7 +465,7 @@ class Summon {
       for (const g2 of S.rings) {                                     // ondas expansivas del impacto
         g2.t += dt; const u = g2.t / g2.d; if (u >= 1 || u < 0) continue;   // las de después esperan su turno (radio negativo = error del canvas)
         ctx.globalAlpha = (1 - u) * 0.9; ctx.strokeStyle = g2.c; ctx.lineWidth = (1 - u) * g2.w + 1;
-        ctx.beginPath(); ctx.ellipse(cx, cy, m * g2.R * (0.1 + u), m * g2.R * (0.1 + u) * g2.y, 0, 0, 6.283); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(g2.x === undefined ? cx : g2.x, g2.cy === undefined ? cy : g2.cy, m * g2.R * (0.1 + u), m * g2.R * (0.1 + u) * g2.y, 0, 0, 6.283); ctx.stroke();
       }
       S.rings = S.rings.filter((g2) => g2.t < g2.d);
       if (S.flash > 0) { ctx.globalAlpha = Math.min(1, S.flash); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); S.flash -= dt * 3.2; }
@@ -421,7 +490,15 @@ class Summon {
     at(1350, impact);
     const pose = () => {                                             // pose final: el guerrero cargando, la ficha y las estrellas
       if (S.ph >= 3) return;
-      S.ph = 3; set('st3'); kick(0.35, 120);
+      S.ph = 3; set('st3'); kick(0.45, 140); SFX.play('boom');
+      { // llega con una onda de ki a sus pies y una nube de chispas
+        const ch = el.querySelector('.schar'), b = ch && ch.getBoundingClientRect(), e0 = el.getBoundingClientRect();
+        if (b && b.width) {
+          const fx = b.left - e0.left + b.width / 2, fy = b.bottom - e0.top - b.height * 0.06;
+          S.rings.push({ t: 0, d: 0.5, R: 0.35, y: 0.28, w: 14, c: '#fff', x: fx, cy: fy }, { t: -0.08, d: 0.7, R: 0.6, y: 0.28, w: 10, c: glow, x: fx, cy: fy });
+          for (let k = 0; k < 40 + r * 12; k++) { const a = Math.PI + Math.random() * Math.PI, v = 180 + Math.random() * 420; S.P.push({ x: fx, y: fy, vx: Math.cos(a) * v * 1.6, vy: Math.sin(a) * v, l: 0.9, L: 0.9, s: 3 + Math.random() * 3, k: (Math.random() * 9) | 0, g: 600 }); }
+        }
+      }
       if (o.star) for (let k = 0; k < stars; k++) at(450 + k * 110, () => SFX.play(k === got ? 'achieve' : 'select'));
       at(1150, () => el.classList.add('st4'));                       // termina de cargar: se queda en guardia
     };

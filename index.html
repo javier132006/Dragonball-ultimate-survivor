@@ -14,11 +14,11 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = 'e51e967d';
+  window.V = '76114d99';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=e51e967d"></script>
+<script src="js/assetver.js?v=76114d99"></script>
 <!-- Idioma: el inglés se traduce en pantalla (js/i18n.js); va antes que nada para traducir también la pantalla de carga. El diccionario (js/lang_en.js, ~500 KB) solo se descarga si el idioma es inglés -->
 <script src="js/i18n.js?v=d3ffddbb"></script>
 <script>I18N.init();</script>
@@ -29,7 +29,7 @@
 <!-- Solo los kanji que usa la interfaz (archivo diminuto) -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E9%BE%8D%E6%88%A6%E5%BA%97%E4%BA%80%E6%AD%A6%E8%A8%88%E8%A8%AD%E5%90%8D%E8%AC%9D%E6%B0%97%E7%A5%9E%E7%95%8C%E4%BB%99%E6%82%9F%E9%A1%98&display=swap" rel="stylesheet">
 <!-- Three.js, los sprites y el código del juego los carga la pantalla de carga (final de la página), con su progreso -->
-<link rel="stylesheet" href="assets/css/game.css?v=e6ed409d">   <!-- estilos del juego (separados para que el navegador los guarde en caché) -->
+<link rel="stylesheet" href="assets/css/game.css?v=8f3dc5fb">   <!-- estilos del juego (separados para que el navegador los guarde en caché) -->
 </head>
 <body>
 <canvas id="game" tabindex="-1" role="img" aria-label="Partida de Dragon Ball: Ultimate Survivor"></canvas>
