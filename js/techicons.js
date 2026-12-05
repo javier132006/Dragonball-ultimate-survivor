@@ -17,3 +17,6 @@ function techIcon(key) {
 // Las técnicas usan su icono nuevo en todas partes (cartas, tienda, ficha, barra de técnicas)
 for (const id in WEAPONS) { const h = techIcon(id); if (h) WEAPONS[id].icon = h; }
 for (const c of CHARACTERS) if (c.ult) { const h = techIcon('ult_' + c.id); if (h) c.ult.icon = h; }
+// Objetos de la tienda: icono de sprite propio (assets/ui/it_<id>.png, pixel art hecho con ChatGPT) en vez del símbolo de texto
+const ITEM_SPR = 'cinta botas senzu_seca radar capsula_ki scouter guante_hielo pluma_sagrada reloj_arena gi_roshi nube baston pesas amuleto libro ropa_piccolo agua_karin radar_bulma gravedad bolsa_zeni saco_senzu aura_saiyan ozaru reloj_trunks esfera4 aureola armadura zenkai arbol shenron muñequeras bollo gafas caparazon espada_z bola_baba'.split(' ');
+for (const it of ITEMS) if (ITEM_SPR.includes(it.id)) it.icon = '<i class="ico itico" style="background-image:url(assets/ui/it_' + it.id.replace('ñ', 'n') + '.png)"></i>';

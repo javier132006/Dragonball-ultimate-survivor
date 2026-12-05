@@ -10,11 +10,11 @@
 <!-- Versión del juego (tools/version.py la cambia sola cuando cambia algún archivo): va en la dirección de cada
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
-  window.V = '596f73c8';
+  window.V = 'bcae2f84';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=596f73c8"></script>
+<script src="js/assetver.js?v=bcae2f84"></script>
 <link rel="preload" href="assets/load/atlas.webp?v=8ca16f09" as="image"><!-- fondo animado de la pantalla de carga: lo primero que se descarga -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2192,6 +2192,12 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 @keyframes rkBar{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}}
 @media (max-height:520px){#scrBox .rank{margin:4px auto 6px;padding:4px 10px 4px 6px}#scrBox .rank i{width:46px;height:42px}#scrBox .rank b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){#scrBox .rank i,#scrBox .rkb s{animation:none}}
+
+/* Iconos de objetos (assets/ui/it_*): llenan su hueco sin recortes ni círculo */
+.ico.itico{display:inline-block;width:1.35em;height:1.35em;vertical-align:middle;background:center/contain no-repeat;border-radius:0!important}
+.item .ic .ico.itico{width:50px;height:50px}.tic .ico.itico{width:40px;height:40px}.ip-i .ico.itico{width:62px;height:62px}
+.wp .ico.itico{width:24px;height:24px}
+@media (max-height:520px){.item .ic .ico.itico{width:34px;height:34px}.wp .ico.itico{width:17px;height:17px}}
 </style>
 </head>
 <body>
