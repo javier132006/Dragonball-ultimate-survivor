@@ -139,6 +139,7 @@ Object.assign(VsSim.prototype, {
     const lat = ref ? (ref.x - z.ox) * -z.nz + (ref.z - z.oz) * z.nx : (T.x - z.ox) * -z.nz + (T.z - z.oz) * z.nx;
     if (X !== null) { const a = (X - ZC.X0) * ZC.PX; T.x = z.ox + z.nx * a - z.nz * lat; T.z = z.oz + z.nz * a + z.nx * lat; }
     if (Y !== null) T.y = Math.max(0, Math.min(VS.TOP, (ZC.Y0 - Y) * ZC.PX));
+    { const r = Math.hypot(T.x, T.z); if (r > VS.R) { T.x *= VS.R / r; T.z *= VS.R / r; } }   // nunca más allá de la pared (si no, la técnica lo sigue empujando fuera)
     o.vx = o.vy = o.vz = 0;
     if (!glide) return;
     if (Math.hypot(T.x - o.x, T.y - o.y, T.z - o.z) <= VS_GLIDE.snap) { o.x = T.x; o.y = T.y; o.z = T.z; z.ft = null; } else z.ft = T;
@@ -237,9 +238,10 @@ Object.assign(VsSim.prototype, {
       case 'x': {
         const o = this.zcObj(z, e[1], f, foe), fn = e[2], A = e[3] || [];
         if (!o) return 0;
-        if (fn === 'X') return this.zcX(z, o);
-        if (fn === 'Y') return this.zcY(z, o);
-        if (fn === 'ImagePointX' || fn === 'ImagePointY') { const ip = A.length ? this.zcE(A[0], z, f, foe) : 0, P = o === f ? this.zcIP(z, f, ip) : [this.zcX(z, o), this.zcY(z, o)]; return fn === 'ImagePointX' ? P[0] : P[1]; }
+        const q = o === foe && z.ft ? z.ft : o;                           // el rival volando hacia su sitio: para la técnica ya está allí (como en el original, que lo pone de golpe)
+        if (fn === 'X') return this.zcX(z, q);
+        if (fn === 'Y') return this.zcY(z, q);
+        if (fn === 'ImagePointX' || fn === 'ImagePointY') { const ip = A.length ? this.zcE(A[0], z, f, foe) : 0, P = o === f ? this.zcIP(z, f, ip) : [this.zcX(z, q), this.zcY(z, q)]; return fn === 'ImagePointX' ? P[0] : P[1]; }
         if (fn === 'AnimationFrame') return o === f ? Math.max(0, z.fi) : 0;
         if (fn === 'Width') return 93; if (fn === 'Height') return 167;
         if (fn === 'Count') return 1;
