@@ -14,11 +14,11 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = '5805ec31';
+  window.V = '412c060e';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=5805ec31"></script>
+<script src="js/assetver.js?v=412c060e"></script>
 <!-- Idioma: el inglés se traduce en pantalla (js/i18n.js); va antes que nada para traducir también la pantalla de carga. El diccionario (js/lang_en.js, ~500 KB) solo se descarga si el idioma es inglés -->
 <script src="js/i18n.js?v=9414e6b2"></script>
 <script>I18N.init();</script>

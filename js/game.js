@@ -246,7 +246,6 @@ class Game {
       else if (s === 'play' && c === 'KeyE') this.interact();
       else if (s === 'play' && c === 'KeyG') this.transform();
       else if (s === 'play' && c === 'KeyQ') this.ultimate();
-      else if (s === 'play' && c === 'KeyR') this.special();
       else if (s === 'play' && c === 'KeyH') this.revertForm();
       else if (s === 'trade' && (c === 'KeyE' || c === 'Escape')) this.closeTrade();
       else if (s === 'gacha' && (c === 'KeyE' || c === 'Escape')) this.gacha.close();

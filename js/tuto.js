@@ -71,7 +71,6 @@ class Tutor {
       if (p.hp < p.maxHp * 0.3) this.say('vida');
       if (p.ultD && p.ult >= p.ultD.cost) this.say('ult');
       if (p.formReady >= 0) this.say('tf');
-      if (!p.fusion && /^z_/.test(p.form.sheet) && window.ZMOVE_T && ZMOVE_T[p.form.sheet.slice(2)] && ZMOVE_T[p.form.sheet.slice(2)].S && p.ki >= p.maxKi * 0.3) this.say('spec');
       if (g.combo >= 10) this.say('combo');
       const h = g.horde;
       for (let i = 0; i < h.n; i++) { const ty = h.type[i]; if (TUTO_ENEMY.includes(ty)) this.say('e' + ty); }
