@@ -72,12 +72,32 @@
   "Protege a los enemigos cercanos con una barrera. Derríbalo primero.": "Shields nearby enemies with a barrier. Take him down first.",
   "¡Ficha completa!": "Entry complete!",
   "Siguiente estrella al derrotarlo # veces": "Next star after defeating it # times",
-  "Siguiente estrella con # bajas": "Next star at # kills"
+  "Siguiente estrella con # bajas": "Next star at # kills",
+  "Cobrar # recompensa · +# cristales": "Claim # reward · +# crystals",
+  "Cobrar # recompensas · +# cristales": "Claim # rewards · +# crystals",
+  "Cada estrella de una ficha da cristales del Dragón.": "Each star on an entry gives Dragon Crystals.",
+  "Todos los enemigos": "All enemies",
+  "Todos los jefes": "All bosses",
+  "Recompensas": "Rewards",
+  "Primera baja": "First kill",
+  "# bajas": "# kills",
+  "¡Colección completa!": "Collection complete!",
+  "¡Recompensas del bestiario!": "Bestiary rewards!",
+  "# recompensa": "# reward",
+  "# recompensas": "# rewards",
+  "+# cristales": "+# crystals",
+  "# recompensa del bestiario por cobrar": "# bestiary reward to claim",
+  "# recompensas del bestiario por cobrar": "# bestiary rewards to claim",
+  "# medallas de maestría por cobrar": "# mastery medals to claim"
  },
  "rules": [
   [
    "📖 Nuevo en el bestiario: (.+)",
    "📖 New in the bestiary: $1"
+  ],
+  [
+   "📖 (.+) (★+) · recompensa en el Rastreador",
+   "📖 $1 $2 · reward in the Scouter"
   ]
  ]
 }

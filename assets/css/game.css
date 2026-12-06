@@ -2383,3 +2383,22 @@ html.touch #lhud,html.touch #rhud{zoom:.7}
 .shbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .shwait{padding:40px 0;font-weight:800;color:var(--t2)}
 @media (max-height:520px){.shimg{max-height:calc(100dvh - 150px);width:auto;margin:0 auto}.shbtns{margin-top:10px}.shbtns .abtn{padding:7px 14px;font-size:14px}}
+/* Bestiario · recompensas: botón de cobrar, premios de colección, estrellas de la ficha y avisos */
+.bclaim{width:100%;margin:0 0 10px;padding:9px 12px;font-weight:800}
+.bhint{margin:0 0 10px;font-size:12px}
+.ball{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 4px}
+.ball>div,.brw>div{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);font-size:13px;font-weight:800}
+.ball span:first-child,.brw span{flex:1;min-width:0}
+.ball em{font-style:normal;color:var(--t3);font-size:12px}
+.ball b,.brw b{display:inline-flex;align-items:center;gap:3px;color:#8fe8ff;white-space:nowrap}
+.ball b .crys,.brw b .crys{font-size:13px}
+.ball .rd,.brw .rd{border-color:#3dd68c;background:rgba(61,214,140,.12)}
+.ball .on b,.brw .on b{color:#ffd84a}
+.brw{display:flex;flex-direction:column;gap:5px}
+.brw i{flex:none;min-width:44px;font-style:normal;color:#ffd23a;letter-spacing:-1px}
+.brw div:not(.on):not(.rd) i{color:rgba(255,255,255,.2)}
+.bcard.rd{box-shadow:inset 0 0 0 3px #3dd68c,var(--sh)}
+.bcard.boss.rd{box-shadow:inset 0 0 0 3px #3dd68c,inset 0 -4px 0 var(--bc),var(--sh)}
+.bcard.rd::after{content:'';position:absolute;top:5px;right:7px;width:16px;height:16px;border-radius:50%;background:#3dd68c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 2l2.5 4H5.5zM5.5 7h5L8 14z' fill='%2304170d'/%3E%3C/svg%3E") center/10px no-repeat;box-shadow:0 0 8px rgba(61,214,140,.8)}
+.tab .tbn{display:inline-block;min-width:1.5em;margin-left:6px;padding:0 .35em;border-radius:999px;background:#3dd68c;color:#04170d;font:800 11px/1.5 var(--body);text-decoration:none;text-align:center;vertical-align:1px}
+@media (max-height:620px){.ball{grid-template-columns:1fr}.ball>div,.brw>div{padding:4px 8px;font-size:12px}}

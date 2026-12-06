@@ -6129,9 +6129,29 @@ window.I18N_EN = {
 "+# CRISTALES DEL DRAGÓN": "+# DRAGON CRYSTALS",
 "+# monedas": "+# coins",
 "incluye # de bonificación por completar el nivel": "includes # bonus for clearing the level",
-"incluye # por terminar el desafío de hoy": "includes # for finishing today's challenge"
+"incluye # por terminar el desafío de hoy": "includes # for finishing today's challenge",
+"Cobrar # recompensa · +# cristales": "Claim # reward · +# crystals",
+"Cobrar # recompensas · +# cristales": "Claim # rewards · +# crystals",
+"Cada estrella de una ficha da cristales del Dragón.": "Each star on an entry gives Dragon Crystals.",
+"Todos los enemigos": "All enemies",
+"Todos los jefes": "All bosses",
+"Recompensas": "Rewards",
+"Primera baja": "First kill",
+"# bajas": "# kills",
+"¡Colección completa!": "Collection complete!",
+"¡Recompensas del bestiario!": "Bestiary rewards!",
+"# recompensa": "# reward",
+"# recompensas": "# rewards",
+"+# cristales": "+# crystals",
+"# recompensa del bestiario por cobrar": "# bestiary reward to claim",
+"# recompensas del bestiario por cobrar": "# bestiary rewards to claim",
+"# medallas de maestría por cobrar": "# mastery medals to claim"
 };
 window.I18N_RULES_EN = [
+[
+"📖 (.+) (★+) · recompensa en el Rastreador",
+"📖 $1 $2 · reward in the Scouter"
+],
 [
 "📖 Nuevo en el bestiario: (.+)",
 "📖 New in the bestiary: $1"
