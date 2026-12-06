@@ -69,7 +69,7 @@ const SECS = +(process.env.SECS || 8);
   const heap = (await cdp.send('HeapProfiler.stopSampling')).profile;
   const r = await pg.evaluate(() => { const T = window.__perf, o = { fotogramas: T.n, renders: T.rn, kills: game.kills, enemigos: game.horde.n, balas: game.ki.b.filter((x) => x.active).length, orbes: game.orbs.n, estado: game.state }; for (const k in T) if (!/^(n|rn|rms)$/.test(k)) o[k] = +(T[k] / Math.max(1, T.n)).toFixed(2); o['dibujo (ms por llamada, GPU por software)'] = +(T.rms / Math.max(1, T.rn)).toFixed(1); const R = game.renderer.info.render; o['llamadas de dibujo'] = R.calls; o['triángulos'] = R.triangles; o['resolución'] = +game.renderer.getPixelRatio().toFixed(2); return o; });
   console.log('Media por fotograma (ms):', JSON.stringify(r, null, 1));
-  const OUT = process.env.OUT || '/tmp/dbus-test'; require('fs').mkdirSync(OUT, { recursive: true });
+  const OUT = process.env.OUT || require('path').join(require('os').tmpdir(), 'dbus-test'); require('fs').mkdirSync(OUT, { recursive: true });
   await pg.evaluate(() => { if (game.state === 'pause') game.togglePause(); game.state = 'play'; game.ui.mmT = 0; game.ui.update(game, 1 / 60); game.renderer.render(game.scene, game.camera); });
   await pg.screenshot({ path: OUT + '/perf.png' });
   // Perfil de CPU: tiempo propio por función
@@ -98,4 +98,5 @@ const SECS = +(process.env.SECS || 8);
   [...alloc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25).forEach(([k, v]) => console.log(String(Math.round(v / 1024)).padStart(7) + '  ' + k));
   if (errs.length) console.log('\nErrores:\n' + [...new Set(errs)].join('\n'));
   await b.close();
+  process.exit(errs.length ? 1 : 0);
 })();

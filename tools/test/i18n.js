@@ -36,4 +36,5 @@ const SP = /[áíóúñ¿¡]|\b(de|del|los|las|con|para|que|una|por|en|hoy|tus?|
   }
   console.log([...left].join('\n')); console.log(left.size + ' textos en español' + (errs.length ? ' · errores: ' + errs.join(' | ') : ''));
   await b.close();
+  process.exit(left.size || errs.length ? 1 : 0);
 })();

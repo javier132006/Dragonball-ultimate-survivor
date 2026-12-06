@@ -2,7 +2,7 @@
    Falla si hay errores de JavaScript o si un combate no llega a empezar. */
 const { launch, boot } = require('./lib');
 const fs = require('fs');
-const OUT = process.env.OUT || '/tmp/dbus-test'; fs.mkdirSync(OUT, { recursive: true });
+const OUT = process.env.OUT || require('path').join(require('os').tmpdir(), 'dbus-test'); fs.mkdirSync(OUT, { recursive: true });
 const SECS = +(process.env.SECS || 25);
 const KEYS = ['KeyJ', 'KeyJ', 'KeyJ', 'KeyK', 'KeyL', 'KeyU', 'KeyI', 'KeyO', 'Space', 'KeyH'];
 const MOVE = ['KeyA', 'KeyD', 'KeyW', 'KeyS'];

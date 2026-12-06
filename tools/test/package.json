@@ -1,0 +1,16 @@
+{
+  "name": "dbus-tests",
+  "private": true,
+  "description": "Pruebas automáticas del juego (Playwright + Chromium)",
+  "scripts": {
+    "test": "node run.js",
+    "menus": "node run.js menus",
+    "play": "node run.js play",
+    "versus": "node run.js versus",
+    "i18n": "node run.js i18n",
+    "perf": "node run.js perf"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

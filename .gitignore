@@ -2,3 +2,7 @@ __pycache__/
 
 # Audio propio (música y narrador) de cada jugador: no se sube (tools/audio_local.py)
 assets/local/
+
+# Pruebas automáticas: dependencias de Playwright (npm install en tools/test)
+tools/test/node_modules/
+tools/test/package-lock.json

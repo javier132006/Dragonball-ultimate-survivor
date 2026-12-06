@@ -1,8 +1,8 @@
 /* Recorre todas las pantallas del menú y sus pestañas (móvil, PC y móvil en vertical):
-   errores, elementos fuera de pantalla y textos cortados. Capturas en OUT (por defecto /tmp/dbus-test). */
+   errores, elementos fuera de pantalla y textos cortados. Capturas en OUT (por defecto, dbus-test en la carpeta temporal). */
 const { launch, boot, layoutProblems } = require('./lib');
 const fs = require('fs');
-const OUT = process.env.OUT || '/tmp/dbus-test'; fs.mkdirSync(OUT, { recursive: true });
+const OUT = process.env.OUT || require('path').join(require('os').tmpdir(), 'dbus-test'); fs.mkdirSync(OUT, { recursive: true });
 const SCREENS = ['home', 'play', 'legend', 'vslegend', 'shop', 'missions', 'records', 'summon', 'stats', 'options', 'account', 'pass', 'credits'];
 
 (async () => {
