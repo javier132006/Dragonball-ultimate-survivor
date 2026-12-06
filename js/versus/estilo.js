@@ -80,7 +80,7 @@ const VS_CSS = `
 #vs .vq.l b{left:18px}#vs .vq.r b{right:18px}
 
 /* ---------- Paneles (pausa, fin de combate) ---------- */
-#vs .pnl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:auto;background:radial-gradient(rgba(17,18,28,.55) 1.4px,transparent 1.6px) 0 0/9px 9px,rgba(12,13,24,.78)}#vs .pnl.on{display:flex}
+#vs .pnl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:auto;background:radial-gradient(rgba(17,18,28,.55) 1.4px,transparent 1.6px) 0 0/9px 9px,rgba(12,13,24,.78)}#vs .pnl.on{display:flex}#vs .pnl{z-index:45}
 #vs .box{position:relative;overflow:visible;border-radius:0;min-width:320px;padding:30px 28px 24px;text-align:center;background:var(--ink);border:4px solid #fff;box-shadow:9px 9px 0 var(--gi)}
 #vs .box h2{margin:-52px auto 12px;width:fit-content;padding:2px 30px 0;font:400 44px/1.2 var(--mg);letter-spacing:.05em;color:var(--ink);background:var(--gold);border:4px solid var(--ink);box-shadow:0 0 0 3px #fff;transform:skewX(-10deg) rotate(-2deg)}
 #vs .box p{font:600 14px/1.45 var(--body);color:var(--t2);margin:0 0 14px}#vs .box p b{color:var(--gold)}

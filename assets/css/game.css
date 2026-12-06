@@ -876,8 +876,6 @@ html.touch #fsBtn{bottom:auto;top:50%;right:auto;left:max(6px,env(safe-area-inse
 #tbTp{right:calc(max(22px,env(safe-area-inset-right)) + 200px);bottom:96px;width:58px;height:58px;font-size:20px;background:radial-gradient(circle at 38% 32%,#e8c8ff,#7a3ad8)}
 #tbTp.cd{opacity:.45}
 #tbUlt{right:calc(max(22px,env(safe-area-inset-right)) + 254px);bottom:18px;width:62px;height:62px;font-size:20px;background:radial-gradient(circle at 38% 32%,#ffc8ec,#c8207a)}
-#tbSp{right:calc(max(22px,env(safe-area-inset-right)) + 268px);bottom:96px;width:58px;height:58px;font-size:20px;background:radial-gradient(circle at 38% 32%,#ffe0a8,#d86a1a)}
-#tbSp.cd{opacity:.45}
 #tbUlt.ready{animation:pulse 1s infinite;box-shadow:3px 3px 0 #000,0 0 22px #ff5ac0}
 #rotate{display:none;position:fixed;inset:0;z-index:40;background:var(--tone),radial-gradient(circle,#1e3fae,#0b1850);flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
 #rotate b{font-size:34px}
