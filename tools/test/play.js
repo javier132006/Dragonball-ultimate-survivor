@@ -39,7 +39,7 @@ const SECS = +(process.env.SECS || 35);
     }
     if (held) await pg.keyboard.up(held);
     await pg.screenshot({ path: OUT + '/play_' + id + '.png' });
-    const info = await pg.evaluate(() => ({ st: game.state, lv: game.player.level, kills: game.kills, en: game.horde.count !== undefined ? game.horde.count : (game.horde.alive || 0) }));
+    const info = await pg.evaluate(() => ({ st: game.state, lv: game.player.level, kills: game.kills, en: game.horde.n }));
     await pg.evaluate(() => { if (game.state !== 'over') game.gameOver(); }); await pg.waitForTimeout(1200);
     await pg.screenshot({ path: OUT + '/over_' + id + '.png' });
     await pg.evaluate(() => { game.toMenu ? game.toMenu() : game.ui.showMenu(); }).catch(() => {});

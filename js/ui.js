@@ -34,6 +34,11 @@ function digHtml(n, red) {
 /** Icono (assets/ui) de cada dato del resumen de fin de partida */
 const SUM_IC = { 'ENEMIGOS DERROTADOS': 'swords', 'ENEMIGOS': 'swords', 'NIVEL ALCANZADO': 'star', 'NIVEL': 'star', 'TIEMPO': 'clock', 'CÁPSULAS ABIERTAS': 'chest_open',
   'MAPA ALCANZADO': 'crown', 'DAÑO TOTAL': 'bolt', 'GOLPE MÁS FUERTE': 'trophy', 'DAÑO RECIBIDO': 'shield', 'DASHES': 'bolt', 'DIFICULTAD': 'skull' };
+/** Radar: color y tamaño del punto de cada tipo de enemigo (mismo orden que ENEMY_TYPES) */
+const MM_EC = ['#ff3a3a', '#7fe0ff', '#ff9a5a', '#ff2050', '#ffc83a', '#6aff3a', '#8ab0ff', '#ff8af0', '#4ad07a', '#9ac0ff',
+  '#c890ff', '#ff8ad8', '#6ad8ff', '#9aff4a', '#9a7aff', '#ff6ac8', '#ff5a5a', '#a8e8ff', '#d8f08a', '#7affd0'];
+const MM_ES = [6, 6, 9, 12, 11, 7, 8, 7, 9, 5, 7, 9, 7, 9, 7, 7, 8, 6, 6, 9];
+
 class UIManager {
   constructor() {
     const ids = ['hpBar', 'hpTxt', 'kiBar', 'kiTxt', 'xpBar', 'xpTxt', 'lvl', 'formName', 'chName', 'kills', 'time', 'horde', 'fps', 'zeniHud', 'balls', 'goal', 'diffName',
@@ -95,7 +100,7 @@ class UIManager {
       const f = this.el.feed, last = f.lastChild;
       if (last && last._t === text) {
         last._n = (last._n || 1) + 1; last.textContent = text + '  ×' + last._n;
-        last.style.animation = 'none'; void last.offsetWidth; last.style.animation = '';
+        last.classList.toggle('r');   // otra animación igual: vuelve a empezar sin forzar un reflow
         clearTimeout(last._k); last._k = setTimeout(() => { if (last.parentNode) last.parentNode.removeChild(last); }, 2200);
         return;
       }
@@ -110,7 +115,7 @@ class UIManager {
     const k = /ERUPCI|JEFE|RING!|PIERDE|PELIGRO|CUIDADO|ÚLTIMO COMBATE|SE AGOTA|SE DESHACE|SEGUNDOS/.test(u) ? 'dg'
       : /CUMPLIDO|LLUVIA DE SENZU|LOGRO|CONSEGUID|COMPLETAD|¡NIVEL|DESBLOQUE/.test(u) ? 'ok'
       : /GRIETA|FUSI|TORMENTA|SHENRON|DESEO|TRANSFORM|PORTAL|DIMENSI/.test(u) ? 'sp' : 'ev';
-    t.textContent = text; t.className = 'b-' + k; void t.offsetWidth; t.classList.add('go');
+    t.textContent = text; t.className = 'b-' + k + ((t._g2 = !t._g2) ? ' go2' : ' go');   // go y go2 se alternan: reinicia la animación sin forzar un reflow
     if (typeof SFX !== 'undefined') SFX.play('banner', k);
   }
 
@@ -214,7 +219,7 @@ class UIManager {
     // Racha de combo
     if (game.combo >= 5) {
       D(e.combo, 'block');
-      if (e.comboN._n !== game.combo) { e.comboN._n = game.combo; e.comboN.innerHTML = digHtml(game.combo, game.combo >= 100); e.combo.classList.remove('bump'); void e.combo.offsetWidth; e.combo.classList.add('bump'); }
+      if (e.comboN._n !== game.combo) { e.comboN._n = game.combo; e.comboN.innerHTML = digHtml(game.combo, game.combo >= 100); const b2 = e.combo._b2 = !e.combo._b2; e.combo.classList.toggle('bump', !b2); e.combo.classList.toggle('bump2', b2); }   // alterna dos animaciones iguales: sin leer offsetWidth (forzaba un reflow en cada golpe)
       sc(e.comboBar, game.comboT / 3);
       this.setV(e.combo, '--cc', game.combo >= 100 ? '#ff4a3a' : game.combo >= 50 ? '#ff9a00' : '#ffe14a');
       { const big = game.combo >= 50; if (e.combo._big !== big) { e.combo._big = big; e.combo.classList.toggle('big', big); } }   // placa grande del combo
@@ -336,16 +341,32 @@ class UIManager {
       g.beginPath(); g.arc(ex, ey, size || 6, 0, 6.2832); g.fill(); g.stroke();
       if (label) { g.fillStyle = '#000'; g.font = 'bold ' + Math.round((size || 6) * 1.4) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, ex, ey + 0.5); }
     };
+    // Muchos puntos del mismo color (orbes, semillas, enemigos de un tipo): un solo trazado y un solo relleno,
+    // sin funciones intermedias ni Math.hypot (con la horda llena son cientos de puntos 20 veces por segundo)
+    const RB2 = (C - 34) * (C - 34);
+    const dots = (xs, zs, n, sz, col, tys, ty) => {
+      const h2 = sz / 2; let any = false;
+      for (let i = 0; i < n; i++) {
+        if (tys && tys[i] !== ty) continue;
+        const dx = xs[i] - px, dz = zs[i] - pz;
+        if (dx >= lim || dx <= -lim || dz >= lim || dz <= -lim) continue;
+        const mx = (dx * c - dz * s) * S, my = (dx * s + dz * c) * S;
+        if (mx * mx + my * my >= RB2) continue;
+        if (!any) { any = true; g.beginPath(); }
+        g.rect(C + mx - h2, C + my - h2, sz, sz);
+      }
+      if (any) { g.fillStyle = col; g.fill(); }
+    };
     // Recogibles: orbes de experiencia, semillas y cápsulas
     const o = game.orbs;
-    for (let i = 0; i < o.n; i++) dot(o.x[i], o.z[i], 4, '#57f0ff');
+    dots(o.x, o.z, o.n, 4, '#57f0ff');
     const pk = game.pickups;
-    for (let i = 0; i < pk.sn; i++) dot(pk.sx[i], pk.sz[i], 5, '#9cff6a');
+    dots(pk.sx, pk.sz, pk.sn, 5, '#9cff6a');
     const CC = ['#ff7ad0', '#ffd24a', '#b050ff', '#ff9a2a'], cp = game.capsules;
     for (let i = 0; i < cp.n; i++) if (pos(cp.x[i], cp.z[i]) && inBox()) { g.fillStyle = CC[cp.gold[i]]; g.strokeStyle = '#000'; g.lineWidth = 1.5; g.beginPath(); g.arc(this._mx, this._my, cp.gold[i] ? 6 : 5, 0, 6.2832); g.fill(); g.stroke(); }
-    // Enemigos por tipo
-    const h = game.horde, EC = ['#ff3a3a', '#7fe0ff', '#ff9a5a', '#ff2050', '#ffc83a', '#6aff3a', '#8ab0ff', '#ff8af0'], ES = [6, 6, 9, 12, 11, 7, 8, 7];
-    for (let i = 0; i < h.n; i++) { const ty = h.type[i]; if (ty !== T_BOSS) dot(h.x[i], h.z[i], ES[ty], EC[ty]); }
+    // Enemigos por tipo (un color y un tamaño por cada uno de los ENEMY_TYPES; el jefe va aparte, en el borde)
+    const h = game.horde;
+    for (let ty = 0; ty < MM_EC.length; ty++) if (ty !== T_BOSS) dots(h.x, h.z, h.n, MM_ES[ty], MM_EC[ty], h.type, ty);
     // Disparos enemigos y zonas marcadas (peligro)
     for (const sh of game.shots.s) if (sh.on) dot(sh.x, sh.z, 3, '#ff4070');
     for (const m of game.shots.marks) if (m.on && pos(m.x, m.z)) { g.strokeStyle = '#ff3050'; g.lineWidth = 2; g.beginPath(); g.arc(this._mx, this._my, m.r * S, 0, 6.2832); g.stroke(); }

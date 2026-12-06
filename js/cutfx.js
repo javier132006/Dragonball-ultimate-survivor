@@ -9,6 +9,17 @@
      negro → color → blanco según la luminosidad.
    - 'none': se dibuja tal cual (Shenron, con su propio fondo).
    ===================================================================== */
+/** Recoloreado de los píxeles (RGBA) con el color css '#rrggbb'. Luminosidad → negro · color (al 60 %) · blanco.
+    La usa el hilo principal y también el worker (se copia su código), así que no puede usar nada de fuera */
+function cutTintPx(a, col) {
+  const n = parseInt(col.slice(1), 16), tr = (n >> 16) & 255, tg = (n >> 8) & 255, tb = n & 255;
+  for (let i = 0; i < a.length; i += 4) {
+    const L = Math.max(a[i], a[i + 1], a[i + 2]) / 255;
+    if (L < 0.6) { const k = L / 0.6; a[i] = tr * k; a[i + 1] = tg * k; a[i + 2] = tb * k; }
+    else { const k = (L - 0.6) / 0.4; a[i] = tr + (255 - tr) * k; a[i + 1] = tg + (255 - tg) * k; a[i + 2] = tb + (255 - tb) * k; }
+  }
+}
+
 const CUT_SHEETS = {
   clash:   { src: 'assets/fx/cut_clash.webp',   mode: 'gray' },            // dos energías que chocan y estallan
   aura:    { src: 'assets/fx/cut_aura.webp',    mode: 'gray' },            // aura que sube del suelo con rocas
@@ -42,10 +53,12 @@ const CutFx = {
     return c;
   },
 
-  /** Prepara la hoja en segundo plano (una por tick) para que no haya tirón al usarla */
+  /** Prepara la hoja en segundo plano para que no haya tirón al usarla: en otro hilo si el navegador puede
+      (cada hoja son 1,6 millones de píxeles: en un móvil, recolorearla aquí pararía el juego un buen rato) */
   warm(name, col) {
     if (!CUT_SHEETS[name]) return;
     this.load(name);
+    if (col && CUT_SHEETS[name].mode !== 'none' && this.offTint(name, col)) return;
     this.queue.push([name, col]);
     if (this.busy) return;
     this.busy = true;
@@ -61,6 +74,52 @@ const CutFx = {
     setTimeout(step, 60);
   },
 
+  /** Recoloreado en un Web Worker con OffscreenCanvas. Devuelve false si no se puede (y entonces se hace aquí) */
+  offTint(name, col) {
+    const key = name + col;
+    if (this.cache.has(key) || (this.pend && this.pend.has(key))) return true;
+    if (this.wk === undefined) {
+      this.wk = null; this.pend = new Set();
+      try {
+        if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap !== 'function' || typeof Worker === 'undefined') throw 0;
+        const src = cutTintPx.toString() + `
+          onmessage = (e) => {
+            const { key, col, bmp } = e.data;
+            try {
+              const W = bmp.width, H = bmp.height, c = new OffscreenCanvas(W, H), x = c.getContext('2d');
+              x.drawImage(bmp, 0, 0); bmp.close();
+              const d = x.getImageData(0, 0, W, H); cutTintPx(d.data, col); x.putImageData(d, 0, 0);
+              const out = c.transferToImageBitmap(); postMessage({ key, bmp: out }, [out]);
+            } catch (err) { postMessage({ key, bmp: null }); }
+          };`;
+        this.wk = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        this.wk.onmessage = (e) => this.offDone(e.data);
+        this.wk.onerror = () => { this.wk = null; this.pend.clear(); };   // sin worker: lo que falte se recolorea al usarlo
+      } catch (e) { this.wk = null; }
+    }
+    if (!this.wk) return false;
+    const im = this.img[name];
+    this.pend.add(key);
+    const go = () => {
+      if (!this.wk || !im.naturalWidth) { this.pend.delete(key); return; }
+      createImageBitmap(im).then((bmp) => { if (this.wk) this.wk.postMessage({ key, col, bmp }, [bmp]); else this.pend.delete(key); }, () => this.pend.delete(key));
+    };
+    if (im.complete) go(); else { im.addEventListener('load', go, { once: true }); im.addEventListener('error', () => this.pend.delete(key), { once: true }); }
+    return true;
+  },
+  /** Llega una hoja recoloreada del worker: se pasa a un canvas normal (lo que espera el resto del código) y se guarda */
+  offDone({ key, bmp }) {
+    this.pend.delete(key);
+    if (!bmp) return;
+    if (!this.cache.has(key)) {
+      const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      c.getContext('2d').drawImage(bmp, 0, 0);
+      this.cache.set(key, c);
+      if (this.cache.size > 8) this.cache.delete(this.cache.keys().next().value);
+    }
+    if (bmp.close) bmp.close();
+  },
+
   /** Recolorea píxel a píxel en un canvas aparte */
   tint(im, S, col) {
     const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas');
@@ -69,13 +128,7 @@ const CutFx = {
     x.drawImage(im, 0, 0);
     let d;
     try { d = x.getImageData(0, 0, W, H); } catch (e) { return im; }      // (abierto desde file:// sin permisos: sin recolorear)
-    const a = d.data, n = parseInt(col.slice(1), 16), tr = (n >> 16) & 255, tg = (n >> 8) & 255, tb = n & 255;
-    // Luminosidad → negro · color (al 60 %) · blanco
-    for (let i = 0; i < a.length; i += 4) {
-      const L = Math.max(a[i], a[i + 1], a[i + 2]) / 255;
-      if (L < 0.6) { const k = L / 0.6; a[i] = tr * k; a[i + 1] = tg * k; a[i + 2] = tb * k; }
-      else { const k = (L - 0.6) / 0.4; a[i] = tr + (255 - tr) * k; a[i + 1] = tg + (255 - tg) * k; a[i + 2] = tb + (255 - tb) * k; }
-    }
+    cutTintPx(d.data, col);
     x.putImageData(d, 0, 0);
     return c;
   },

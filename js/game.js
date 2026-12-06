@@ -1358,7 +1358,7 @@ class Game {
     if (this.radarT <= 0) {
       this.radarT = clamp(0.1 + d / 55, 0.12, 2.6);            // de un pitido cada 2,6 s (lejos) a casi continuo (encima)
       SFX.play(d < 15 ? 'radar2' : 'radar');
-      const el = this.ui.el.balls; if (el) { el.classList.remove('ping'); void el.offsetWidth; el.classList.add('ping'); }
+      const el = this.ui.el.balls; if (el) { const k = el._p2 = !el._p2; el.classList.toggle('ping', !k); el.classList.toggle('ping2', k); }   // dos animaciones iguales alternas: sin forzar un reflow en cada pitido
     }
   }
   /* ---------- Rival con memoria: recuerda con qué tipo de técnica lo venciste y se prepara contra ella ---------- */

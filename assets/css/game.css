@@ -154,12 +154,14 @@ h2{font-family:var(--body);font-weight:700;font-size:clamp(13px,1.8vw,17px);lett
 #toast{position:fixed;top:140px;left:50%;transform:translateX(-50%);font-size:clamp(20px,3.2vw,40px);opacity:0;pointer-events:none;white-space:nowrap;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #000}
 #toast.go{animation:pop 1.2s ease-out}
 @keyframes pop{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.15)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}
+#toast.go2{animation:pop2 1.2s ease-out}@keyframes pop2{0%{opacity:0;transform:translateX(-50%) scale(.5)}15%{opacity:1;transform:translateX(-50%) scale(1.15)}30%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-30px)}}   /* go y go2 se alternan: el cartel se reinicia sin forzar un reflow */
 /* Avisos pequeños: columna discreta a la derecha, debajo del radar (no tapan el centro de la pantalla) */
 #feed{position:fixed;right:max(14px,env(safe-area-inset-right));top:500px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;pointer-events:none;max-width:40vw}
 #feed div{padding:2px 9px;font-family:var(--disp);font-size:12px;color:#fff;background:rgba(0,0,0,.55);border-right:3px solid var(--ki);border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:feed 2.2s ease-out forwards}
 .ftxt{position:fixed;left:0;top:0;display:none;pointer-events:none;font-family:var(--disp);font-size:13px;letter-spacing:1px;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000,1px 0 0 #000,-1px 0 0 #000;will-change:transform,opacity}
 .ftxt.fbig{font-size:17px}
 @keyframes feed{0%{opacity:0;transform:translateX(12px)}8%{opacity:.95;transform:none}80%{opacity:.95}100%{opacity:0}}
+#feed div.r{animation-name:feed2}@keyframes feed2{0%{opacity:0;transform:translateX(12px)}8%{opacity:.95;transform:none}80%{opacity:.95}100%{opacity:0}}   /* aviso repetido (×2, ×3…): cambia de animación para empezar de nuevo */
 #prompt{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);display:none;padding:8px 18px;font-family:var(--disp);font-size:16px;color:#000;
   background:linear-gradient(180deg,#fff3a6,var(--ki));border:3px solid #000;border-radius:7px;box-shadow:var(--sh);pointer-events:none;white-space:nowrap}
 #prompt.no{background:#fff;color:var(--star)}
@@ -187,6 +189,7 @@ h2{font-family:var(--body);font-weight:700;font-size:clamp(13px,1.8vw,17px);lett
 #combo span{font-family:var(--disp);font-size:16px;color:#fff;-webkit-text-stroke:1px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000}
 #combo .cbar{width:120px;height:8px;margin:5px 0 0 auto;background:#000;border:2px solid #000;border-radius:3px}#combo .cbar i{display:block;height:100%;background:var(--cc,var(--ki));transform-origin:left center}
 #combo.bump b{animation:cbump .18s ease-out}@keyframes cbump{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+#combo.bump2 b{animation:cbump2 .18s ease-out}@keyframes cbump2{0%{transform:scale(1.35)}100%{transform:scale(1)}}   /* dos nombres que se alternan: reinicia el salto sin forzar un reflow */
 #storm{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;
   background:repeating-linear-gradient(105deg,rgba(170,200,255,0) 0 22px,rgba(170,200,255,.22) 22px 23px),linear-gradient(180deg,rgba(20,30,70,.35),rgba(10,10,40,.45));background-size:220px 220px,100% 100%;animation:rain .35s linear infinite}
 #storm.on{opacity:1}@keyframes rain{to{background-position:-60px 220px,0 0}}
@@ -238,6 +241,7 @@ html.touch #fsBtn{bottom:auto;top:50%;right:auto;left:max(6px,env(safe-area-inse
 .legendList .start{flex:none}.legendList .start small{display:block;font-size:10px;opacity:.85}
 @media (max-width:640px){.legendList .saga{flex-wrap:wrap}.legendList .start{width:100%}#talk canvas{width:64px;height:64px}}
 #balls.ping{animation:radarPing .35s ease-out}
+#balls.ping2{animation:radarPing2 .35s ease-out}@keyframes radarPing2{0%{color:#fff;text-shadow:0 0 10px #ffd84a,0 0 18px #ffb030}100%{text-shadow:none}}   /* ping y ping2 se alternan (sin reflow) */
 @keyframes radarPing{0%{color:#fff;text-shadow:0 0 10px #ffd84a,0 0 18px #ffb030}100%{text-shadow:none}}
 #ultFx{position:fixed;inset:0;pointer-events:none;z-index:45;opacity:0;background:#000}
 /* Cinemática de transformación de los jefes: franjas de cine y el nombre de la nueva forma */
@@ -2169,9 +2173,10 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #combo.big b{--dh:72px}
 #combo b::after{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:130%;height:150%;transform:translate(-50%,-50%) scale(0);background:url(../ui/burst1.png?v=806f599b) center/contain no-repeat;opacity:0;pointer-events:none}
 #combo.bump b::after{animation:cburst .35s ease-out}@keyframes cburst{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
+#combo.bump2 b::after{animation:cburst2 .35s ease-out}@keyframes cburst2{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
 #combo b{z-index:0;isolation:isolate}
 @media (max-height:520px){#combo b{--dh:34px}#combo.big b{--dh:44px}}
-@media (prefers-reduced-motion:reduce){#combo.bump b::after{animation:none}}
+@media (prefers-reduced-motion:reduce){#combo.bump b::after,#combo.bump2 b::after{animation:none}}
 
 /* ---------- Panel derecho del modo 3D con sprites: placa dorada de enemigos, placa azul de la cuenta atrás, iconos ---------- */
 #pr .kb{border:0;border-style:solid;border-width:0 26px 0 26px;border-image:url(../ui/h_pgold.png?v=8f63c9a9) 0 46 0 46 fill;height:44px;align-items:center;padding:0 4px 2px;margin:0 -6px 8px}
@@ -2223,9 +2228,11 @@ html.noblink #pl .bar.hp.low::before{animation:none}
 #toast::before{content:'';position:absolute;z-index:-1;left:50%;top:50%;width:160%;height:240%;transform:translate(-50%,-50%);background:url(../ui/ban_flash.png?v=b2128952) 0 0/600% 100% no-repeat;opacity:0;pointer-events:none}
 #toast.go::before{animation:banFl .42s steps(6) forwards}
 @keyframes banFl{0%{opacity:1;background-position:0 0}99%{opacity:1}100%{opacity:0;background-position:120% 0}}
+#toast.go2::before{animation:banFl2 .42s steps(6) forwards}
+@keyframes banFl2{0%{opacity:1;background-position:0 0}99%{opacity:1}100%{opacity:0;background-position:120% 0}}
 #toast.b-dg::after{content:'';position:absolute;left:calc(var(--bw)*-2.6 - 44px);top:50%;width:64px;height:60px;transform:translateY(-50%) rotate(-10deg);background:url(../ui/excl_r.png?v=ce62a0b0) center/contain no-repeat}
 @media (max-height:520px),(max-width:700px){#toast{--bw:16px}#toast.b-dg::after{width:40px;height:38px;left:calc(var(--bw)*-2.6 - 14px)}}
-@media (prefers-reduced-motion:reduce){#toast.go::before{animation:none}}
+@media (prefers-reduced-motion:reduce){#toast.go::before,#toast.go2::before{animation:none}}
 
 /* ---------- Radar redondo con marco de sprite (assets/ui/mk_ring.png); los marcadores se dibujan en el canvas ---------- */
 #mmWrap{padding:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important}
