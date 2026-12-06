@@ -1,8 +1,8 @@
 /* Rendimiento: una partida con la horda al máximo y 6 técnicas al nivel 5. Mide el tiempo de JavaScript por
    fotograma (lógica y preparación del dibujo, sin la GPU) y lista las funciones que más tiempo se llevan.
-   CHAR=goku elige el guerrero; SECS=8 la duración de la medida. */
+   CHAR=goku elige el guerrero; SECS=5 la duración de la medida (con más, los perfiladores pueden agotar la memoria). */
 const { launch, boot } = require('./lib');
-const SECS = +(process.env.SECS || 8);
+const SECS = +(process.env.SECS || 5);
 
 (async () => {
   const b = await launch();
@@ -58,7 +58,7 @@ const SECS = +(process.env.SECS || 8);
   await pg.evaluate((n) => window.__frames(n), +(process.env.WARM || 900));
   await pg.evaluate(() => window.__reset());
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
-  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 1024, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
+  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 4096, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true });
   // Cambios en el DOM durante la medida (cada uno puede obligar al navegador a recalcular estilos)
   await pg.evaluate(() => { const M = window.__mut = { n: 0, by: {} }; window.__mo = new MutationObserver((rs) => { for (const r of rs) { M.n++; const t = r.target.nodeType === 3 ? r.target.parentElement : r.target, k = (t && (t.id || (t.className && String(t.className).split(' ')[0]) || t.tagName)) + ' ' + r.type + (r.attributeName ? ':' + r.attributeName : ''); M.by[k] = (M.by[k] || 0) + 1; } }); window.__mo.observe(document.body, { subtree: true, attributes: true, childList: true, characterData: true }); });
   await pg.evaluate((n) => window.__frames(n), SECS * 60);
