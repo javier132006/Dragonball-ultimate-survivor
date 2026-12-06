@@ -584,7 +584,7 @@ class UIManager {
       // Progreso: lo que el jugador consulta
       '<nav class="wnav" aria-label="Tu progreso"><button class="wib" data-go="records" title="Récords: tus mejores partidas">' + WI.trophy + '<span>Récords</span></button>' +
       '<button class="wib" data-rtab-go="online" title="Ranking mundial">' + WI.rank + '<span>Ranking</span></button>' +
-      (() => { const nm = Mastery.pending(); return '<button class="wib wmast" data-go="stats" title="Rastreador: tus estadísticas' + (nm ? ' · ' + nm + ' medallas de maestría por cobrar' : '') + '">' + WI.stats + '<span>Rastreador</span>' + (nm ? '<u>' + nm + '</u>' : '') + '</button>'; })() +
+      (() => { const nm = Mastery.pending(); return '<button class="wib wmast" data-go="stats" title="Rastreador: tus estadísticas y el bestiario' + (nm ? ' · ' + nm + ' medallas de maestría por cobrar' : '') + '">' + WI.stats + '<span>Rastreador</span>' + (nm ? '<u>' + nm + '</u>' : '') + '</button>'; })() +
       '<button class="wib wpass' + (npass ? ' has' : '') + '" data-go="pass" title="Pase de batalla: nivel ' + PS.lv + ' de ' + PASS_MAX + '">' + WI.pass + '<span>Pase <b>' + PS.lv + '</b></span>' + (npass ? '<u>' + npass + '</u>' : '') + '</button></nav>' +
       // Sistema: avisos, cuenta y ajustes
       '<div class="wsys"><button class="wic wbell' + (ntot ? ' has' : '') + '" data-notif title="Avisos" aria-label="Avisos' + (ntot ? ': ' + ntot + ' pendientes' : '') + '">' + WI.bell + (ntot ? '<b>' + ntot + '</b>' : '') + '</button>' +
@@ -1074,7 +1074,13 @@ class UIManager {
 
   /* ---------- Estadísticas acumuladas ---------- */
   renderStatsScreen() {
-    this.hdr = { t: 'Estadísticas', s: 'Todo lo que has hecho hasta ahora', c: 'c-blu' };
+    const tabs = this.segTabs([['stats', 'Estadísticas'], ['beast', 'Bestiario · ' + Bestiary.count() + '/' + Bestiary.total()]], this.sttab || 'stats', 'sttab');
+    if (this.sttab === 'beast') {                                      // bestiario (js/bestiary.js)
+      this.hdr = { t: 'Bestiario', s: 'Los enemigos y jefes que has derrotado', c: 'c-blu', k: '獣', tabs };
+      this.el.menuBody.innerHTML = Bestiary.html(this);
+      return;
+    }
+    this.hdr = { t: 'Estadísticas', s: 'Todo lo que has hecho hasta ahora', c: 'c-blu', tabs };
     const st = Save.d.stats, n = (k) => Math.floor(st[k] || 0), f = (k) => n(k).toLocaleString('es-ES');
     const rows = [['Partidas', f('runs')], ['Victorias', f('wins')], ['Tiempo jugado', fmtTime(n('time'))], ['Mapa más lejano', n('maxStage') + ' / ' + ROUTE_LEN], ['Nivel máximo', n('maxLevel')],
       ['Enemigos derrotados', f('kills')], ['Élites', f('elites')], ['Jefes', f('bosses')], ['Daño total', f('damage')], ['Daño recibido', f('taken')], ['Dashes', f('dashes')],

@@ -292,7 +292,7 @@ class Game {
       }, true); }
     document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-cam]'); if (b && !ui.el.menu.contains(b)) this.setCam(b.dataset.cam); });   // distancia de cámara desde la pausa
     ui.el.menu.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-cam],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gfast],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
+      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-cam],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gfast],[data-gform],[data-stch],[data-sttab],[data-bsel],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
       if (!t) return;
       SFX.play('click');
       const D = t.dataset;
@@ -325,6 +325,8 @@ class Game {
       else if (D.otab) { ui.otab = D.otab; ui.renderMenu(); }
       else if (D.ctab) { ui.ctab = D.ctab; ui.renderMenu(); }
       else if (D.stch) { ui.stch = D.stch; ui.renderMenu(); }
+      else if (D.sttab) { ui.sttab = D.sttab; ui.renderMenu(); }        // Rastreador: estadísticas o bestiario
+      else if (D.bsel) Bestiary.select(ui, D.bsel);                       // ficha del bestiario (js/bestiary.js)
       else if (D.mclaim) {                                             // maestría: cobra las medallas listas de ese guerrero
         const r = Mastery.claim(D.mclaim), c = charById(D.mclaim); ui.stch = D.mclaim; ui.keepScroll(() => ui.renderMenu(), '.pnl');
         if (r.n) Shenron.summon({ kicker: 'Maestría de ' + nice(c.name), title: r.cry ? '¡Maestro!' : '¡Medalla conseguida!', sub: r.n + (r.n === 1 ? ' medalla' : ' medallas') + ' de maestría', html: '<span class="big">+' + r.zeni + ' monedas</span>' + (r.cry ? '<span class="bigc">+' + r.cry + ' cristales</span>' : '') });
@@ -2547,6 +2549,7 @@ class Game {
   }
   onEnemyKilled(x, z, type, uid) {
     this.kills++; this.track('kills', 1);
+    Bestiary.kill(this, type);                                         // bestiario: bajas por tipo y jefe (js/bestiary.js)
     if (this.saga && this.saga.goal.type === 'hunt' && type === this.saga.goal.t) this.sagaHunt++;
     if (this.player.kiOnKill && !this.player.dying) { const q = this.player; q.ki = Math.min(q.maxKi, q.ki + q.kiOnKill); }   // Absorción de Energía
     if (this.player.pluma && this.kills % 20 === 0 && !this.player.dying) {       // Pluma Sagrada
