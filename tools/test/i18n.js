@@ -24,6 +24,16 @@ const SP = /[áíóúñ¿¡]|\b(de|del|los|las|con|para|que|una|por|en|hoy|tus?|
       for (let j = 0; j < nb; j++) { await pg.evaluate((j) => document.querySelectorAll('#menu [data-bsel]')[j].click(), j); await pg.waitForTimeout(60); await grab(); }
     }
   }
+  // Pantallas de final de partida (derrota y victoria) y la vista previa de «Compartir resultado»
+  for (const win of [false, true]) {
+    await pg.evaluate(() => { game.ui.hideMenu && game.ui.hideMenu(); Save.d.sel = 'goku'; game.saga = null; game.startLoad(false); });
+    await pg.waitForFunction(() => /^(wish|play)$/.test(game.state), null, { timeout: 60000 });
+    for (let i = 0; i < 20 && (await pg.evaluate(() => game.state)) !== 'play'; i++) { await pg.keyboard.press('1'); await pg.waitForTimeout(300); }
+    await pg.evaluate((win) => { game.kills = 321; game.time = 400; if (win) game.victory(); else game.gameOver(); }, win);
+    await pg.waitForTimeout(1200); await grab();
+    if (await pg.$('#scrS:not([hidden])')) { await pg.click('#scrS'); await pg.waitForSelector('.shimg', { timeout: 15000 }).catch(() => {}); await grab(); await pg.keyboard.press('Escape'); }
+    await pg.evaluate(() => game.toMenu()); await pg.waitForTimeout(800);
+  }
   console.log([...left].join('\n')); console.log(left.size + ' textos en español' + (errs.length ? ' · errores: ' + errs.join(' | ') : ''));
   await b.close();
 })();

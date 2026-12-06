@@ -14,11 +14,11 @@
      script para que el navegador descargue lo nuevo tras una actualización sin tener que forzar la recarga -->
 <script>
   try { performance.setResourceTimingBufferSize(3000); } catch (e) {}   // sw.js guarda todo lo descargado: que no se pierda ninguna entrada
-  window.V = 'fe65f944';
+  window.V = 'b114f683';
   /** Dirección de un archivo propio con su huella (js/assetver.js); el resto (CDN, blob:) tal cual */
   window.av = (p) => /^(https?:|blob:|data:)/.test(p) ? p : p + '?v=' + ((window.AV && window.AV[p]) || window.V);
 </script>
-<script src="js/assetver.js?v=fe65f944"></script>
+<script src="js/assetver.js?v=b114f683"></script>
 <!-- Idioma: el inglés se traduce en pantalla (js/i18n.js); va antes que nada para traducir también la pantalla de carga. El diccionario (js/lang_en.js, ~500 KB) solo se descarga si el idioma es inglés -->
 <script src="js/i18n.js?v=9414e6b2"></script>
 <script>I18N.init();</script>
@@ -29,7 +29,7 @@
 <!-- Solo los kanji que usa la interfaz (archivo diminuto) -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E9%BE%8D%E6%88%A6%E5%BA%97%E4%BA%80%E6%AD%A6%E8%A8%88%E8%A8%AD%E5%90%8D%E8%AC%9D%E6%B0%97%E7%A5%9E%E7%95%8C%E4%BB%99%E6%82%9F%E9%A1%98&display=swap" rel="stylesheet">
 <!-- Three.js, los sprites y el código del juego los carga la pantalla de carga (final de la página), con su progreso -->
-<link rel="stylesheet" href="assets/css/game.css?v=0928b9cf">   <!-- estilos del juego (separados para que el navegador los guarde en caché) -->
+<link rel="stylesheet" href="assets/css/game.css?v=5a20b10d">   <!-- estilos del juego (separados para que el navegador los guarde en caché) -->
 </head>
 <body>
 <canvas id="game" tabindex="-1" role="img" aria-label="Partida de Dragon Ball: Ultimate Survivor"></canvas>
@@ -119,7 +119,7 @@
     <h1 id="scrTitle">PAUSA</h1>
     <h2 id="scrSub"></h2>
     <div id="scrStats"></div>
-    <div class="sbtns"><button id="scrA">CONTINUAR</button><button id="scrB">MENÚ</button></div>
+    <div class="sbtns"><button id="scrA">CONTINUAR</button><button id="scrS" aria-label="Compartir resultado" title="Compartir resultado" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button id="scrB">MENÚ</button></div>
   </div>
 </div>
 <div id="modal" role="dialog" aria-modal="true" aria-label="Aviso"></div>
@@ -210,7 +210,7 @@
       x.send();
     });
   };
-  const CODE = ['js/core.js', 'js/cutfx.js', 'js/entryfx.js', 'js/vfx.js', 'js/packdata.js', 'js/zl3.js', 'js/data.js', 'js/techicons.js', 'js/story.js', 'assets/shenron.js', 'js/shenron.js', 'js/menufx.js', 'js/worldmap.js', 'js/world.js', 'js/entities.js', 'js/poi.js', 'js/gacha.js', 'js/extras.js', 'js/weapons.js', 'js/audio.js', 'js/localaudio.js', 'js/ui.js', 'js/charsel.js', 'js/profile.js', 'js/mastery.js', 'js/bestiary.js', 'js/tuto.js', 'js/summon.js', 'js/impactfx.js', 'js/zmoves.js', 'assets/zl3/m/list.js', 'assets/zl3/m/gokuue_t.js', 'assets/zl3/m/snd.js', 'assets/zl3/m/ch_list.js', 'js/transform.js', 'js/intro.js', 'js/touch.js', 'js/pad.js',
+  const CODE = ['js/core.js', 'js/cutfx.js', 'js/entryfx.js', 'js/vfx.js', 'js/packdata.js', 'js/zl3.js', 'js/data.js', 'js/techicons.js', 'js/story.js', 'assets/shenron.js', 'js/shenron.js', 'js/menufx.js', 'js/worldmap.js', 'js/world.js', 'js/entities.js', 'js/poi.js', 'js/gacha.js', 'js/extras.js', 'js/weapons.js', 'js/audio.js', 'js/localaudio.js', 'js/ui.js', 'js/charsel.js', 'js/profile.js', 'js/mastery.js', 'js/bestiary.js', 'js/sharecard.js', 'js/tuto.js', 'js/summon.js', 'js/impactfx.js', 'js/zmoves.js', 'assets/zl3/m/list.js', 'assets/zl3/m/gokuue_t.js', 'assets/zl3/m/snd.js', 'assets/zl3/m/ch_list.js', 'js/transform.js', 'js/intro.js', 'js/touch.js', 'js/pad.js',
     'js/versus/input.js', 'js/versus/sim.js', 'js/versus/net.js', 'js/versus/zchoreo.js', 'js/versus/zfx.js', 'js/versus/zdf.js', 'js/versus/view.js', 'js/versus/modes.js', 'js/versus/ults.js', 'js/versus/extras.js', 'js/versus/estilo.js', 'js/versus/tutorial.js', 'js/versus/story.js', 'js/versus/roster.js', 'js/versus/narrador.js', 'js/versus/vsel.js', 'js/versus/versus.js', 'js/bossepic.js'];   // Modo Versus (módulo aparte)
   const THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', SUPA_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
   const ASSETS = ['assets/zl3.js', 'assets/gokuue.js', 'assets/broly3.js', 'assets/pfx.js', 'assets/summons.js', 'assets/summons2.js'];

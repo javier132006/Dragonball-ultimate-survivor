@@ -1,0 +1,21 @@
+{
+ "dict": {
+  "Compartir resultado": "Share result",
+  "COMPARTIR RESULTADO": "SHARE RESULT",
+  "Compartir": "Share",
+  "Descargar imagen": "Download image",
+  "Preparando la imagen…": "Preparing the image…",
+  "No se ha podido preparar la imagen.": "The image couldn't be created.",
+  "Resumen de la partida": "Run summary",
+  "ENEMIGOS": "ENEMIES",
+  "NIVEL": "LEVEL",
+  "TIEMPO": "TIME",
+  "MAPA": "MAP",
+  "JEFES": "BOSSES",
+  "COMBO MÁXIMO": "MAX COMBO",
+  "DIFICULTAD": "DIFFICULTY",
+  "CRISTALES DEL DRAGÓN": "DRAGON CRYSTALS",
+  "Fusión": "Fusion",
+  "Desafío diario": "Daily challenge"
+ }
+}

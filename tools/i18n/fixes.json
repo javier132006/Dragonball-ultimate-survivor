@@ -1,0 +1,17 @@
+{
+ "dict": {
+  "PLATA": "SILVER",
+  "ORO": "GOLD",
+  "KI DIVINO": "DIVINE KI",
+  "# % para ORO": "# % to GOLD",
+  "# % para PLATINO": "# % to PLATINUM",
+  "# % para KI DIVINO": "# % to DIVINE KI"
+ },
+ "rules": [
+  [
+   "([^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ¡¿(«\"'+\\-#\\s]{1,2}) (.+)",
+   "$1 $2",
+   "loose"
+  ]
+ ]
+}

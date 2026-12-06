@@ -1643,6 +1643,16 @@ class Game {
   }
 
   runSummary(r) {
+    if (!this.practice) {                                               // datos para la imagen de «Compartir resultado» (js/sharecard.js)
+      const p = this.player, F = p.fusion && p.fusion.ch && p.fusion.ch.forms ? p.fusion.ch.forms[0] : p.form, C = p.fusion ? p.fusion.ch : p.ch;
+      const R = r.mode ? null : runRank({ step: this.step, win: !!r.win, level: p.level, kills: this.kills, time: this.time, diff: this.diff.id });
+      const rows = [['ENEMIGOS', this.kills.toLocaleString('es-ES')], ['NIVEL', p.level], ['TIEMPO', fmtTime(this.time)],
+        r.mode === 'gauntlet' ? ['JEFES', this.gN] : ['MAPA', (this.step + 1) + ' / ' + ROUTE_LEN], ['COMBO MÁXIMO', this.run.maxCombo], ['DIFICULTAD', this.diff.name, this.diff.color]];
+      ShareCard.set({ win: !!this.won, title: r.mode === 'rush' && this.won ? '¡TIEMPO!' : this.won ? '¡VICTORIA!' : 'DERROTA', name: nice(C.name),
+        sub: [p.fusion ? 'Fusión' : p.formIdx > 0 ? nice(F.name) : '', r.mode ? MODES[r.mode].name : this.daily ? 'Desafío diario' : nice(this.stage.name)].filter(Boolean).join(' · '),
+        pic: F && F.anim ? { sheet: F.sheet, frame: F.anim.idle } : C.portrait, score: r.mode ? 0 : r.score, record: !!r.record, rank: R,
+        extra: r.mode ? ['CRISTALES DEL DRAGÓN', '+' + (r.modeCry || 0)] : null, rows, date: new Date().toLocaleDateString(typeof I18N !== 'undefined' && I18N.lang === 'en' ? 'en-US' : 'es-ES') });
+    }
     const rows = [['ENEMIGOS DERROTADOS', this.kills], ['NIVEL ALCANZADO', this.player.level], ['TIEMPO', fmtTime(this.time)],
       ['CÁPSULAS ABIERTAS', this.capsOpened], ['MAPA ALCANZADO', (this.step + 1) + ' / ' + ROUTE_LEN], ['DAÑO TOTAL', Math.floor(this.run.damage)],
       ['GOLPE MÁS FUERTE', Math.floor(this.run.best)], ['DAÑO RECIBIDO', Math.floor(this.run.taken)], ['DASHES', this.run.dashes], ['DIFICULTAD', this.diff.name]];
@@ -1654,6 +1664,7 @@ class Game {
       h += '<div class="rank rk' + R.i + '"><i style="background-image:url(assets/ui/' + R.r.img + '.png)"></i><div><small>RANGO DE LA PARTIDA</small><b>' + R.r.name + '</b>' +
         (R.next ? '<span class="rkb"><s style="width:' + Math.round(R.p * 100) + '%"></s></span><em>' + Math.round(R.p * 100) + ' % para ' + R.next.name + '</em>' : '<em>El rango más alto</em>') + '</div></div>';
     }
+    if (!this.practice) h += ShareCard.button();                       // imagen para compartir el resultado
     h += '<div class="sum">' + rows.map((x) => '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>').join('') + '</div>';
     h += this.timeChart();
     h += this.dmgChart();

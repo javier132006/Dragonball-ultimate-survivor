@@ -1,0 +1,33 @@
+{
+ "keep": true,
+ "dict": {
+  "Pacto de Cristal": "Glass Pact",
+  "Pacto del Ermitaño": "Hermit's Pact",
+  "Pacto de la Avaricia": "Pact of Greed",
+  "Pacto del Viento": "Wind Pact",
+  "Pacto del Ki Infinito": "Infinite Ki Pact",
+  "Pacto de Sangre": "Blood Pact",
+  "Pacto de la Horda": "Horde Pact",
+  "Pacto del Instinto": "Instinct Pact",
+  "+#% de daño": "+#% damage",
+  "Recibes el doble de daño": "You take double damage",
+  "+#% de experiencia": "+#% experience",
+  "Las semillas senzu no curan": "Senzu beans don't heal",
+  "+#% de Zeni": "+#% Zeni",
+  "-#% de vida máxima": "-#% max health",
+  "+#% de velocidad": "+#% speed",
+  "-#% de daño": "-#% damage",
+  "El Ki se regenera el doble de rápido": "Ki regenerates twice as fast",
+  "Curas # de vida por cada enemigo": "Heal # health per enemy",
+  "Sin regeneración de vida": "No health regeneration",
+  "+#% de experiencia y de Zeni": "+#% experience and Zeni",
+  "Los enemigos van un #% más rápido": "Enemies move #% faster",
+  "+#% de crítico y +#% de daño crítico": "+#% crit chance and +#% crit damage",
+  "-#% de velocidad": "-#% speed",
+  "+# CRISTALES DEL DRAGÓN": "+# DRAGON CRYSTALS",
+  "+# monedas": "+# coins",
+  "+# MONEDAS": "+# COINS",
+  "incluye # de bonificación por completar el nivel": "includes # bonus for clearing the level",
+  "incluye # por terminar el desafío de hoy": "includes # for finishing today's challenge"
+ }
+}

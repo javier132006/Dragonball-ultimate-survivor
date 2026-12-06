@@ -2369,3 +2369,17 @@ html.touch #lhud,html.touch #rhud{zoom:.7}
   .bdet{padding:12px 14px}.bdh{gap:10px}.bdh .bsp{flex-basis:104px;height:104px}.bdh h3{font-size:27px}
   .bprog b{font-size:24px}.bdesc{font-size:14px}.bbars i{width:18px;height:8px}
 }
+
+/* ---------- Compartir resultado (js/sharecard.js): botón entre «Reintentar» y «Menú», y vista previa de la imagen ---------- */
+#scrS{flex:none;display:flex;align-items:center;justify-content:center;width:62px;height:50px;margin-top:2px;padding:0;border:3px solid #fff;border-radius:3px;cursor:pointer;color:#fff;
+  background:var(--stripe),var(--blu);box-shadow:4px 5px 0 #ff8a1a,4px 5px 0 2px var(--ink);transform:skewX(-14deg)}
+#scrS[hidden]{display:none}
+#scrS svg{width:26px;height:26px;transform:skewX(14deg);fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(1px 2px 0 rgba(0,0,0,.45))}
+#scrS:hover{filter:brightness(1.15)}#scrS:active{box-shadow:1px 2px 0 #ff8a1a;translate:2px 3px}
+#scrS:focus-visible{outline:3px solid #ffd23a;outline-offset:3px}
+.mbox.shbox{max-width:min(760px,96vw)}
+.shbox small{margin-bottom:14px}
+.shimg{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;box-shadow:4px 5px 0 rgba(0,0,0,.55);background:#0b1336}
+.shbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.shwait{padding:40px 0;font-weight:800;color:var(--t2)}
+@media (max-height:520px){.shimg{max-height:calc(100dvh - 150px);width:auto;margin:0 auto}.shbtns{margin-top:10px}.shbtns .abtn{padding:7px 14px;font-size:14px}}

@@ -6109,7 +6109,27 @@ window.I18N_EN = {
 "Anillo": "Ring",
 "¡Ficha completa!": "Entry complete!",
 "Siguiente estrella al derrotarlo # veces": "Next star after defeating it # times",
-"Siguiente estrella con # bajas": "Next star at # kills"
+"Siguiente estrella con # bajas": "Next star at # kills",
+"Compartir resultado": "Share result",
+"COMPARTIR RESULTADO": "SHARE RESULT",
+"Compartir": "Share",
+"Descargar imagen": "Download image",
+"Preparando la imagen…": "Preparing the image…",
+"No se ha podido preparar la imagen.": "The image couldn't be created.",
+"Resumen de la partida": "Run summary",
+"JEFES": "BOSSES",
+"CRISTALES DEL DRAGÓN": "DRAGON CRYSTALS",
+"Desafío diario": "Daily challenge",
+"PLATA": "SILVER",
+"ORO": "GOLD",
+"KI DIVINO": "DIVINE KI",
+"# % para ORO": "# % to GOLD",
+"# % para PLATINO": "# % to PLATINUM",
+"# % para KI DIVINO": "# % to DIVINE KI",
+"+# CRISTALES DEL DRAGÓN": "+# DRAGON CRYSTALS",
+"+# monedas": "+# coins",
+"incluye # de bonificación por completar el nivel": "includes # bonus for clearing the level",
+"incluye # por terminar el desafío de hoy": "includes # for finishing today's challenge"
 };
 window.I18N_RULES_EN = [
 [
@@ -6443,6 +6463,10 @@ window.I18N_RULES_EN = [
 [
 "([A-ZÁÉÍÓÚ][^.]*?) y ([A-ZÁÉÍÓÚ][^.]*)",
 "$1 and $2"
+],
+[
+"([^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ¡¿(«\"'+\\-#\\s]{1,2}) (.+)",
+"$1 $2"
 ],
 [
 "(.+?) · (.+)",

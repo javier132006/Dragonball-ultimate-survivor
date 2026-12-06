@@ -465,6 +465,7 @@ class UIManager {
     if (end) for (const sp of e.scrStats.querySelectorAll('.sum span')) {    // icono de cada dato del resumen
       const k = SUM_IC[sp.textContent]; if (k) sp.insertAdjacentHTML('afterbegin', '<i class="sic ic-' + k + '"></i>');
     }
+    { const sb = document.getElementById('scrS'); if (sb) { sb.hidden = !e.scrStats.querySelector('[data-share]'); sb.onclick = () => { sb.blur(); ShareCard.open(this); }; } }   // «Compartir resultado» (js/sharecard.js)
     e.screen.classList.add('show');
   }
   hideScreen() { this.el.screen.classList.remove('show'); }
