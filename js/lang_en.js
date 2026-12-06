@@ -5938,7 +5938,17 @@ window.I18N_EN = {
 "Lejos": "Far",
 "Muy lejos": "Very far",
 "CÁMARA": "CAMERA",
-"Aleja la cámara para ver más mapa a tu alrededor (en el ordenador también con la rueda del ratón). También se cambia desde la pausa.": "Pull the camera back to see more of the map around you (on a computer you can also use the mouse wheel). You can change it from the pause menu too."
+"Aleja la cámara para ver más mapa a tu alrededor (en el ordenador también con la rueda del ratón). También se cambia desde la pausa.": "Pull the camera back to see more of the map around you (on a computer you can also use the mouse wheel). You can change it from the pause menu too.",
+"¡Gratis hoy!": "Free today!",
+"Invocación gratis": "Free summon",
+"Animación: completa": "Animation: full",
+"Animación: rápida": "Animation: fast",
+"¡AL MÁXIMO!": "MAXED OUT!",
+"★★★★★ MÁX": "★★★★★ MAX",
+"invocaciones en total": "summons in total",
+"gratis": "free",
+"Aún no hay invocaciones guardadas. Las próximas aparecerán aquí.": "No summons saved yet. Your next ones will show up here.",
+"Rápida: sin la escena de Shenron ni la caída de las esferas, y presentación grande solo para lo nuevo y las ULTRA": "Fast: no Shenron scene or falling balls, and the big presentation only for new units and ULTRAs"
 };
 window.I18N_RULES_EN = [
 [

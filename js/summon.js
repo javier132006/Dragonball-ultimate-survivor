@@ -106,6 +106,10 @@ const ucv = (g, a, w, h, cls) => '<canvas' + (cls ? ' class="' + cls + '"' : '')
 const traitHtml = (g, cls) => { const T = unitTrait(g); return T ? '<p class="' + (cls || 'strt') + '"><b>' + T.name + '</b><i>✚ ' + T.good + '</i><i class="bad">✖ ' + T.bad + '</i></p>' : ''; };
 const unitSub = (g) => g.kind === 'char' ? 'Guerrero nuevo' : nice(charById(g.ch).name);
 
+/** Día de hoy (hora local) como texto: para la tirada gratis diaria */
+const todayKey = () => { const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); };
+/** ¿Queda la invocación gratis de hoy? */
+const gachaFree = () => Save.d.gfree !== todayKey();
 const SHEN_T = 2.0;
 const T1 = 1.75;                    // las 7 esferas tardan esto en caer, encenderse y fundirse en una                 // duración de la invocación de Shenron antes de una tirada ¡¡ULTRA!!
 class Summon {
@@ -131,12 +135,13 @@ class Summon {
     return { r, g: pick };
   }
   /** n tiradas (1 o 10) en el estandarte que se ve. Gasta cristales, guarda y lanza la animación */
-  pull(n) {
+  pull(n, free) {
     if (this.fx) return;
     const cost = n === 10 ? GACHA_COST10 : GACHA_COST1, d = Save.d;
-    if ((d.crystals || 0) < cost) { this.g.ui.toast('Te faltan cristales'); return; }
+    if (free && !gachaFree()) free = false;
+    if (!free && (d.crystals || 0) < cost) { this.g.ui.toast('Te faltan cristales'); return; }
     const { b, key } = this.banner(), pool = bannerPool(b.units ? b : null), out = [];
-    d.crystals -= cost;
+    if (free) { d.gfree = todayKey(); n = 1; } else d.crystals -= cost;
     for (let i = 0; i < n; i++) {
       d.gpity[key] = (d.gpity[key] || 0) + 1;
       const pity = d.gpity[key] >= GACHA_PITY;
@@ -154,6 +159,11 @@ class Summon {
       else if (st < GACHA_STARS) { d.gforms[o.g.id] = st + 1; o.star = st + 1; }
       else { o.refund = 40 * o.r; d.crystals += o.refund; }
     }
+    // Historial: las últimas 30 tiradas (cada una con sus premios) y cuántas de cada rareza llevas
+    d.ghist = d.ghist || []; d.gcount = d.gcount || [0, 0, 0, 0];
+    for (const o of out) d.gcount[o.r]++;
+    d.ghist.unshift({ t: Date.now(), b: b.name, f: free ? 1 : 0, o: out.map((o) => o.g ? [o.r, o.g.id, o.isNew ? 1 : 0, o.star || 0, o.refund || 0] : [0, 0, 0, 0, o.zeni]) });
+    d.ghist.length = Math.min(d.ghist.length, 30);
     applyGachaForms(); Save.write();
     this.play(out, n);
   }
@@ -188,7 +198,8 @@ class Summon {
     const S = { t: 0, last: performance.now(), done: false, phase: 'ball', rings: [], top, shown: top, fake: top >= 2 && Math.random() < 0.55, i: 0, wait: 0, parts: [], flash: 0, bolts: [], tr: 0, zoom: 0 };
     S.fake = false; S.shown = 0; S.step = 0;                            // la esfera sube de color por pasos hasta la rareza que ha tocado
     // ¡¡ULTRA!! (sin engaño): antes de las esferas, la invocación de Shenron a pantalla completa (cutfx.js)
-    S.shen = top >= 3 && !S.fake && typeof CutFx !== 'undefined' && CutFx.ready('shenron') ? 0 : -1;
+    const fast = !!Save.d.opt.gfast;                                  // animación rápida (botón del altar)
+    S.shen = !fast && top >= 3 && !S.fake && typeof CutFx !== 'undefined' && CutFx.ready('shenron') ? 0 : -1;
     this.fx = { root, S };
     const fit = () => { S.dpr = Math.min(2, devicePixelRatio || 1); S.W = innerWidth; S.H = innerHeight; cv.width = S.W * S.dpr; cv.height = S.H * S.dpr; };
     fit(); addEventListener('resize', fit);
@@ -244,7 +255,7 @@ class Summon {
     const isGood = (k) => res[k].r >= 1 || (res[k].g && res[k].isNew && res[k].g.kind === 'char');
     const revealCard = (k) => {                       // gira la carta k; SPARKING/ULTRA (o guerrero nuevo): primero la presentación grande
       const o = res[k], c = cards[k];
-      const big = o.g && (o.r >= 2 || (o.isNew && o.g.kind === 'char'));
+      const big = o.g && (o.r >= 2 || (o.isNew && o.g.kind === 'char')) && (!fast || o.isNew || o.r === 3);
       if (big && !S.skip) { S.phase = 'big'; kick(o.r >= 3 ? 0.9 : 0.7, 0.07, o.r >= 3 ? 500 : 320); this.bigReveal(rev, o, () => { c.classList.add('up'); animIn(c); spark(k); kick(0.3, 0.02, 0); S.phase = 'flip'; S.wait = 0.25; }); }
       else { c.classList.add('up'); animIn(c); spark(k); S.wait = o.r === 1 ? 0.32 : 0.16; if (o.r === 1) { SFX.play('select'); kick(0.25, 0.015, 0); } }
     };
@@ -398,6 +409,7 @@ class Summon {
       }
       requestAnimationFrame(frame);
     };
+    if (fast) { S.t = T1; for (const o of orbs) o.landed = true; }   // rápida: empieza con la esfera ya formada
     requestAnimationFrame((n0) => { S.last = n0; frame(n0); });
     root.addEventListener('click', (ev) => {
       if (ev.target.closest('.sok')) { close(); return; }
@@ -438,7 +450,7 @@ class Summon {
   cardFace(o) {
     if (!o.g) return '<div class="sfz"><span class="coin"></span><b>+' + o.zeni + '</b><small>monedas</small></div><em>HERO</em>';
     return '<div class="sfp">' + ucv(o.g, 'face', 96, 120) + ucv(o.g, 'idle', 96, 96, 'sfs') + '</div><em>' + GRARE[o.r].name + '</em><b>' + nice(o.g.name) + '</b><small>' + unitSub(o.g) + '</small>' +
-      (o.isNew ? '<span class="snew">¡NUEVO!</span>' : o.star ? '<span class="sst">' + '★'.repeat(o.star) + '</span>' : o.refund ? '<span class="sst">+' + o.refund + ' ◆</span>' : '');
+      (o.isNew ? '<span class="snew">¡NUEVO!</span>' : o.star === GACHA_STARS ? '<span class="sst smx">★★★★★ MÁX</span>' : o.star ? '<span class="sst">' + '★'.repeat(o.star) + '</span>' : o.refund ? '<span class="sst">+' + o.refund + ' ◆</span>' : '');
   }
   /** Presentación grande en tres tiempos (tocar para seguir):
       1) silueta negra entre rayos del color de la rareza · 2) corte en diagonal con el retrato grande ·
@@ -450,6 +462,7 @@ class Summon {
   bigReveal(el, o, done) {
     const g = o.g, r = o.r, art = unitBig(g) ? 'big' : 'face';
     const what = g.kind === 'char' ? (o.isNew ? '¡NUEVO GUERRERO!' : null) : (o.isNew ? '¡NUEVA TRANSFORMACIÓN!' : null);
+    const maxed = o.star === GACHA_STARS;                             // acaba de llegar a las 5 ★
     const T0 = unitTrait(g), stars = o.star || GACHA_STARS, got = o.star ? o.star - 1 : GACHA_STARS;   // estrella nueva: la última
     const starRow = '<div class="sstars">' + [...Array(GACHA_STARS).keys()].map((k) => '<i class="' + (k < stars ? 'on' : '') + (k === got && o.star ? ' new' : '') + '" style="--k:' + k + '">★</i>').join('') + '</div>';
     const trait = T0 ? '<p class="strt">' + (nice(T0.name) !== nice(g.name) ? '<b>' + T0.name + '</b>' : '') + '<i>✚ ' + T0.good + '</i><i class="bad">✖ ' + T0.bad + '</i></p>' : '';
@@ -459,7 +472,7 @@ class Summon {
       '<div class="schar"><div class="sglow"></div>' + ucv(g, 'chg', 600, 500, 'schg').replace('<canvas', '<canvas data-fit="0.6667"') + ucv(g, 'idle', 360, 360, 'sidl') + '</div>' +
       '<div class="sinfo"><em>' + GRARE[r].name + '</em><small>' + unitSub(g) + '</small><b>' + nice(g.name) + '</b>' + starRow +
       (what ? '' : '<span>' + (o.star ? '+1 ★ · ' + o.star + ' / ' + GACHA_STARS + ' estrellas' : '+' + o.refund + ' cristales (ya tenías las 5 ★)') + '</span>') + trait + '</div>' +
-      (what ? '<b class="snew">' + (g.kind === 'char' ? 'NUEVO' : 'NUEVA') + '</b>' : '') + '<p class="stap">Toca para continuar</p>';
+      (what ? '<b class="snew">' + (g.kind === 'char' ? 'NUEVO' : 'NUEVA') + '</b>' : '') + (maxed ? '<b class="smaxs">¡AL MÁXIMO!</b>' : '') + '<p class="stap">Toca para continuar</p>';
     animIn(el);
     const sil = el.querySelector('.ssil canvas'); if (sil) silhouette(sil, r === 3 ? '#ff7ad8' : GRARE[r].glow);
     // ---- Capa de efectos (canvas): partículas que se juntan, rayos, ondas, esquirlas, chispas y el resplandor ----
@@ -519,7 +532,7 @@ class Summon {
     requestAnimationFrame((n0) => { S.last = n0; loop(n0); });
     // ---- Guion ----
     const T = [], at = (ms, f) => T.push(setTimeout(f, ms));
-    const set = (st) => { el.className = 'srev on r' + r + ' ' + st + (what ? ' isnew' : ''); };
+    const set = (st) => { el.className = 'srev on r' + r + ' ' + st + (what ? ' isnew' : '') + (maxed ? ' ismax' : ''); };
     SFX.play('charge');
     at(700, () => { S.ph = 2; set('st1 sil'); SFX.play('zap'); kick(0.3, 0); });
     const impact = () => {                                           // ¡IMPACTO!: destello, ondas, esquirlas y la voz del guerrero
@@ -542,6 +555,10 @@ class Summon {
         }
       }
       if (o.star) for (let k = 0; k < stars; k++) at(450 + k * 110, () => SFX.play(k === got ? 'achieve' : 'select'));
+      if (maxed) at(450 + stars * 110 + 150, () => {                  // ¡al máximo!: sello dorado, lluvia de chispas y fanfarria
+        SFX.play('medal', 3); kick(0.5, 200);
+        for (let k = 0; k < 90; k++) S.P.push({ x: Math.random() * S.W, y: -10 - Math.random() * 80, vx: (Math.random() - 0.5) * 60, vy: 120 + Math.random() * 240, l: 2.2, L: 2.2, s: 3 + Math.random() * 3, k: 0, g: 160 });
+      });
       at(1150, () => el.classList.add('st4'));                       // termina de cargar: se queda en guardia
     };
     at(2500, pose);                                                  // el corte con el retrato y el nombre dura ~1,1 s
@@ -574,7 +591,8 @@ Object.assign(UIManager.prototype, {
     const S = this.game.summon, { b, key, left } = S.banner(), pool = bannerPool(b.units ? b : null), d = Save.d;
     const tl = left != null ? Math.floor(left / 864e5) + ' d ' + Math.floor((left % 864e5) / 36e5) + ' h' : '';
     this.hdr = { t: 'Altar de Shenron', s: 'Guerreros y transformaciones con Cristales del Dragón', c: 'c-grn', k: '願',
-      tabs: this.segTabs([['week', 'Estandarte'], ['std', 'Esferas eternas']], this.gtab === 'std' ? 'std' : 'week', 'gtab') };
+      tabs: this.segTabs([['week', 'Estandarte'], ['std', 'Esferas eternas'], ['hist', 'Historial']], this.gtab === 'std' || this.gtab === 'hist' ? this.gtab : 'week', 'gtab') };
+    if (this.gtab === 'hist') { this.el.menuBody.innerHTML = this.gachaHist(); animIn(this.el.menuBody); return; }
     const feat = b.feat.map((id) => gformById(id)).filter(Boolean);
     // Destacados: retrato grande detrás y el guerrero animado delante
     const fc = (g, i) => '<div class="bfeat r' + g.r + '" style="--i:' + i + '"><div class="bfp">' + ucv(g, 'face', 160, 200) + '</div>' + ucv(g, 'idle', 220, 220, 'bfs') +
@@ -583,7 +601,7 @@ Object.assign(UIManager.prototype, {
     const pity = d.gpity[key] || 0;
     const items = pool.slice().sort((a, b2) => b2.r - a.r || (a.kind > b2.kind ? 1 : -1)).map((g) => {
       const st = d.gforms[g.id] || 0, eq = st && g.kind === 'form' && gformEquipped(g.ch) === g.id;
-      return '<div class="gcard r' + g.r + (st ? '' : ' lk') + (eq ? ' eq' : '') + (b.feat.includes(g.id) ? ' ft' : '') + '"' + (st ? ' data-gform="' + g.id + '" title="' + (g.kind === 'char' ? 'Ver su ficha' : 'Toca para ' + (eq ? 'quitarla' : 'equiparla')) + '"' : '') + '>' +
+      return '<div class="gcard r' + g.r + (st >= GACHA_STARS ? ' mx' : '') + (st ? '' : ' lk') + (eq ? ' eq' : '') + (b.feat.includes(g.id) ? ' ft' : '') + '"' + (st ? ' data-gform="' + g.id + '" title="' + (g.kind === 'char' ? 'Ver su ficha' : 'Toca para ' + (eq ? 'quitarla' : 'equiparla')) + '"' : '') + '>' +
         '<div class="gfp">' + ucv(g, 'face', 80, 100) + ucv(g, st ? 'idle' : 'still', 72, 72, 'gfs') + '</div><em>' + GRARE[g.r].name + '</em><b>' + nice(g.name) + '</b><small>' + unitSub(g) + '</small>' + traitHtml(g, 'gtrt') +
         (st ? '<span class="gst">' + '★'.repeat(st) + '<i>' + '★'.repeat(GACHA_STARS - st) + '</i></span>' + (eq ? '<span class="geq">Equipada</span>' : '') : '<span class="gst">Sin conseguir</span>') + '</div>';
     }).join('');
@@ -594,14 +612,29 @@ Object.assign(UIManager.prototype, {
         '<div class="btop"><span class="k2">' + (b.units ? 'Estandarte de la temporada' : 'Siempre disponible') + '</span><h2>' + b.name + '</h2><p>' + b.sub + '</p>' + (tl ? '<span class="btime">⏳ Cambia en ' + tl + '</span>' : '') + '</div>' +
         '<div class="bheroes">' + heroes + '</div>' +
         '<div class="bact"><div class="bcry"><span class="crys"></span><b>' + (d.crystals || 0).toLocaleString('es-ES') + '</b><small>Cristales del Dragón</small></div>' +
-          '<button class="bpull c-blu" data-pull="1"' + (d.crystals < GACHA_COST1 ? ' disabled' : '') + '>Invocar ×1<small><span class="crys"></span> ' + GACHA_COST1 + '</small></button>' +
+          (gachaFree() ? '<button class="bpull c-grn bfree" data-pull="1" data-free="1">Invocar ×1<small>¡Gratis hoy!</small></button>' :
+          '<button class="bpull c-blu" data-pull="1"' + (d.crystals < GACHA_COST1 ? ' disabled' : '') + '>Invocar ×1<small><span class="crys"></span> ' + GACHA_COST1 + '</small></button>') +
           '<button class="bpull" data-pull="10"' + (d.crystals < GACHA_COST10 ? ' disabled' : '') + '>Invocar ×10<small><span class="crys"></span> ' + GACHA_COST10.toLocaleString('es-ES') + ' · EXTREME+ seguro</small></button></div>' +
-        '<div class="bfoot"><div class="bpity"><span>Garantía ULTRA</span><div class="mb"><i style="width:' + (pity / GACHA_PITY * 100) + '%"></i><em>' + pity + ' / ' + GACHA_PITY + '</em></div></div><button class="pill" data-rates>Probabilidades</button></div>' +
+        '<div class="bfoot"><div class="bpity"><span>Garantía ULTRA</span><div class="mb"><i style="width:' + (pity / GACHA_PITY * 100) + '%"></i><em>' + pity + ' / ' + GACHA_PITY + '</em></div></div><button class="pill" data-rates>Probabilidades</button><button class="pill' + (d.opt.gfast ? ' on' : '') + '" data-gfast title="Rápida: sin la escena de Shenron ni la caída de las esferas, y presentación grande solo para lo nuevo y las ULTRA">Animación: ' + (d.opt.gfast ? 'rápida' : 'completa') + '</button></div>' +
       '</div>' +
       '<div class="pnl gside"><div class="gmodes"><span class="k2">Gana cristales</span>' + Object.keys(MODES).map((k) => '<button class="c-blu" data-start="' + k + '">' + MODES[k].icon + ' ' + MODES[k].name + '</button>').join('') + '<button class="c-yel" data-go="missions" data-wk>◆ Misiones semanales</button></div><div class="gsh"><b>Premios</b><span>' + own + ' / ' + GUNITS.length + ' conseguidos</span></div>' + mig + '<div class="glist">' + items + '</div>' +
         '<p class="dim gnote">Guerreros nuevos: se desbloquean al salir (toca para ver su ficha). Transformaciones: van al final de la cadena de su guerrero (pulsa [G] en partida); lleva una por guerrero, toca otra tuya para cambiarla.</p></div>' +
       '</div>';
     animIn(this.el.menuBody);
+  },
+  /** Pestaña Historial del altar: cuántas de cada rareza llevas y las últimas 30 tiradas */
+  gachaHist() {
+    const d = Save.d, H = d.ghist || [], C = d.gcount || [0, 0, 0, 0], tot = C.reduce((a, b) => a + b, 0);
+    const when = (t) => { const x = new Date(t); return x.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ' · ' + x.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }); };
+    const sum = '<div class="ghsum">' + [3, 2, 1, 0].map((r) => '<div class="ghc r' + r + '"><b>' + C[r] + '</b><span class="brr r' + r + '">' + GRARE[r].name + '</span><small>' + (tot ? Math.round(C[r] / tot * 100) : 0) + '%</small></div>').join('') +
+      '<div class="ghc"><b>' + (d.gpulls || 0) + '</b><small>invocaciones en total</small></div></div>';
+    const row = (h) => '<div class="ghrow"><div class="ghh"><b>' + (h.o.length === 1 ? '×1' : '×' + h.o.length) + (h.f ? ' · gratis' : '') + '</b><small>' + h.b + '</small><small>' + when(h.t) + '</small></div><div class="ghit">' +
+      h.o.slice().sort((a, b) => b[0] - a[0]).map(([r, id, nw, st, z]) => {
+        const g = id && gformById(id);
+        if (!g) return '<span class="ghz"><span class="coin"></span>' + z + '</span>';
+        return '<span class="ghu r' + r + '" title="' + nice(g.name) + '">' + ucv(g, 'face', 40, 50) + '<i>' + (nw ? 'NUEVO' : st ? '★' + st : '+' + z + '◆') + '</i></span>';
+      }).join('') + '</div></div>';
+    return '<div class="pnl ghist">' + sum + (H.length ? H.map(row).join('') : '<p class="dim">Aún no hay invocaciones guardadas. Las próximas aparecerán aquí.</p>') + '</div>';
   }
 });
 

@@ -292,7 +292,7 @@ class Game {
       }, true); }
     document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-cam]'); if (b && !ui.el.menu.contains(b)) this.setCam(b.dataset.cam); });   // distancia de cámara desde la pausa
     ui.el.menu.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-cam],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
+      const t = e.target.closest('[data-go],[data-tab],[data-mtab],[data-rtab],[data-ch],[data-buy],[data-equip],[data-lab],[data-item],[data-tech],[data-claim],[data-diff],[data-start],[data-exit],[data-q],[data-flash],[data-notif],[data-bind],[data-bindreset],[data-cb],[data-cam],[data-lang],[data-hc],[data-tz],[data-invy],[data-noblink],[data-chtg],[data-z3fx],[data-fps],[data-tips],[data-tipsreset],[data-exp],[data-imp],[data-impfile],[data-reset],[data-acct],[data-atab],[data-otab],[data-rtab-go],[data-ctab],[data-lsel],[data-book],[data-lchap],[data-place],[data-claimch],[data-pull],[data-gtab],[data-rates],[data-gfast],[data-gform],[data-stch],[data-mclaim],[data-vbook],[data-vchap],[data-vstory],[data-vsback],[data-versus],[data-ptab],[data-pset],[data-passclaim],[data-passall],[data-pweye]');
       if (!t) return;
       SFX.play('click');
       const D = t.dataset;
@@ -308,9 +308,10 @@ class Game {
       else if (D.ch) this.viewChar(D.ch);
       else if (D.buy) this.buyChar(D.buy);
       else if (D.claimch) this.claimChar(D.claimch);
-      else if (D.pull) this.summon.pull(+D.pull);
+      else if (D.pull) this.summon.pull(+D.pull, !!D.free);
       else if (D.gtab) { ui.gtab = D.gtab; ui.renderMenu(); }
       else if (D.rates !== undefined) this.summon.showRates();
+      else if (D.gfast !== undefined) { Save.d.opt.gfast = !Save.d.opt.gfast; Save.write(); ui.keepScroll(() => ui.renderMenu()); }
       else if (D.gform) this.summon.toggleForm(D.gform);
       else if (D.equip) this.viewChar(D.equip, true);
       else if (D.lab) this.buyLab(D.lab);

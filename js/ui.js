@@ -597,7 +597,7 @@ class UIManager {
       kame: [n ? n + ' premio' + (n > 1 ? 's' : '') + ' por cobrar' : 'Encargos de Roshi', n],
       cc: ['Objetos y técnicas', 0],
       tenka: [(() => { const v = Save.d.vs || {}; return v.fights ? (v.wins || 0) + ' victorias de ' + v.fights + (v.towerBest ? ' · torre ' + v.towerBest + '/8' : '') : 'CPU, torre y práctica'; })(), 0],
-      altar: ['◆ ' + (Save.d.crystals || 0).toLocaleString('es-ES') + ' · cambia en ' + Math.ceil(bannerNow().left / 864e5) + ' d', (Save.d.crystals || 0) >= GACHA_COST10 ? '!' : 0]
+      altar: [(gachaFree() ? 'Invocación gratis · ' : '') + '◆ ' + (Save.d.crystals || 0).toLocaleString('es-ES') + ' · cambia en ' + Math.ceil(bannerNow().left / 864e5) + ' d', (Save.d.crystals || 0) >= GACHA_COST10 || gachaFree() ? '!' : 0]
     };
     this.homeInfo = info;
     // Tarjeta de cada lugar: ilustración, kanji, nombre, función y dato del momento. Mismo diseño para todas; cambia el color
