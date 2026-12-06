@@ -171,7 +171,7 @@ h2{font-family:var(--body);font-weight:700;font-size:clamp(13px,1.8vw,17px);lett
 /* Tutorial contextual (js/tuto.js): abajo, sin tapar el centro de la pantalla; se quita tocándolo */
 #tuto{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);display:flex;align-items:center;gap:12px;max-width:min(520px,92vw);padding:10px 14px 10px 12px;z-index:9;opacity:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(20,28,52,.94),rgba(10,14,30,.94));border:2px solid #5ab4ff;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.5),0 0 18px rgba(90,180,255,.35);transition:opacity .25s,transform .25s;color:#eaf2ff}
-#tuto.go{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+#tuto.go{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}#tuto.go.hold{opacity:0;pointer-events:none}
 #tuto i{font-style:normal;font-size:26px;line-height:1;flex:none}
 #tuto small{display:block;font-size:10px;letter-spacing:.14em;color:#8fd0ff;font-weight:800}
 #tuto b{display:block;font-size:15px;margin:1px 0 2px}
@@ -1389,11 +1389,11 @@ h1,#cardTitle,#menuNav h3,.detail h3,#loading h2,#scrTitle{font-family:var(--her
 .ban{position:relative;flex:1.5;min-width:0;display:flex;flex-direction:column;overflow:hidden;padding:0;background:linear-gradient(160deg,var(--b1),var(--b2) 70%,#0a0f2c)!important}
 .bray{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.1) 0 4deg,rgba(255,255,255,0) 4deg 12deg);animation:spin 40s linear infinite;pointer-events:none}
 .ban>*:not(.bray){position:relative}
-.btop{padding:14px 22px 0}
+.btop{position:relative;z-index:2;padding:14px 22px 0}
 .btop h2{font-family:var(--hero);font-weight:400;font-size:clamp(30px,4vw,56px);line-height:1;letter-spacing:.04em;color:#fff;margin:0;-webkit-text-stroke:2px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--ink)}
 .btop p{font-weight:800;font-size:15px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .btop .k2{color:#fff}
-.btime{position:absolute;right:18px;top:14px;padding:3px 12px;font-weight:800;font-size:14px;background:rgba(0,0,0,.45);border:2px solid var(--ink);border-radius:6px;transform:skewX(-8deg)}
+.btime{position:absolute;z-index:3;right:18px;top:14px;padding:3px 12px;font-weight:800;font-size:14px;background:rgba(0,0,0,.45);border:2px solid var(--ink);border-radius:6px;transform:skewX(-8deg)}
 .bheroes{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:4%;padding:0 20px}
 .bfeat{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;flex:0 1 42%;max-width:min(48vh,440px);height:100%;justify-content:flex-end;animation:bfl 3s ease-in-out infinite;animation-delay:calc(var(--i) * -1.2s)}
 @keyframes bfl{50%{transform:translateY(-8px)}}
@@ -2036,6 +2036,8 @@ div.pnx{cursor:default}div.pnx:hover{background:var(--nv)}
   .phead{flex-wrap:wrap;gap:10px 14px;padding:10px 14px}.plv{width:72px;height:72px}.plv b{font-size:30px}.plv small,.plv span{font-size:10px}.pxp .dim{display:none}.pfin{border:0;padding:0;gap:14px}.pfin .pfa{--s:56px!important}
   .ptrack{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:minmax(128px,auto)}
 }
+/* Perfil en pantallas bajas y anchas (móvil en horizontal): el carné de la izquierda cabe entero (foto más pequeña y se desplaza si hace falta) */
+@media (max-height:620px) and (min-width:901px){.pid{max-height:100%;overflow-y:auto;padding:14px 16px 12px;gap:5px}.pid>.pfa{--s:118px!important}.pid .pnm{font-size:26px}.pbtns{margin-top:4px;gap:7px}.pbtns .abtn{padding:7px 14px;font-size:15px}}
 @media (max-height:520px){.pass{gap:8px}.phead{padding:6px 12px}.pfin em,.pxp p+p{display:none}.pid{padding:6px 12px;flex-wrap:nowrap}.pid>.pfa{--s:48px!important;margin:4px 8px}.pid .ptl{white-space:nowrap}.pid .dim{white-space:nowrap}.phow{text-align:left}}
 
 /* =====================================================================
@@ -2303,3 +2305,6 @@ html.touch #lhud,html.touch #rhud{zoom:.7}
 .srev.st3.ismax .smaxs{display:block;animation:smaxs .5s 1.15s cubic-bezier(.2,2,.4,1) backwards}
 @keyframes smaxs{0%{transform:rotate(6deg) scale(3);opacity:0}100%{transform:rotate(6deg) scale(1);opacity:1}}
 @media (max-width:700px){.ghrow{flex-direction:column;align-items:flex-start}}
+
+/* Altar en pantallas bajas (móvil en horizontal): los destacados más pequeños para que no tapen el nombre del estandarte */
+@media (max-height:620px){.bfeat .bfs{width:min(100%,25vh)}.bfeat b{font-size:clamp(14px,1.6vw,20px)}}

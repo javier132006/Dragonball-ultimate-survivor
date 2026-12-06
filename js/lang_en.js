@@ -5948,7 +5948,21 @@ window.I18N_EN = {
 "invocaciones en total": "summons in total",
 "gratis": "free",
 "Aún no hay invocaciones guardadas. Las próximas aparecerán aquí.": "No summons saved yet. Your next ones will show up here.",
-"Rápida: sin la escena de Shenron ni la caída de las esferas, y presentación grande solo para lo nuevo y las ULTRA": "Fast: no Shenron scene or falling balls, and the big presentation only for new units and ULTRAs"
+"Rápida: sin la escena de Shenron ni la caída de las esferas, y presentación grande solo para lo nuevo y las ULTRA": "Fast: no Shenron scene or falling balls, and the big presentation only for new units and ULTRAs",
+"# monedas": "# coins",
+"# cristales": "# crystals",
+"# / # conseguidos": "# / # collected",
+"Se renuevan el lunes (mañana)": "Reset on Monday (tomorrow)",
+"Se renuevan el lunes (en # días)": "Reset on Monday (in # days)",
+"hasta # cristales": "up to # crystals",
+"# de #": "# of #",
+"En uso": "In use",
+"★ DESTACADA": "★ FEATURED",
+"Destacada": "Featured",
+"DESTACADA": "FEATURED",
+"Derrota # jefe hoy": "Defeat # boss today",
+"Juega # partidas hoy": "Play # runs today",
+"Juega # partida hoy": "Play # run today"
 };
 window.I18N_RULES_EN = [
 [
@@ -6272,7 +6286,7 @@ window.I18N_RULES_EN = [
 "$1 of $2"
 ],
 [
-"([☆◎☠⚔✦★⏱▲■◆●☀♛⚡✿✧☾⌛⏳✺⚭⧗]) (.+)",
+"([☆◎☠⚔✦★⏱▲■◆●☀♛⚡✿✧☾⌛⏳✺⚭⧗$»✓]) (.+)",
 "$1 $2"
 ],
 [

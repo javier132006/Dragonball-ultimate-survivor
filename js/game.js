@@ -2997,6 +2997,7 @@ class Game {
     const rawDt = Math.min(this.clock.getDelta(), 0.05);              // delta time acotado
     if (this.versus.active) { this.versus.frame(rawDt); this.perfHud.frame(rawDt, this.renderer); return; }   // el Modo Versus lleva su propio fotograma
     const s = this.state;
+    if (this.tuto.el) this.tuto.el.classList.toggle('hold', s !== 'play');   // el consejo no tapa las cinemáticas ni los menús (vuelve al seguir jugando)
     const vf = s === 'play' || s === 'dying' || s === 'transform' || s === 'transition' || s === 'menu' || s === 'intro' || s === 'ultcine' || s === 'bosscine' || s === 'talk' || s === 'bossintro' || s === 'bossclash';
     if (vf) this.vfx.begin(this.camera);
     if (s !== 'play' && s !== 'transform' && this.impT > 0) { this.impT = 0; this.renderer.domElement.style.filter = ''; }

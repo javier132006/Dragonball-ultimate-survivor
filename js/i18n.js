@@ -43,6 +43,7 @@ const I18N = {
       if (tpl !== undefined) { let i = 0; out = tpl.replace(/#/g, () => (i < nums.length ? nums[i++] : '#')); }
       else for (const [re, to] of this.rules) { if (re.test(core)) { out = core.replace(re, (...g) => to.replace(/\$(\d)/g, (_, d) => this.t(g[+d] || ''))); break; } }
     }
+    if (out === undefined && /[^.]\.$/.test(core)) { const c2 = core.slice(0, -1), r2 = this.t(c2); if (r2 !== c2) out = r2 + (/[.!?]$/.test(r2) ? '' : '.'); }   // la misma frase con punto final
     return out === undefined ? s : m[1] + out + m[3];
   },
   node(n) {
